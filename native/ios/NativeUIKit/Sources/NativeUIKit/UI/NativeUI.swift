@@ -20,6 +20,8 @@ public final class NativeUI {
     let presenters: Presenters
     private let context: PresentationContext
     private let queue = ModalQueue()
+    let toaster = Toaster()
+    let hud = LoadingHUD()
     private let appState: () -> UIApplication.State
 
     /// Creates an instance.
@@ -53,9 +55,11 @@ public final class NativeUI {
         self.appState = appState
     }
 
-    /// Closes visible UI and drops queued requests; every pending call completes with `nil`.
+    /// Closes visible UI (modals, toast, progress) and drops queued requests; pending modals complete with `nil`.
     public func cancelAll() {
         queue.cancelAll()
+        toaster.dismiss()
+        hud.hide()
     }
 
     /// Runs `show` through the modal queue with validation, background check and an exactly-once completion.

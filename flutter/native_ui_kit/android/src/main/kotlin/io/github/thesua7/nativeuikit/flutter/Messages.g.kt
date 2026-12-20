@@ -257,6 +257,38 @@ enum class KeyboardMessage(val raw: Int) {
   }
 }
 
+enum class ToastStyleMessage(val raw: Int) {
+  INFO(0),
+  SUCCESS(1),
+  ERROR(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ToastStyleMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class HapticMessage(val raw: Int) {
+  LIGHT(0),
+  MEDIUM(1),
+  HEAVY(2),
+  SELECTION(3),
+  SUCCESS(4),
+  WARNING(5),
+  ERROR(6);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): HapticMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class ThemeMessage (
   val tintArgb: Long? = null,
@@ -942,6 +974,120 @@ data class DateRangePickerMessage (
     return "DateRangePickerMessage(title=$title, initial=$initial, minimum=$minimum, maximum=$maximum, theme=$theme)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ShareMessage (
+  val text: String? = null,
+  val url: String? = null,
+  val files: List<String>,
+  val mimeType: String? = null,
+  val subject: String? = null,
+  val anchor: RectMessage? = null,
+  val theme: ThemeMessage? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ShareMessage {
+      val text = pigeonVar_list[0] as String?
+      val url = pigeonVar_list[1] as String?
+      val files = pigeonVar_list[2] as List<String>
+      val mimeType = pigeonVar_list[3] as String?
+      val subject = pigeonVar_list[4] as String?
+      val anchor = pigeonVar_list[5] as RectMessage?
+      val theme = pigeonVar_list[6] as ThemeMessage?
+      return ShareMessage(text, url, files, mimeType, subject, anchor, theme)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      text,
+      url,
+      files,
+      mimeType,
+      subject,
+      anchor,
+      theme,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ShareMessage
+    return MessagesPigeonUtils.deepEquals(this.text, other.text) && MessagesPigeonUtils.deepEquals(this.url, other.url) && MessagesPigeonUtils.deepEquals(this.files, other.files) && MessagesPigeonUtils.deepEquals(this.mimeType, other.mimeType) && MessagesPigeonUtils.deepEquals(this.subject, other.subject) && MessagesPigeonUtils.deepEquals(this.anchor, other.anchor) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.text)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.url)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.files)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.mimeType)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.subject)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.anchor)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    return result
+  }
+  override fun toString(): String {
+    return "ShareMessage(text=$text, url=$url, files=$files, mimeType=$mimeType, subject=$subject, anchor=$anchor, theme=$theme)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ToastMessage (
+  val message: String,
+  val style: ToastStyleMessage,
+  val long: Boolean,
+  val actionTitle: String? = null,
+  val theme: ThemeMessage? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ToastMessage {
+      val message = pigeonVar_list[0] as String
+      val style = pigeonVar_list[1] as ToastStyleMessage
+      val long = pigeonVar_list[2] as Boolean
+      val actionTitle = pigeonVar_list[3] as String?
+      val theme = pigeonVar_list[4] as ThemeMessage?
+      return ToastMessage(message, style, long, actionTitle, theme)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      message,
+      style,
+      long,
+      actionTitle,
+      theme,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ToastMessage
+    return MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.style, other.style) && MessagesPigeonUtils.deepEquals(this.long, other.long) && MessagesPigeonUtils.deepEquals(this.actionTitle, other.actionTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.message)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.style)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.long)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.actionTitle)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    return result
+  }
+  override fun toString(): String {
+    return "ToastMessage(message=$message, style=$style, long=$long, actionTitle=$actionTitle, theme=$theme)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -966,73 +1112,93 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         }
       }
       133.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ThemeMessage.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          ToastStyleMessage.ofRaw(it.toInt())
         }
       }
       134.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          DialogActionMessage.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          HapticMessage.ofRaw(it.toInt())
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AlertMessage.fromList(it)
+          ThemeMessage.fromList(it)
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          RectMessage.fromList(it)
+          DialogActionMessage.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MenuItemMessage.fromList(it)
+          AlertMessage.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ActionSheetMessage.fromList(it)
+          RectMessage.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TextInputMessage.fromList(it)
+          MenuItemMessage.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ContextMenuMessage.fromList(it)
+          ActionSheetMessage.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DateMessage.fromList(it)
+          TextInputMessage.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TimeMessage.fromList(it)
+          ContextMenuMessage.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DateRangeMessage.fromList(it)
+          DateMessage.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DatePickerMessage.fromList(it)
+          TimeMessage.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TimePickerMessage.fromList(it)
+          DateRangeMessage.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          DatePickerMessage.fromList(it)
+        }
+      }
+      147.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TimePickerMessage.fromList(it)
+        }
+      }
+      148.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           DateRangePickerMessage.fromList(it)
+        }
+      }
+      149.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ShareMessage.fromList(it)
+        }
+      }
+      150.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ToastMessage.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -1056,60 +1222,76 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(132)
         writeValue(stream, value.raw.toLong())
       }
-      is ThemeMessage -> {
+      is ToastStyleMessage -> {
         stream.write(133)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is DialogActionMessage -> {
+      is HapticMessage -> {
         stream.write(134)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is AlertMessage -> {
+      is ThemeMessage -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is RectMessage -> {
+      is DialogActionMessage -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is MenuItemMessage -> {
+      is AlertMessage -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is ActionSheetMessage -> {
+      is RectMessage -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is TextInputMessage -> {
+      is MenuItemMessage -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is ContextMenuMessage -> {
+      is ActionSheetMessage -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is DateMessage -> {
+      is TextInputMessage -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is TimeMessage -> {
+      is ContextMenuMessage -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is DateRangeMessage -> {
+      is DateMessage -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is DatePickerMessage -> {
+      is TimeMessage -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is TimePickerMessage -> {
+      is DateRangeMessage -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is DateRangePickerMessage -> {
+      is DatePickerMessage -> {
         stream.write(146)
+        writeValue(stream, value.toList())
+      }
+      is TimePickerMessage -> {
+        stream.write(147)
+        writeValue(stream, value.toList())
+      }
+      is DateRangePickerMessage -> {
+        stream.write(148)
+        writeValue(stream, value.toList())
+      }
+      is ShareMessage -> {
+        stream.write(149)
+        writeValue(stream, value.toList())
+      }
+      is ToastMessage -> {
+        stream.write(150)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1129,6 +1311,12 @@ interface NativeUIHostApi {
   suspend fun showDatePicker(request: DatePickerMessage): DateMessage?
   suspend fun showTimePicker(request: TimePickerMessage): TimeMessage?
   suspend fun showDateRangePicker(request: DateRangePickerMessage): DateRangeMessage?
+  suspend fun share(request: ShareMessage): String?
+  suspend fun showToast(request: ToastMessage): Boolean
+  suspend fun showLoading(message: String?, theme: ThemeMessage?)
+  fun hideLoading()
+  fun haptic(type: HapticMessage)
+  suspend fun requestReview(): Boolean
 
   companion object {
     /** The codec used by NativeUIHostApi. */
@@ -1297,6 +1485,116 @@ interface NativeUIHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.showDateRangePicker(requestArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.share$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as ShareMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.share(requestArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showToast$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as ToastMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.showToast(requestArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showLoading$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val messageArg = args[0] as String?
+            val themeArg = args[1] as ThemeMessage?
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.showLoading(messageArg, themeArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.hideLoading$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.hideLoading()
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.haptic$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val typeArg = args[0] as HapticMessage
+            val wrapped: List<Any?> = try {
+              api.haptic(typeArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.requestReview$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestReview())
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }

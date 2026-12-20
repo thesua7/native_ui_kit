@@ -58,7 +58,7 @@ internal object Mapping {
 
     private fun item(message: MenuItemMessage): MenuItem = MenuItem(message.title, message.androidIcon, message.destructive)
 
-    private fun rect(message: RectMessage): AnchorRect = AnchorRect(message.x, message.y, message.width, message.height)
+    fun rect(message: RectMessage): AnchorRect = AnchorRect(message.x, message.y, message.width, message.height)
 
     private fun action(message: DialogActionMessage): DialogAction =
         DialogAction(

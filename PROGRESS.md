@@ -5,7 +5,7 @@ Resume from here after a restart: read only this file.
 ## Status
 - [x] M1 Repo skeleton + native/ iOS Swift Package + Android library build standalone
 - [x] M2 Pigeon + Alert end-to-end (iOS sim + Android emulator)
-- [ ] M3 Components 2–12 (done: 2 action sheet, 3 text input, 4 date, 5 time, 6 date range, 12 context menu; next: 7 share, 8 toast, 9 HUD, 10 haptics, 11 review)
+- [x] M3 Components 2–12 — all 12 components done
 - [ ] M4 Theming + queue policy + lifecycle hardening
 - [ ] M5 native_ui_kit_test
 - [ ] M6 CI, README, CHANGELOG, screenshots
@@ -48,6 +48,12 @@ Resume from here after a restart: read only this file.
 - Dates cross the bridge as y/m/d (no time zones); Dart returns local-midnight `DateTime`, `TimeOfDay`, `DateTimeRange` (from material_ui).
 - iOS 12/24h override uses the locale keyword `@hours=h23|h12` (honoured on iOS 16+, ignored earlier → device setting).
 
+- Share: result is the chosen target (iOS activity type / Android package via `EXTRA_CHOSEN_COMPONENT` + a runtime, not-exported receiver) or `null`. Android completes when the host activity resumes. Files inside the app's cache/files dirs are shared in place, others are copied to `cache/nativeuikit_share` (cleared on the next share); library-owned `NativeUIFileProvider`, authority `${applicationId}.nativeuikit.fileprovider`, temporary read grants only.
+- Toast: not queued; a new toast replaces the visible one (old completes `false`). iOS banner lives in its own pass-through `UIWindow`; only the banner's frame (reported via GeometryReader into a `HitRegion`) takes touches — SwiftUI hosting views return the hosting view for every point, so plain hit-testing can't tell banner from empty space.
+- HUD: own window on iOS (level alert+1), non-cancelable Material dialog on Android, re-shown after activity recreation. `dismissAll` also hides toast and HUD.
+- Haptics: `View.performHapticFeedback` (follows system setting, needs no permission), so the library declares **no** permission at all — not even VIBRATE (least privilege).
+- Review: returns whether the flow ran; the store decides if a prompt appears.
+
 ## Open issues
 - none
 
@@ -60,7 +66,10 @@ Resume from here after a restart: read only this file.
 - Batch B (iOS): graphical date sheet with past days disabled → 25 Dec; 24h wheel 09:30 → 10:30; 12h wheel 6:45 PM, swipe-down → null; range form, End popover disables days before Start → 20–27 Dec.
 - Batch B (Android): MaterialDatePicker (title, past disabled) → select 24, rotate to landscape (selection kept), OK → 24 Dec delivered; MaterialTimePicker 24h (keyboard mode because an a11y service is on) → 21:30; 12h clock face AM/PM → 06:45; full-screen range picker → 24 Dec–2 Jan.
 
+- Batch C (iOS): share sheet with link preview → Copy = `com.apple.UIKit.activity.CopyToPasteboard`; file share shows Save to Files, swipe-down = null; error banner + Retry → true (after the hit-region fix), toast visible while tapping list rows below (pass-through works); HUD dim + spinner + "Saving", hidden after 2 s; StoreKit prompt shown → true.
+- Batch C (Android): chooser with text preview, BACK → null; file chooser shows "Sharing 1 file · native_ui_kit.txt" via FileProvider; Snackbar "Upload failed" + Retry; HUD dialog with progress + "Saving"; haptic played; review → true.
+
 ## Test counts (latest)
-- Swift: 29/29 on iOS simulator
-- Android: 31/31 (JUnit + Robolectric)
-- Dart: 18/18 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554
+- Swift: 35/35 on iOS simulator
+- Android: 40/40 (JUnit + Robolectric)
+- Dart: 22/22 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554

@@ -55,7 +55,7 @@ enum Mapping {
         MenuItem(title: message.title, icon: message.iosIcon, isDestructive: message.destructive)
     }
 
-    private static func rect(_ message: RectMessage) -> AnchorRect {
+    static func rect(_ message: RectMessage) -> AnchorRect {
         AnchorRect(x: message.x, y: message.y, width: message.width, height: message.height)
     }
 

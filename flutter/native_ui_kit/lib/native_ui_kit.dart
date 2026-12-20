@@ -13,6 +13,7 @@
 library;
 
 export 'src/models/dialog_action.dart';
+export 'src/models/feedback.dart';
 export 'src/models/native_menu_item.dart';
 export 'src/models/native_ui_theme.dart';
 export 'src/models/presentation_policy.dart';

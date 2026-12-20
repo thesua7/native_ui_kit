@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 import 'package:native_ui_kit/src/models/dialog_action.dart';
+import 'package:native_ui_kit/src/models/feedback.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
@@ -243,6 +244,95 @@ abstract final class NativeUI {
     lastDate: lastDate,
     theme: theme,
   );
+
+  /// Shows the system share sheet (`UIActivityViewController` /
+  /// `Intent.createChooser`) and returns the chosen target, or `null` when
+  /// the sheet is dismissed.
+  ///
+  /// The result is the activity type on iOS (for example
+  /// `com.apple.UIKit.activity.CopyToPasteboard`) and the package name of
+  /// the chosen app on Android. [files] are absolute paths; Android shares
+  /// them through the plugin's own `FileProvider` with temporary read
+  /// grants. On iPad the sheet points at [anchor] (see [anchorOf]).
+  ///
+  /// ```dart
+  /// await NativeUI.share(
+  ///   text: 'Look at this',
+  ///   url: Uri.parse('https://flutter.dev'),
+  ///   anchor: NativeUI.anchorOf(context),
+  /// );
+  /// ```
+  static Future<String?> share({
+    String? text,
+    Uri? url,
+    List<String> files = const [],
+    String? mimeType,
+    String? subject,
+    Rect? anchor,
+    NativeUITheme? theme,
+  }) => instance.share(
+    text: text,
+    url: url,
+    files: files,
+    mimeType: mimeType,
+    subject: subject,
+    anchor: anchor,
+    theme: theme,
+  );
+
+  /// Shows a short message and returns `true` if [actionTitle] was tapped.
+  ///
+  /// iOS shows a banner at the top in its own window; Android shows a
+  /// Material Snackbar. Toasts never queue: a new one replaces the visible
+  /// one (which then completes with `false`).
+  ///
+  /// ```dart
+  /// final undo = await NativeUI.toast('Message deleted', actionTitle: 'Undo');
+  /// ```
+  static Future<bool> toast(
+    String message, {
+    NativeToastStyle style = NativeToastStyle.info,
+    bool long = false,
+    String? actionTitle,
+    NativeUITheme? theme,
+  }) => instance.toast(
+    message,
+    style: style,
+    long: long,
+    actionTitle: actionTitle,
+    theme: theme,
+  );
+
+  /// Shows a blocking progress overlay until [hideLoading]. Calling it again
+  /// only updates the message. [dismissAll] also hides it.
+  ///
+  /// ```dart
+  /// await NativeUI.showLoading(message: 'Saving');
+  /// try {
+  ///   await save();
+  /// } finally {
+  ///   await NativeUI.hideLoading();
+  /// }
+  /// ```
+  static Future<void> showLoading({String? message, NativeUITheme? theme}) =>
+      instance.showLoading(message: message, theme: theme);
+
+  /// Hides the progress overlay shown by [showLoading], if any.
+  static Future<void> hideLoading() => instance.hideLoading();
+
+  /// Plays system haptic feedback. It follows the user's haptics setting and
+  /// needs no permission.
+  ///
+  /// ```dart
+  /// await NativeUI.haptic(NativeHaptic.success);
+  /// ```
+  static Future<void> haptic(NativeHaptic type) => instance.haptic(type);
+
+  /// Asks the store for the in-app review prompt (StoreKit / Play In-App
+  /// Review). The store decides whether it actually appears, so never call
+  /// it from a button. Returns `false` when the flow is unavailable, for
+  /// example on an Android device without Google Play.
+  static Future<bool> requestReview() => instance.requestReview();
 
   /// The global rectangle, in logical pixels, of the widget that owns
   /// [context], for use as an `anchor`. Returns `null` before layout.

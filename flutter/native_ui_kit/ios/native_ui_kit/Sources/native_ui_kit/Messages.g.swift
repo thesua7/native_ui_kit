@@ -211,6 +211,22 @@ enum KeyboardMessage: Int, CaseIterable {
   case url = 5
 }
 
+enum ToastStyleMessage: Int, CaseIterable {
+  case info = 0
+  case success = 1
+  case error = 2
+}
+
+enum HapticMessage: Int, CaseIterable {
+  case light = 0
+  case medium = 1
+  case heavy = 2
+  case selection = 3
+  case success = 4
+  case warning = 5
+  case error = 6
+}
+
 /// Generated class from Pigeon that represents data sent in messages.
 struct ThemeMessage: Hashable, CustomStringConvertible {
   var tintArgb: Int64? = nil
@@ -911,6 +927,126 @@ struct DateRangePickerMessage: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct ShareMessage: Hashable, CustomStringConvertible {
+  var text: String? = nil
+  var url: String? = nil
+  var files: [String]
+  var mimeType: String? = nil
+  var subject: String? = nil
+  var anchor: RectMessage? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ShareMessage? {
+    let text: String? = nilOrValue(pigeonVar_list[0])
+    let url: String? = nilOrValue(pigeonVar_list[1])
+    let files = pigeonVar_list[2] as! [String]
+    let mimeType: String? = nilOrValue(pigeonVar_list[3])
+    let subject: String? = nilOrValue(pigeonVar_list[4])
+    let anchor: RectMessage? = nilOrValue(pigeonVar_list[5])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[6])
+
+    return ShareMessage(
+      text: text,
+      url: url,
+      files: files,
+      mimeType: mimeType,
+      subject: subject,
+      anchor: anchor,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      text,
+      url,
+      files,
+      mimeType,
+      subject,
+      anchor,
+      theme,
+    ]
+  }
+  static func == (lhs: ShareMessage, rhs: ShareMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.text, rhs.text) && MessagesPigeonInternal.deepEquals(lhs.url, rhs.url) && MessagesPigeonInternal.deepEquals(lhs.files, rhs.files) && MessagesPigeonInternal.deepEquals(lhs.mimeType, rhs.mimeType) && MessagesPigeonInternal.deepEquals(lhs.subject, rhs.subject) && MessagesPigeonInternal.deepEquals(lhs.anchor, rhs.anchor) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ShareMessage")
+    MessagesPigeonInternal.deepHash(value: text, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: url, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: files, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: mimeType, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: subject, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: anchor, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ShareMessage(text: \(String(describing: text)), url: \(String(describing: url)), files: \(String(describing: files)), mimeType: \(String(describing: mimeType)), subject: \(String(describing: subject)), anchor: \(String(describing: anchor)), theme: \(String(describing: theme)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ToastMessage: Hashable, CustomStringConvertible {
+  var message: String
+  var style: ToastStyleMessage
+  var long: Bool
+  var actionTitle: String? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ToastMessage? {
+    let message = pigeonVar_list[0] as! String
+    let style = pigeonVar_list[1] as! ToastStyleMessage
+    let long = pigeonVar_list[2] as! Bool
+    let actionTitle: String? = nilOrValue(pigeonVar_list[3])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[4])
+
+    return ToastMessage(
+      message: message,
+      style: style,
+      long: long,
+      actionTitle: actionTitle,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      message,
+      style,
+      long,
+      actionTitle,
+      theme,
+    ]
+  }
+  static func == (lhs: ToastMessage, rhs: ToastMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.message, rhs.message) && MessagesPigeonInternal.deepEquals(lhs.style, rhs.style) && MessagesPigeonInternal.deepEquals(lhs.long, rhs.long) && MessagesPigeonInternal.deepEquals(lhs.actionTitle, rhs.actionTitle) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ToastMessage")
+    MessagesPigeonInternal.deepHash(value: message, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: style, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: long, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: actionTitle, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ToastMessage(message: \(String(describing: message)), style: \(String(describing: style)), long: \(String(describing: long)), actionTitle: \(String(describing: actionTitle)), theme: \(String(describing: theme)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -939,33 +1075,49 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 133:
-      return ThemeMessage.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ToastStyleMessage(rawValue: enumResultAsInt)
+      }
+      return nil
     case 134:
-      return DialogActionMessage.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return HapticMessage(rawValue: enumResultAsInt)
+      }
+      return nil
     case 135:
-      return AlertMessage.fromList(self.readValue() as! [Any?])
+      return ThemeMessage.fromList(self.readValue() as! [Any?])
     case 136:
-      return RectMessage.fromList(self.readValue() as! [Any?])
+      return DialogActionMessage.fromList(self.readValue() as! [Any?])
     case 137:
-      return MenuItemMessage.fromList(self.readValue() as! [Any?])
+      return AlertMessage.fromList(self.readValue() as! [Any?])
     case 138:
-      return ActionSheetMessage.fromList(self.readValue() as! [Any?])
+      return RectMessage.fromList(self.readValue() as! [Any?])
     case 139:
-      return TextInputMessage.fromList(self.readValue() as! [Any?])
+      return MenuItemMessage.fromList(self.readValue() as! [Any?])
     case 140:
-      return ContextMenuMessage.fromList(self.readValue() as! [Any?])
+      return ActionSheetMessage.fromList(self.readValue() as! [Any?])
     case 141:
-      return DateMessage.fromList(self.readValue() as! [Any?])
+      return TextInputMessage.fromList(self.readValue() as! [Any?])
     case 142:
-      return TimeMessage.fromList(self.readValue() as! [Any?])
+      return ContextMenuMessage.fromList(self.readValue() as! [Any?])
     case 143:
-      return DateRangeMessage.fromList(self.readValue() as! [Any?])
+      return DateMessage.fromList(self.readValue() as! [Any?])
     case 144:
-      return DatePickerMessage.fromList(self.readValue() as! [Any?])
+      return TimeMessage.fromList(self.readValue() as! [Any?])
     case 145:
-      return TimePickerMessage.fromList(self.readValue() as! [Any?])
+      return DateRangeMessage.fromList(self.readValue() as! [Any?])
     case 146:
+      return DatePickerMessage.fromList(self.readValue() as! [Any?])
+    case 147:
+      return TimePickerMessage.fromList(self.readValue() as! [Any?])
+    case 148:
       return DateRangePickerMessage.fromList(self.readValue() as! [Any?])
+    case 149:
+      return ShareMessage.fromList(self.readValue() as! [Any?])
+    case 150:
+      return ToastMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -986,47 +1138,59 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? KeyboardMessage {
       super.writeByte(132)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ThemeMessage {
+    } else if let value = value as? ToastStyleMessage {
       super.writeByte(133)
-      super.writeValue(value.toList())
-    } else if let value = value as? DialogActionMessage {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? HapticMessage {
       super.writeByte(134)
-      super.writeValue(value.toList())
-    } else if let value = value as? AlertMessage {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ThemeMessage {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? RectMessage {
+    } else if let value = value as? DialogActionMessage {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? MenuItemMessage {
+    } else if let value = value as? AlertMessage {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? ActionSheetMessage {
+    } else if let value = value as? RectMessage {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? TextInputMessage {
+    } else if let value = value as? MenuItemMessage {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? ContextMenuMessage {
+    } else if let value = value as? ActionSheetMessage {
       super.writeByte(140)
       super.writeValue(value.toList())
-    } else if let value = value as? DateMessage {
+    } else if let value = value as? TextInputMessage {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? TimeMessage {
+    } else if let value = value as? ContextMenuMessage {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? DateRangeMessage {
+    } else if let value = value as? DateMessage {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? DatePickerMessage {
+    } else if let value = value as? TimeMessage {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? TimePickerMessage {
+    } else if let value = value as? DateRangeMessage {
       super.writeByte(145)
       super.writeValue(value.toList())
-    } else if let value = value as? DateRangePickerMessage {
+    } else if let value = value as? DatePickerMessage {
       super.writeByte(146)
+      super.writeValue(value.toList())
+    } else if let value = value as? TimePickerMessage {
+      super.writeByte(147)
+      super.writeValue(value.toList())
+    } else if let value = value as? DateRangePickerMessage {
+      super.writeByte(148)
+      super.writeValue(value.toList())
+    } else if let value = value as? ShareMessage {
+      super.writeByte(149)
+      super.writeValue(value.toList())
+    } else if let value = value as? ToastMessage {
+      super.writeByte(150)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1060,6 +1224,12 @@ protocol NativeUIHostApi {
   func showDatePicker(request: DatePickerMessage) async throws -> DateMessage?
   func showTimePicker(request: TimePickerMessage) async throws -> TimeMessage?
   func showDateRangePicker(request: DateRangePickerMessage) async throws -> DateRangeMessage?
+  func share(request: ShareMessage) async throws -> String?
+  func showToast(request: ToastMessage) async throws -> Bool
+  func showLoading(message: String?, theme: ThemeMessage?) async throws
+  func hideLoading() throws
+  func haptic(type: HapticMessage) throws
+  func requestReview() async throws -> Bool
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -1215,6 +1385,101 @@ class NativeUIHostApiSetup {
       }
     } else {
       showDateRangePickerChannel.setMessageHandler(nil)
+    }
+    let shareChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.share\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      shareChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! ShareMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.share(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      shareChannel.setMessageHandler(nil)
+    }
+    let showToastChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showToast\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showToastChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! ToastMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showToast(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showToastChannel.setMessageHandler(nil)
+    }
+    let showLoadingChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showLoading\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showLoadingChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let messageArg: String? = nilOrValue(args[0])
+        let themeArg: ThemeMessage? = nilOrValue(args[1])
+        Task { @MainActor in
+          do {
+            try await api.showLoading(message: messageArg, theme: themeArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showLoadingChannel.setMessageHandler(nil)
+    }
+    let hideLoadingChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.hideLoading\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      hideLoadingChannel.setMessageHandler { _, reply in
+        do {
+          try api.hideLoading()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      hideLoadingChannel.setMessageHandler(nil)
+    }
+    let hapticChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.haptic\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      hapticChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let typeArg = args[0] as! HapticMessage
+        do {
+          try api.haptic(type: typeArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      hapticChannel.setMessageHandler(nil)
+    }
+    let requestReviewChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.requestReview\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestReviewChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.requestReview()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestReviewChannel.setMessageHandler(nil)
     }
   }
 }

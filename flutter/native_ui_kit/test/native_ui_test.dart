@@ -218,6 +218,64 @@ void main() {
     });
   });
 
+  group('feedback', () {
+    test('share maps content and returns the target', () async {
+      api.nextResult = 'com.example.mail';
+      final target = await NativeUI.share(
+        text: 'Hi',
+        url: Uri.parse('https://flutter.dev'),
+        files: const ['/tmp/a.png'],
+        anchor: const Rect.fromLTWH(1, 2, 3, 4),
+      );
+      expect(target, 'com.example.mail');
+      final message = api.messages.single as ShareMessage;
+      expect(message.url, 'https://flutter.dev');
+      expect(message.files, ['/tmp/a.png']);
+      expect(message.anchor?.width, 3);
+    });
+
+    test('toast maps style and returns action result', () async {
+      api.nextResult = true;
+      final tapped = await NativeUI.toast(
+        'Deleted',
+        style: NativeToastStyle.error,
+        actionTitle: 'Undo',
+      );
+      expect(tapped, isTrue);
+      final message = api.messages.single as ToastMessage;
+      expect(message.style, ToastStyleMessage.error);
+      expect(message.long, isFalse);
+    });
+
+    test('loading, haptic and review reach the host', () async {
+      api.nextResult = false;
+      await NativeUI.showLoading(message: 'Saving');
+      await NativeUI.haptic(NativeHaptic.warning);
+      await NativeUI.hideLoading();
+      expect(await NativeUI.requestReview(), isFalse);
+      expect(api.messages, [
+        ['showLoading', 'Saving'],
+        HapticMessage.warning,
+        'hideLoading',
+        'requestReview',
+      ]);
+    });
+
+    test('toast errors become NativeUIException', () async {
+      api.nextError = PlatformException(code: 'app_in_background');
+      await expectLater(
+        NativeUI.toast('Hi'),
+        throwsA(
+          isA<NativeUIException>().having(
+            (e) => e.code,
+            'code',
+            NativeUIErrorCode.appInBackground,
+          ),
+        ),
+      );
+    });
+  });
+
   testWidgets('anchorOf returns the global rect of a widget', (tester) async {
     late BuildContext captured;
     await tester.pumpWidget(

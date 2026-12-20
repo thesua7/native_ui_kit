@@ -66,6 +66,34 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
             .map(PickerMapping.message)
     }
 
+    func share(request: ShareMessage) async throws -> String? {
+        try await run { try await $0.share(FeedbackMapping.share(request), theme: Mapping.theme(request.theme)) }
+    }
+
+    func showToast(request: ToastMessage) async throws -> Bool {
+        try await withCheckedThrowingContinuation { continuation in
+            ui.toast(FeedbackMapping.toast(request), theme: Mapping.theme(request.theme)) { result in
+                continuation.resume(with: result.mapError { Mapping.flutterError($0) })
+            }
+        }
+    }
+
+    func showLoading(message: String?, theme: ThemeMessage?) async throws {
+        try await run { try $0.showLoading(message: message, theme: Mapping.theme(theme)) }
+    }
+
+    func hideLoading() throws {
+        ui.hideLoading()
+    }
+
+    func haptic(type: HapticMessage) throws {
+        ui.haptic(FeedbackMapping.haptic(type))
+    }
+
+    func requestReview() async throws -> Bool {
+        try await run { try $0.requestReview() }
+    }
+
     private func run<Value>(_ body: (NativeUI) async throws -> Value) async throws -> Value {
         do {
             return try await body(ui)

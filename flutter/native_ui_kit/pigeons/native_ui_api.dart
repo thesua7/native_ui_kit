@@ -173,6 +173,46 @@ class DateRangePickerMessage {
   ThemeMessage? theme;
 }
 
+enum ToastStyleMessage { info, success, error }
+
+enum HapticMessage { light, medium, heavy, selection, success, warning, error }
+
+class ShareMessage {
+  ShareMessage({
+    required this.files,
+    this.text,
+    this.url,
+    this.mimeType,
+    this.subject,
+    this.anchor,
+    this.theme,
+  });
+
+  String? text;
+  String? url;
+  List<String> files;
+  String? mimeType;
+  String? subject;
+  RectMessage? anchor;
+  ThemeMessage? theme;
+}
+
+class ToastMessage {
+  ToastMessage({
+    required this.message,
+    required this.style,
+    required this.long,
+    this.actionTitle,
+    this.theme,
+  });
+
+  String message;
+  ToastStyleMessage style;
+  bool long;
+  String? actionTitle;
+  ThemeMessage? theme;
+}
+
 @HostApi()
 abstract class NativeUIHostApi {
   void configure(ThemeMessage theme, PolicyMessage policy);
@@ -199,4 +239,20 @@ abstract class NativeUIHostApi {
 
   @async
   DateRangeMessage? showDateRangePicker(DateRangePickerMessage request);
+
+  @async
+  String? share(ShareMessage request);
+
+  @async
+  bool showToast(ToastMessage request);
+
+  @async
+  void showLoading(String? message, ThemeMessage? theme);
+
+  void hideLoading();
+
+  void haptic(HapticMessage type);
+
+  @async
+  bool requestReview();
 }

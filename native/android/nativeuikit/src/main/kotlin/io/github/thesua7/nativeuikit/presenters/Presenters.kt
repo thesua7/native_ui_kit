@@ -10,6 +10,7 @@ import io.github.thesua7.nativeuikit.model.DatePickerRequest
 import io.github.thesua7.nativeuikit.model.DateRange
 import io.github.thesua7.nativeuikit.model.DateRangePickerRequest
 import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.model.ShareRequest
 import io.github.thesua7.nativeuikit.model.TextInputRequest
 import io.github.thesua7.nativeuikit.model.TimeOfDay
 import io.github.thesua7.nativeuikit.model.TimePickerRequest
@@ -44,4 +45,5 @@ public data class Presenters(
     public val datePicker: ModalPresenter<DatePickerRequest, CalendarDate> = DatePickerPresenter(),
     public val timePicker: ModalPresenter<TimePickerRequest, TimeOfDay> = TimePickerPresenter(),
     public val dateRangePicker: ModalPresenter<DateRangePickerRequest, DateRange> = DateRangePickerPresenter(),
+    public val share: ModalPresenter<ShareRequest, String> = SharePresenter(),
 )

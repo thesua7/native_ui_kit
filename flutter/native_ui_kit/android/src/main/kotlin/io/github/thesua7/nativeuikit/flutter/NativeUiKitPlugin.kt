@@ -95,5 +95,28 @@ class NativeUiKitPlugin :
             requireUI().dateRangePicker(PickerMapping.dateRangePicker(request), Mapping.theme(request.theme)) { done(it) }
         }?.let(PickerMapping::message)
 
+    override suspend fun share(request: ShareMessage): String? =
+        awaitResult { done -> requireUI().share(FeedbackMapping.share(request), Mapping.theme(request.theme)) { done(it) } }
+
+    override suspend fun showToast(request: ToastMessage): Boolean =
+        awaitResult { done -> requireUI().toast(FeedbackMapping.toast(request), Mapping.theme(request.theme)) { done(it) } } ?: false
+
+    override suspend fun showLoading(
+        message: String?,
+        theme: ThemeMessage?,
+    ) {
+        awaitResult<Unit> { done -> requireUI().showLoading(message, Mapping.theme(theme)) { done(it) } }
+    }
+
+    override fun hideLoading() {
+        requireUI().hideLoading()
+    }
+
+    override fun haptic(type: HapticMessage) {
+        requireUI().haptic(FeedbackMapping.haptic(type))
+    }
+
+    override suspend fun requestReview(): Boolean = awaitResult { done -> requireUI().requestReview { done(it) } } ?: false
+
     private fun requireUI(): NativeUI = ui ?: throw FlutterError("no_presenter", "The plugin is detached from its engine.")
 }

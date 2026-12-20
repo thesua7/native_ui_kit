@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 
 import 'package:native_ui_kit/src/models/dialog_action.dart';
+import 'package:native_ui_kit/src/models/feedback.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
@@ -89,4 +90,36 @@ abstract interface class NativeUIPlatform {
     DateTime? lastDate,
     NativeUITheme? theme,
   });
+
+  /// Shows the system share sheet and returns the chosen target.
+  Future<String?> share({
+    String? text,
+    Uri? url,
+    List<String> files = const [],
+    String? mimeType,
+    String? subject,
+    Rect? anchor,
+    NativeUITheme? theme,
+  });
+
+  /// Shows a short message and returns whether its action was tapped.
+  Future<bool> toast(
+    String message, {
+    NativeToastStyle style = NativeToastStyle.info,
+    bool long = false,
+    String? actionTitle,
+    NativeUITheme? theme,
+  });
+
+  /// Shows a blocking progress overlay until [hideLoading].
+  Future<void> showLoading({String? message, NativeUITheme? theme});
+
+  /// Hides the progress overlay.
+  Future<void> hideLoading();
+
+  /// Plays haptic feedback.
+  Future<void> haptic(NativeHaptic type);
+
+  /// Asks the store for the in-app review prompt.
+  Future<bool> requestReview();
 }

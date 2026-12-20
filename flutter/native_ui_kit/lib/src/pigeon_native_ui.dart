@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 import 'package:native_ui_kit/src/messages.g.dart';
 import 'package:native_ui_kit/src/models/dialog_action.dart';
+import 'package:native_ui_kit/src/models/feedback.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
@@ -185,6 +186,62 @@ class PigeonNativeUI implements NativeUIPlatform {
         ? null
         : DateTimeRange(start: _day(result.start), end: _day(result.end));
   }
+
+  @override
+  Future<String?> share({
+    String? text,
+    Uri? url,
+    List<String> files = const [],
+    String? mimeType,
+    String? subject,
+    Rect? anchor,
+    NativeUITheme? theme,
+  }) => _guard(
+    () => _api.share(
+      ShareMessage(
+        text: text,
+        url: url?.toString(),
+        files: files,
+        mimeType: mimeType,
+        subject: subject,
+        anchor: anchor == null ? null : _rect(anchor),
+        theme: _themeOrNull(theme),
+      ),
+    ),
+  );
+
+  @override
+  Future<bool> toast(
+    String message, {
+    NativeToastStyle style = NativeToastStyle.info,
+    bool long = false,
+    String? actionTitle,
+    NativeUITheme? theme,
+  }) => _guard(
+    () => _api.showToast(
+      ToastMessage(
+        message: message,
+        style: ToastStyleMessage.values[style.index],
+        long: long,
+        actionTitle: actionTitle,
+        theme: _themeOrNull(theme),
+      ),
+    ),
+  );
+
+  @override
+  Future<void> showLoading({String? message, NativeUITheme? theme}) =>
+      _guard(() => _api.showLoading(message, _themeOrNull(theme)));
+
+  @override
+  Future<void> hideLoading() => _guard(_api.hideLoading);
+
+  @override
+  Future<void> haptic(NativeHaptic type) =>
+      _guard(() => _api.haptic(HapticMessage.values[type.index]));
+
+  @override
+  Future<bool> requestReview() => _guard(_api.requestReview);
 
   static DateMessage? _date(DateTime? date) => date == null
       ? null

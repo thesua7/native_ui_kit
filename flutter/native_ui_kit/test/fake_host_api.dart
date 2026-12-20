@@ -50,4 +50,23 @@ class FakeHostApi extends NativeUIHostApi {
   Future<DateRangeMessage?> showDateRangePicker(
     DateRangePickerMessage request,
   ) => _answer<DateRangeMessage?>(request);
+
+  @override
+  Future<String?> share(ShareMessage request) => _answer<String?>(request);
+
+  @override
+  Future<bool> showToast(ToastMessage request) => _answer<bool>(request);
+
+  @override
+  Future<void> showLoading(String? message, ThemeMessage? theme) =>
+      _answer<void>(['showLoading', message]);
+
+  @override
+  Future<void> hideLoading() => _answer<void>('hideLoading');
+
+  @override
+  Future<void> haptic(HapticMessage type) => _answer<void>(type);
+
+  @override
+  Future<bool> requestReview() => _answer<bool>('requestReview');
 }

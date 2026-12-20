@@ -12,6 +12,10 @@ import io.github.thesua7.nativeuikit.core.NativeUIResult
 import io.github.thesua7.nativeuikit.core.OnceCallback
 import io.github.thesua7.nativeuikit.core.PresentationPolicy
 import io.github.thesua7.nativeuikit.core.ResultCallback
+import io.github.thesua7.nativeuikit.feedback.Haptics
+import io.github.thesua7.nativeuikit.feedback.LoadingHud
+import io.github.thesua7.nativeuikit.feedback.ReviewRequester
+import io.github.thesua7.nativeuikit.feedback.Toaster
 import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.AlertRequest
 import io.github.thesua7.nativeuikit.model.CalendarDate
@@ -19,10 +23,13 @@ import io.github.thesua7.nativeuikit.model.ContextMenuRequest
 import io.github.thesua7.nativeuikit.model.DatePickerRequest
 import io.github.thesua7.nativeuikit.model.DateRange
 import io.github.thesua7.nativeuikit.model.DateRangePickerRequest
+import io.github.thesua7.nativeuikit.model.Haptic
 import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.model.ShareRequest
 import io.github.thesua7.nativeuikit.model.TextInputRequest
 import io.github.thesua7.nativeuikit.model.TimeOfDay
 import io.github.thesua7.nativeuikit.model.TimePickerRequest
+import io.github.thesua7.nativeuikit.model.ToastRequest
 import io.github.thesua7.nativeuikit.presenters.ModalPresenter
 import io.github.thesua7.nativeuikit.presenters.PresentationScope
 import io.github.thesua7.nativeuikit.presenters.Presenters
@@ -50,6 +57,8 @@ public class NativeUI(
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val queue = ModalQueue()
+    private val toaster = Toaster()
+    private val hud = LoadingHud()
 
     /** Shows fragment dialogs; exposed for custom presenters. */
     public val dialogs: DialogHost = DialogHost(activities)
@@ -104,10 +113,79 @@ public class NativeUI(
     ): Unit = presentModal(presenters.dateRangePicker, request, request::validate, theme, callback)
 
     /** Reconnects pending dialogs after the host activity was recreated (e.g. rotation). */
-    public fun onActivityRecreated(activity: FragmentActivity): Unit = onMain { dialogs.rebind(activity) }
+    public fun onActivityRecreated(activity: FragmentActivity): Unit =
+        onMain {
+            dialogs.rebind(activity)
+            hud.rebind(activity)
+        }
 
-    /** Closes visible UI and drops queued requests; every pending call completes with `null`. */
-    public fun cancelAll(): Unit = onMain { queue.cancelAll() }
+    /** Shows the system share sheet. The result is the chosen app's package name, or `null` when dismissed. */
+    public fun share(
+        request: ShareRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<String>,
+    ): Unit = presentModal(presenters.share, request, request::validate, theme, callback)
+
+    /** Shows a Snackbar. The result is `true` if its action was tapped. A new toast replaces the visible one. */
+    public fun toast(
+        request: ToastRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<Boolean>,
+    ): Unit =
+        runNow(callback, request::validate) { activity, done ->
+            toaster.show(activity, request, this.theme.merged(theme)) { done(it) }
+        }
+
+    /** Shows a blocking progress dialog until [hideLoading]. Calling it again updates the message. */
+    public fun showLoading(
+        message: String? = null,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<Unit>,
+    ): Unit =
+        runNow(callback, {}) { activity, done ->
+            hud.show(activity, message, this.theme.merged(theme))
+            done(Unit)
+        }
+
+    /** Hides the progress dialog, if any. */
+    public fun hideLoading(): Unit = onMain { hud.hide() }
+
+    /** Plays haptic feedback, following the user's system setting. Does nothing without a visible activity. */
+    public fun haptic(haptic: Haptic): Unit =
+        onMain {
+            activities
+                .currentActivity()
+                ?.window
+                ?.decorView
+                ?.let { Haptics.perform(it, haptic) }
+        }
+
+    /** Asks Google Play for the in-app review flow. The result is `false` when the flow is unavailable. */
+    public fun requestReview(callback: ResultCallback<Boolean>): Unit =
+        runNow(callback, {}) { activity, done -> ReviewRequester.request(activity) { done(it) } }
+
+    /** Closes visible UI (modals, toast, progress) and drops queued requests; pending modals complete with `null`. */
+    public fun cancelAll(): Unit =
+        onMain {
+            queue.cancelAll()
+            toaster.dismiss()
+            hud.hide()
+        }
+
+    /** Runs a non-modal action on the foreground activity with validation and an exactly-once callback. */
+    private fun <Result> runNow(
+        callback: ResultCallback<Result>,
+        validate: () -> Unit,
+        body: (android.app.Activity, (Result?) -> Unit) -> Unit,
+    ) = onMain {
+        val done = OnceCallback<NativeUIResult<Result>> { callback.onResult(it) }
+        try {
+            validate()
+            body(foregroundActivity()) { done(NativeUIResult.Success(it)) }
+        } catch (error: NativeUIException) {
+            done(NativeUIResult.Failure(error))
+        }
+    }
 
     internal fun <Request, Result> presentModal(
         presenter: ModalPresenter<Request, Result>,

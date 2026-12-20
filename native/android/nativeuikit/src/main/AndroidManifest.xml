@@ -1,2 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Shares files with temporary read grants only; never exported. -->
+        <provider
+            android:name="io.github.thesua7.nativeuikit.ui.NativeUIFileProvider"
+            android:authorities="${applicationId}.nativeuikit.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/nativeuikit_file_paths" />
+        </provider>
+    </application>
+</manifest>

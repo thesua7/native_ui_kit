@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:native_ui_kit/native_ui_kit.dart';
 
@@ -124,4 +126,44 @@ final demos = <Demo>[
     'Date range picker',
     (_) => NativeUI.dateRangePicker(title: 'Trip dates'),
   ),
+  Demo(
+    'share',
+    'Share text and link',
+    (context) => NativeUI.share(
+      text: 'native_ui_kit demo',
+      url: Uri.parse('https://flutter.dev'),
+      subject: 'Look at this',
+      anchor: NativeUI.anchorOf(context),
+    ),
+  ),
+  Demo('shareFile', 'Share a file', (context) async {
+    final file = File('${Directory.systemTemp.path}/native_ui_kit.txt');
+    await file.writeAsString('Hello from native_ui_kit');
+    if (!context.mounted) return null;
+    return await NativeUI.share(
+      files: [file.path],
+      anchor: NativeUI.anchorOf(context),
+    );
+  }),
+  Demo('toast', 'Toast', (_) => NativeUI.toast('Saved to your library')),
+  Demo(
+    'toastAction',
+    'Error toast with action',
+    (_) => NativeUI.toast(
+      'Upload failed',
+      style: NativeToastStyle.error,
+      actionTitle: 'Retry',
+    ),
+  ),
+  Demo('loading', 'Loading HUD (2 s)', (_) async {
+    await NativeUI.showLoading(message: 'Saving');
+    await Future<void>.delayed(const Duration(seconds: 2));
+    await NativeUI.hideLoading();
+    return 'hidden';
+  }),
+  Demo('haptic', 'Haptic (success)', (_) async {
+    await NativeUI.haptic(NativeHaptic.success);
+    return 'played';
+  }),
+  Demo('review', 'Request review', (_) => NativeUI.requestReview()),
 ];
