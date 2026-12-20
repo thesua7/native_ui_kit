@@ -69,8 +69,8 @@
 
 ## Blocked / notes
 
-- Forcing RTL on the shared emulator had no effect without a reboot, after 3 attempts. RTL is covered by a Robolectric test instead. On Android, the host app needs `android:supportsRtl="true"`.
+- Android RTL: verified on the emulator using a per-app Arabic locale (`cmd locale set-app-locales`, example app only, reverted afterwards). The action sheet and `MaterialDatePicker` mirror correctly. It is also covered by a Robolectric `ar-ldrtl` test. The host app needs `android:supportsRtl="true"`.
 - The Maestro Android driver did not start (port 7001), so Android checks used the mobile MCP and adb instead.
 - SwiftLint was installed locally with Homebrew so the lint could run.
-- The example app on the iOS simulator still shows the removed Hijri demo row. Rebuild it to refresh.
+- The example app was rebuilt and reinstalled on the iPhone simulator and the emulator (Hijri row gone).
 - Emulator settings (font scale, RTL, dark mode) were restored after the checks.

@@ -77,7 +77,7 @@ Resume from here after a restart: read only this file.
 - Batch C (Android): chooser with text preview, BACK → null; file chooser shows "Sharing 1 file · native_ui_kit.txt" via FileProvider; Snackbar "Upload failed" + Retry; HUD dialog with progress + "Saving"; haptic played; review → true.
 
 - M4: integration tests (`alert_test` + `components_test`, 16 total) pass on iPhone 18 Pro and emulator-5554: every modal → dismissAll = null, invalid input codes, reject/replace/queue policies, toast replace, HUD + haptics + themed call. iOS dark + accessibility XXL Dynamic Type alert/text input readable (system stacks buttons, alert scrolls with keyboard). iPad: action sheet and share are popovers anchored to the tapped row; outside tap = null. Android font scale 1.5 dialog scales.
-- Blocked (3 attempts): forcing RTL on the shared emulator (`settings put global debug.force_rtl`, `setprop debug.force_rtl`) had no effect without a reboot → covered by Robolectric `ar-ldrtl` instead. iOS RTL is system-handled by UIKit/SwiftUI and follows the host app's localizations.
+- Resolved: Android RTL verified on device with a per-app Arabic locale (example app only, reverted); action sheet + date picker mirror. Earlier blocked attempt: forcing RTL on the shared emulator (`settings put global debug.force_rtl`, `setprop debug.force_rtl`) had no effect without a reboot → covered by Robolectric `ar-ldrtl` instead. iOS RTL is system-handled by UIKit/SwiftUI and follows the host app's localizations.
 
 ## Test counts (latest)
 - Swift: 35/35 on iOS simulator
