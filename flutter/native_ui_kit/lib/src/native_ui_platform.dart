@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
+
 import 'package:native_ui_kit/src/models/dialog_action.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
@@ -58,6 +60,33 @@ abstract interface class NativeUIPlatform {
   Future<int?> contextMenu({
     required List<NativeMenuItem> items,
     required Rect anchor,
+    NativeUITheme? theme,
+  });
+
+  /// Shows the system date picker and returns the chosen day (at local
+  /// midnight).
+  Future<DateTime?> datePicker({
+    String? title,
+    DateTime? initialDate,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    NativeUITheme? theme,
+  });
+
+  /// Shows the system time picker and returns the chosen time.
+  Future<TimeOfDay?> timePicker({
+    String? title,
+    TimeOfDay? initialTime,
+    bool? use24HourFormat,
+    NativeUITheme? theme,
+  });
+
+  /// Shows the system date range picker and returns the chosen range.
+  Future<DateTimeRange?> dateRangePicker({
+    String? title,
+    DateTimeRange? initialRange,
+    DateTime? firstDate,
+    DateTime? lastDate,
     NativeUITheme? theme,
   });
 }

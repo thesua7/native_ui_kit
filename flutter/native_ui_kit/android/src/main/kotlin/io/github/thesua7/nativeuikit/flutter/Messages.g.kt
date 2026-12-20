@@ -660,6 +660,288 @@ data class ContextMenuMessage (
     return "ContextMenuMessage(items=$items, anchor=$anchor, theme=$theme)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DateMessage (
+  val year: Long,
+  val month: Long,
+  val day: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DateMessage {
+      val year = pigeonVar_list[0] as Long
+      val month = pigeonVar_list[1] as Long
+      val day = pigeonVar_list[2] as Long
+      return DateMessage(year, month, day)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      year,
+      month,
+      day,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DateMessage
+    return MessagesPigeonUtils.deepEquals(this.year, other.year) && MessagesPigeonUtils.deepEquals(this.month, other.month) && MessagesPigeonUtils.deepEquals(this.day, other.day)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.year)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.month)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.day)
+    return result
+  }
+  override fun toString(): String {
+    return "DateMessage(year=$year, month=$month, day=$day)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TimeMessage (
+  val hour: Long,
+  val minute: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TimeMessage {
+      val hour = pigeonVar_list[0] as Long
+      val minute = pigeonVar_list[1] as Long
+      return TimeMessage(hour, minute)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      hour,
+      minute,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TimeMessage
+    return MessagesPigeonUtils.deepEquals(this.hour, other.hour) && MessagesPigeonUtils.deepEquals(this.minute, other.minute)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.hour)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minute)
+    return result
+  }
+  override fun toString(): String {
+    return "TimeMessage(hour=$hour, minute=$minute)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DateRangeMessage (
+  val start: DateMessage,
+  val end: DateMessage
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DateRangeMessage {
+      val start = pigeonVar_list[0] as DateMessage
+      val end = pigeonVar_list[1] as DateMessage
+      return DateRangeMessage(start, end)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      start,
+      end,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DateRangeMessage
+    return MessagesPigeonUtils.deepEquals(this.start, other.start) && MessagesPigeonUtils.deepEquals(this.end, other.end)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.start)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.end)
+    return result
+  }
+  override fun toString(): String {
+    return "DateRangeMessage(start=$start, end=$end)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DatePickerMessage (
+  val title: String? = null,
+  val initial: DateMessage? = null,
+  val minimum: DateMessage? = null,
+  val maximum: DateMessage? = null,
+  val theme: ThemeMessage? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DatePickerMessage {
+      val title = pigeonVar_list[0] as String?
+      val initial = pigeonVar_list[1] as DateMessage?
+      val minimum = pigeonVar_list[2] as DateMessage?
+      val maximum = pigeonVar_list[3] as DateMessage?
+      val theme = pigeonVar_list[4] as ThemeMessage?
+      return DatePickerMessage(title, initial, minimum, maximum, theme)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      title,
+      initial,
+      minimum,
+      maximum,
+      theme,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DatePickerMessage
+    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.initial, other.initial) && MessagesPigeonUtils.deepEquals(this.minimum, other.minimum) && MessagesPigeonUtils.deepEquals(this.maximum, other.maximum) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.title)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.initial)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minimum)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maximum)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    return result
+  }
+  override fun toString(): String {
+    return "DatePickerMessage(title=$title, initial=$initial, minimum=$minimum, maximum=$maximum, theme=$theme)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TimePickerMessage (
+  val title: String? = null,
+  val initial: TimeMessage? = null,
+  val use24Hour: Boolean? = null,
+  val theme: ThemeMessage? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TimePickerMessage {
+      val title = pigeonVar_list[0] as String?
+      val initial = pigeonVar_list[1] as TimeMessage?
+      val use24Hour = pigeonVar_list[2] as Boolean?
+      val theme = pigeonVar_list[3] as ThemeMessage?
+      return TimePickerMessage(title, initial, use24Hour, theme)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      title,
+      initial,
+      use24Hour,
+      theme,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TimePickerMessage
+    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.initial, other.initial) && MessagesPigeonUtils.deepEquals(this.use24Hour, other.use24Hour) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.title)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.initial)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.use24Hour)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    return result
+  }
+  override fun toString(): String {
+    return "TimePickerMessage(title=$title, initial=$initial, use24Hour=$use24Hour, theme=$theme)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DateRangePickerMessage (
+  val title: String? = null,
+  val initial: DateRangeMessage? = null,
+  val minimum: DateMessage? = null,
+  val maximum: DateMessage? = null,
+  val theme: ThemeMessage? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DateRangePickerMessage {
+      val title = pigeonVar_list[0] as String?
+      val initial = pigeonVar_list[1] as DateRangeMessage?
+      val minimum = pigeonVar_list[2] as DateMessage?
+      val maximum = pigeonVar_list[3] as DateMessage?
+      val theme = pigeonVar_list[4] as ThemeMessage?
+      return DateRangePickerMessage(title, initial, minimum, maximum, theme)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      title,
+      initial,
+      minimum,
+      maximum,
+      theme,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DateRangePickerMessage
+    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.initial, other.initial) && MessagesPigeonUtils.deepEquals(this.minimum, other.minimum) && MessagesPigeonUtils.deepEquals(this.maximum, other.maximum) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.title)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.initial)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minimum)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maximum)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    return result
+  }
+  override fun toString(): String {
+    return "DateRangePickerMessage(title=$title, initial=$initial, minimum=$minimum, maximum=$maximum, theme=$theme)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -723,6 +1005,36 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
           ContextMenuMessage.fromList(it)
         }
       }
+      141.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DateMessage.fromList(it)
+        }
+      }
+      142.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TimeMessage.fromList(it)
+        }
+      }
+      143.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DateRangeMessage.fromList(it)
+        }
+      }
+      144.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DatePickerMessage.fromList(it)
+        }
+      }
+      145.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TimePickerMessage.fromList(it)
+        }
+      }
+      146.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DateRangePickerMessage.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -776,6 +1088,30 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(140)
         writeValue(stream, value.toList())
       }
+      is DateMessage -> {
+        stream.write(141)
+        writeValue(stream, value.toList())
+      }
+      is TimeMessage -> {
+        stream.write(142)
+        writeValue(stream, value.toList())
+      }
+      is DateRangeMessage -> {
+        stream.write(143)
+        writeValue(stream, value.toList())
+      }
+      is DatePickerMessage -> {
+        stream.write(144)
+        writeValue(stream, value.toList())
+      }
+      is TimePickerMessage -> {
+        stream.write(145)
+        writeValue(stream, value.toList())
+      }
+      is DateRangePickerMessage -> {
+        stream.write(146)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -790,6 +1126,9 @@ interface NativeUIHostApi {
   suspend fun showActionSheet(request: ActionSheetMessage): Long?
   suspend fun showTextInput(request: TextInputMessage): String?
   suspend fun showContextMenu(request: ContextMenuMessage): Long?
+  suspend fun showDatePicker(request: DatePickerMessage): DateMessage?
+  suspend fun showTimePicker(request: TimePickerMessage): TimeMessage?
+  suspend fun showDateRangePicker(request: DateRangePickerMessage): DateRangeMessage?
 
   companion object {
     /** The codec used by NativeUIHostApi. */
@@ -901,6 +1240,63 @@ interface NativeUIHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.showContextMenu(requestArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDatePicker$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as DatePickerMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.showDatePicker(requestArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTimePicker$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as TimePickerMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.showTimePicker(requestArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDateRangePicker$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as DateRangePickerMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.showDateRangePicker(requestArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }

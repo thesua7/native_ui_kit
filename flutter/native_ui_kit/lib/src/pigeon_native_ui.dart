@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 import 'package:native_ui_kit/src/messages.g.dart';
 import 'package:native_ui_kit/src/models/dialog_action.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
@@ -108,6 +109,89 @@ class PigeonNativeUI implements NativeUIPlatform {
       ),
     ),
   );
+
+  @override
+  Future<DateTime?> datePicker({
+    String? title,
+    DateTime? initialDate,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    NativeUITheme? theme,
+  }) async {
+    final result = await _guard(
+      () => _api.showDatePicker(
+        DatePickerMessage(
+          title: title,
+          initial: _date(initialDate),
+          minimum: _date(firstDate),
+          maximum: _date(lastDate),
+          theme: _themeOrNull(theme),
+        ),
+      ),
+    );
+    return result == null ? null : _day(result);
+  }
+
+  @override
+  Future<TimeOfDay?> timePicker({
+    String? title,
+    TimeOfDay? initialTime,
+    bool? use24HourFormat,
+    NativeUITheme? theme,
+  }) async {
+    final result = await _guard(
+      () => _api.showTimePicker(
+        TimePickerMessage(
+          title: title,
+          initial: initialTime == null
+              ? null
+              : TimeMessage(hour: initialTime.hour, minute: initialTime.minute),
+          use24Hour: use24HourFormat,
+          theme: _themeOrNull(theme),
+        ),
+      ),
+    );
+    return result == null
+        ? null
+        : TimeOfDay(hour: result.hour, minute: result.minute);
+  }
+
+  @override
+  Future<DateTimeRange?> dateRangePicker({
+    String? title,
+    DateTimeRange? initialRange,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    NativeUITheme? theme,
+  }) async {
+    final initial = initialRange == null
+        ? null
+        : DateRangeMessage(
+            start: _date(initialRange.start)!,
+            end: _date(initialRange.end)!,
+          );
+    final result = await _guard(
+      () => _api.showDateRangePicker(
+        DateRangePickerMessage(
+          title: title,
+          initial: initial,
+          minimum: _date(firstDate),
+          maximum: _date(lastDate),
+          theme: _themeOrNull(theme),
+        ),
+      ),
+    );
+    return result == null
+        ? null
+        : DateTimeRange(start: _day(result.start), end: _day(result.end));
+  }
+
+  static DateMessage? _date(DateTime? date) => date == null
+      ? null
+      : DateMessage(year: date.year, month: date.month, day: date.day);
+
+  static DateTime _day(DateMessage date) =>
+      DateTime(date.year, date.month, date.day);
 
   static MenuItemMessage _item(NativeMenuItem item) => MenuItemMessage(
     title: item.title,

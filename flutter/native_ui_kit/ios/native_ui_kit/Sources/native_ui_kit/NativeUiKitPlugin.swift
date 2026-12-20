@@ -51,6 +51,21 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
             .map(Int64.init)
     }
 
+    func showDatePicker(request: DatePickerMessage) async throws -> DateMessage? {
+        try await run { try await $0.datePicker(PickerMapping.datePicker(request), theme: Mapping.theme(request.theme)) }
+            .map(PickerMapping.message)
+    }
+
+    func showTimePicker(request: TimePickerMessage) async throws -> TimeMessage? {
+        try await run { try await $0.timePicker(PickerMapping.timePicker(request), theme: Mapping.theme(request.theme)) }
+            .map(PickerMapping.message)
+    }
+
+    func showDateRangePicker(request: DateRangePickerMessage) async throws -> DateRangeMessage? {
+        try await run { try await $0.dateRangePicker(PickerMapping.dateRangePicker(request), theme: Mapping.theme(request.theme)) }
+            .map(PickerMapping.message)
+    }
+
     private func run<Value>(_ body: (NativeUI) async throws -> Value) async throws -> Value {
         do {
             return try await body(ui)

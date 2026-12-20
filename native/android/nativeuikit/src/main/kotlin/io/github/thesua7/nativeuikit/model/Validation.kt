@@ -19,4 +19,17 @@ internal object Validation {
         require(items.isNotEmpty()) { "At least one item is required." }
         require(items.none { it.title.isBlank() }) { "Item titles must not be empty." }
     }
+
+    fun dates(
+        initial: CalendarDate?,
+        minimum: CalendarDate?,
+        maximum: CalendarDate?,
+    ) {
+        require(listOfNotNull(initial, minimum, maximum).all { it.isValid }) { "Dates must name real days." }
+        if (minimum != null && maximum != null) require(minimum <= maximum) { "minimum must not be after maximum." }
+        if (initial != null) {
+            require(minimum == null || initial >= minimum) { "initial is before minimum." }
+            require(maximum == null || initial <= maximum) { "initial is after maximum." }
+        }
+    }
 }

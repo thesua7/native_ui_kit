@@ -7,11 +7,17 @@ import io.github.thesua7.nativeuikit.model.ActionStyle
 import io.github.thesua7.nativeuikit.model.AlertRequest
 import io.github.thesua7.nativeuikit.model.AnchorRect
 import io.github.thesua7.nativeuikit.model.Appearance
+import io.github.thesua7.nativeuikit.model.CalendarDate
 import io.github.thesua7.nativeuikit.model.ContextMenuRequest
+import io.github.thesua7.nativeuikit.model.DatePickerRequest
+import io.github.thesua7.nativeuikit.model.DateRange
+import io.github.thesua7.nativeuikit.model.DateRangePickerRequest
 import io.github.thesua7.nativeuikit.model.DialogAction
 import io.github.thesua7.nativeuikit.model.MenuItem
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import io.github.thesua7.nativeuikit.model.TextInputRequest
+import io.github.thesua7.nativeuikit.model.TimeOfDay
+import io.github.thesua7.nativeuikit.model.TimePickerRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -63,6 +69,28 @@ class CoreTest {
         assertInvalid { TextInputRequest(null).validate() }
         assertInvalid { TextInputRequest("Name", maxLength = 0).validate() }
         assertInvalid { TextInputRequest("Name", initialText = "long", maxLength = 2).validate() }
+    }
+
+    @Test
+    fun calendarDateConversionsAndValidity() {
+        val day = CalendarDate(2024, 2, 29)
+        assertTrue(day.isValid)
+        assertEquals(day, CalendarDate.fromUtcMillis(day.toUtcMillis()))
+        assertTrue(!CalendarDate(2025, 2, 29).isValid)
+        assertTrue(!CalendarDate(2025, 13, 1).isValid)
+        assertTrue(CalendarDate(2025, 1, 2) > CalendarDate(2024, 12, 31))
+    }
+
+    @Test
+    fun pickerValidation() {
+        val min = CalendarDate(2026, 1, 1)
+        val max = CalendarDate(2026, 12, 31)
+        DatePickerRequest(initial = CalendarDate(2026, 6, 1), minimum = min, maximum = max).validate()
+        assertInvalid { DatePickerRequest(minimum = max, maximum = min).validate() }
+        assertInvalid { DatePickerRequest(initial = CalendarDate(2025, 1, 1), minimum = min).validate() }
+        assertInvalid { DatePickerRequest(initial = CalendarDate(2026, 2, 30)).validate() }
+        assertInvalid { TimePickerRequest(initial = TimeOfDay(24, 0)).validate() }
+        assertInvalid { DateRangePickerRequest(initial = DateRange(max, min)).validate() }
     }
 }
 

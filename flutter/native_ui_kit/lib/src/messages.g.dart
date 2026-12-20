@@ -587,6 +587,325 @@ class ContextMenuMessage {
   }
 }
 
+class DateMessage {
+  DateMessage({required this.year, required this.month, required this.day});
+
+  int year;
+
+  int month;
+
+  int day;
+
+  List<Object?> _toList() {
+    return <Object?>[year, month, day];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DateMessage decode(Object result) {
+    result as List<Object?>;
+    return DateMessage(
+      year: result[0]! as int,
+      month: result[1]! as int,
+      day: result[2]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DateMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(year, other.year) &&
+        _deepEquals(month, other.month) &&
+        _deepEquals(day, other.day);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DateMessage(year: $year, month: $month, day: $day)';
+  }
+}
+
+class TimeMessage {
+  TimeMessage({required this.hour, required this.minute});
+
+  int hour;
+
+  int minute;
+
+  List<Object?> _toList() {
+    return <Object?>[hour, minute];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TimeMessage decode(Object result) {
+    result as List<Object?>;
+    return TimeMessage(hour: result[0]! as int, minute: result[1]! as int);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TimeMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(hour, other.hour) && _deepEquals(minute, other.minute);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TimeMessage(hour: $hour, minute: $minute)';
+  }
+}
+
+class DateRangeMessage {
+  DateRangeMessage({required this.start, required this.end});
+
+  DateMessage start;
+
+  DateMessage end;
+
+  List<Object?> _toList() {
+    return <Object?>[start, end];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DateRangeMessage decode(Object result) {
+    result as List<Object?>;
+    return DateRangeMessage(
+      start: result[0]! as DateMessage,
+      end: result[1]! as DateMessage,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DateRangeMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(start, other.start) && _deepEquals(end, other.end);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DateRangeMessage(start: $start, end: $end)';
+  }
+}
+
+class DatePickerMessage {
+  DatePickerMessage({
+    this.title,
+    this.initial,
+    this.minimum,
+    this.maximum,
+    this.theme,
+  });
+
+  String? title;
+
+  DateMessage? initial;
+
+  DateMessage? minimum;
+
+  DateMessage? maximum;
+
+  ThemeMessage? theme;
+
+  List<Object?> _toList() {
+    return <Object?>[title, initial, minimum, maximum, theme];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DatePickerMessage decode(Object result) {
+    result as List<Object?>;
+    return DatePickerMessage(
+      title: result[0] as String?,
+      initial: result[1] as DateMessage?,
+      minimum: result[2] as DateMessage?,
+      maximum: result[3] as DateMessage?,
+      theme: result[4] as ThemeMessage?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DatePickerMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(initial, other.initial) &&
+        _deepEquals(minimum, other.minimum) &&
+        _deepEquals(maximum, other.maximum) &&
+        _deepEquals(theme, other.theme);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DatePickerMessage(title: $title, initial: $initial, minimum: $minimum, maximum: $maximum, theme: $theme)';
+  }
+}
+
+class TimePickerMessage {
+  TimePickerMessage({this.title, this.initial, this.use24Hour, this.theme});
+
+  String? title;
+
+  TimeMessage? initial;
+
+  bool? use24Hour;
+
+  ThemeMessage? theme;
+
+  List<Object?> _toList() {
+    return <Object?>[title, initial, use24Hour, theme];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TimePickerMessage decode(Object result) {
+    result as List<Object?>;
+    return TimePickerMessage(
+      title: result[0] as String?,
+      initial: result[1] as TimeMessage?,
+      use24Hour: result[2] as bool?,
+      theme: result[3] as ThemeMessage?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TimePickerMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(initial, other.initial) &&
+        _deepEquals(use24Hour, other.use24Hour) &&
+        _deepEquals(theme, other.theme);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TimePickerMessage(title: $title, initial: $initial, use24Hour: $use24Hour, theme: $theme)';
+  }
+}
+
+class DateRangePickerMessage {
+  DateRangePickerMessage({
+    this.title,
+    this.initial,
+    this.minimum,
+    this.maximum,
+    this.theme,
+  });
+
+  String? title;
+
+  DateRangeMessage? initial;
+
+  DateMessage? minimum;
+
+  DateMessage? maximum;
+
+  ThemeMessage? theme;
+
+  List<Object?> _toList() {
+    return <Object?>[title, initial, minimum, maximum, theme];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DateRangePickerMessage decode(Object result) {
+    result as List<Object?>;
+    return DateRangePickerMessage(
+      title: result[0] as String?,
+      initial: result[1] as DateRangeMessage?,
+      minimum: result[2] as DateMessage?,
+      maximum: result[3] as DateMessage?,
+      theme: result[4] as ThemeMessage?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DateRangePickerMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(initial, other.initial) &&
+        _deepEquals(minimum, other.minimum) &&
+        _deepEquals(maximum, other.maximum) &&
+        _deepEquals(theme, other.theme);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DateRangePickerMessage(title: $title, initial: $initial, minimum: $minimum, maximum: $maximum, theme: $theme)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -630,6 +949,24 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ContextMenuMessage) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
+    } else if (value is DateMessage) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
+    } else if (value is TimeMessage) {
+      buffer.putUint8(142);
+      writeValue(buffer, value.encode());
+    } else if (value is DateRangeMessage) {
+      buffer.putUint8(143);
+      writeValue(buffer, value.encode());
+    } else if (value is DatePickerMessage) {
+      buffer.putUint8(144);
+      writeValue(buffer, value.encode());
+    } else if (value is TimePickerMessage) {
+      buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    } else if (value is DateRangePickerMessage) {
+      buffer.putUint8(146);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -666,6 +1003,18 @@ class _PigeonCodec extends StandardMessageCodec {
         return TextInputMessage.decode(readValue(buffer)!);
       case 140:
         return ContextMenuMessage.decode(readValue(buffer)!);
+      case 141:
+        return DateMessage.decode(readValue(buffer)!);
+      case 142:
+        return TimeMessage.decode(readValue(buffer)!);
+      case 143:
+        return DateRangeMessage.decode(readValue(buffer)!);
+      case 144:
+        return DatePickerMessage.decode(readValue(buffer)!);
+      case 145:
+        return TimePickerMessage.decode(readValue(buffer)!);
+      case 146:
+        return DateRangePickerMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -803,5 +1152,67 @@ class NativeUIHostApi {
       isNullValid: true,
     );
     return pigeonVar_replyValue as int?;
+  }
+
+  Future<DateMessage?> showDatePicker(DatePickerMessage request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDatePicker$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as DateMessage?;
+  }
+
+  Future<TimeMessage?> showTimePicker(TimePickerMessage request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTimePicker$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as TimeMessage?;
+  }
+
+  Future<DateRangeMessage?> showDateRangePicker(
+    DateRangePickerMessage request,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDateRangePicker$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as DateRangeMessage?;
   }
 }

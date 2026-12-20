@@ -5,7 +5,7 @@ Resume from here after a restart: read only this file.
 ## Status
 - [x] M1 Repo skeleton + native/ iOS Swift Package + Android library build standalone
 - [x] M2 Pigeon + Alert end-to-end (iOS sim + Android emulator)
-- [ ] M3 Components 2–12 (done: 2 action sheet, 3 text input, 12 context menu; next: 4–6 pickers, then 7–11)
+- [ ] M3 Components 2–12 (done: 2 action sheet, 3 text input, 4 date, 5 time, 6 date range, 12 context menu; next: 7 share, 8 toast, 9 HUD, 10 haptics, 11 review)
 - [ ] M4 Theming + queue policy + lifecycle hardening
 - [ ] M5 native_ui_kit_test
 - [ ] M6 CI, README, CHANGELOG, screenshots
@@ -44,6 +44,10 @@ Resume from here after a restart: read only this file.
 - Anchor rects are window coordinates in points/dp (= Flutter global logical pixels). `NativeUI.anchorOf(context)` helper in Dart.
 - Android icons: `NativeMenuItem.androidIcon` is a host drawable name resolved with `Resources.getIdentifier` (apps keep them via res/raw/keep.xml when shrinking).
 
+- Pickers: iOS = SwiftUI `DatePicker` in a page sheet (graphical date / wheel time / start+end form for ranges; Cancel/Done + swipe-down = cancel). Android = `MaterialDatePicker` / `MaterialTimePicker`; they require a `FragmentActivity` (else `unsupported`). If the host theme is not Material 3, a generated complete M3 picker theme (`themes_pickers.xml`) is used so non-Material hosts don't crash. Listeners are re-bound to the restored fragment after rotation (`DialogHost.track`).
+- Dates cross the bridge as y/m/d (no time zones); Dart returns local-midnight `DateTime`, `TimeOfDay`, `DateTimeRange` (from material_ui).
+- iOS 12/24h override uses the locale keyword `@hours=h23|h12` (honoured on iOS 16+, ignored earlier → device setting).
+
 ## Open issues
 - none
 
@@ -53,7 +57,10 @@ Resume from here after a restart: read only this file.
 - Batch A (iOS): action sheet popover seen (Share/Duplicate/Delete) → Duplicate = 1, outside tap = null; text input field focused with initial text/hint, typed → "Holiday Trip"; secure PIN field → Cancel = null; edit menu above the row → Paste = 1, outside tap = null.
 - Batch A (Android): Material bottom sheet (title/message/rows/Cancel) → Delete = 2; TextInputLayout (counter 7/20) → "Holiday Trip"; secure dialog window has `fl=… SECURE …` (dumpsys); PopupMenu below the row → Copy = 0, BACK = null.
 
+- Batch B (iOS): graphical date sheet with past days disabled → 25 Dec; 24h wheel 09:30 → 10:30; 12h wheel 6:45 PM, swipe-down → null; range form, End popover disables days before Start → 20–27 Dec.
+- Batch B (Android): MaterialDatePicker (title, past disabled) → select 24, rotate to landscape (selection kept), OK → 24 Dec delivered; MaterialTimePicker 24h (keyboard mode because an a11y service is on) → 21:30; 12h clock face AM/PM → 06:45; full-screen range picker → 24 Dec–2 Jan.
+
 ## Test counts (latest)
-- Swift: 24/24 on iOS simulator
-- Android: 23/23 (JUnit + Robolectric)
-- Dart: 15/15 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554
+- Swift: 29/29 on iOS simulator
+- Android: 31/31 (JUnit + Robolectric)
+- Dart: 18/18 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554

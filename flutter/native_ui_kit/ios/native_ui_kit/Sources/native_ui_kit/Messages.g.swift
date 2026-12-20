@@ -626,6 +626,291 @@ struct ContextMenuMessage: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct DateMessage: Hashable, CustomStringConvertible {
+  var year: Int64
+  var month: Int64
+  var day: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DateMessage? {
+    let year = pigeonVar_list[0] as! Int64
+    let month = pigeonVar_list[1] as! Int64
+    let day = pigeonVar_list[2] as! Int64
+
+    return DateMessage(
+      year: year,
+      month: month,
+      day: day
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      year,
+      month,
+      day,
+    ]
+  }
+  static func == (lhs: DateMessage, rhs: DateMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.year, rhs.year) && MessagesPigeonInternal.deepEquals(lhs.month, rhs.month) && MessagesPigeonInternal.deepEquals(lhs.day, rhs.day)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("DateMessage")
+    MessagesPigeonInternal.deepHash(value: year, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: month, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: day, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "DateMessage(year: \(String(describing: year)), month: \(String(describing: month)), day: \(String(describing: day)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct TimeMessage: Hashable, CustomStringConvertible {
+  var hour: Int64
+  var minute: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TimeMessage? {
+    let hour = pigeonVar_list[0] as! Int64
+    let minute = pigeonVar_list[1] as! Int64
+
+    return TimeMessage(
+      hour: hour,
+      minute: minute
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      hour,
+      minute,
+    ]
+  }
+  static func == (lhs: TimeMessage, rhs: TimeMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.hour, rhs.hour) && MessagesPigeonInternal.deepEquals(lhs.minute, rhs.minute)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TimeMessage")
+    MessagesPigeonInternal.deepHash(value: hour, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minute, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "TimeMessage(hour: \(String(describing: hour)), minute: \(String(describing: minute)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct DateRangeMessage: Hashable, CustomStringConvertible {
+  var start: DateMessage
+  var end: DateMessage
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DateRangeMessage? {
+    let start = pigeonVar_list[0] as! DateMessage
+    let end = pigeonVar_list[1] as! DateMessage
+
+    return DateRangeMessage(
+      start: start,
+      end: end
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      start,
+      end,
+    ]
+  }
+  static func == (lhs: DateRangeMessage, rhs: DateRangeMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.start, rhs.start) && MessagesPigeonInternal.deepEquals(lhs.end, rhs.end)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("DateRangeMessage")
+    MessagesPigeonInternal.deepHash(value: start, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: end, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "DateRangeMessage(start: \(String(describing: start)), end: \(String(describing: end)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct DatePickerMessage: Hashable, CustomStringConvertible {
+  var title: String? = nil
+  var initial: DateMessage? = nil
+  var minimum: DateMessage? = nil
+  var maximum: DateMessage? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DatePickerMessage? {
+    let title: String? = nilOrValue(pigeonVar_list[0])
+    let initial: DateMessage? = nilOrValue(pigeonVar_list[1])
+    let minimum: DateMessage? = nilOrValue(pigeonVar_list[2])
+    let maximum: DateMessage? = nilOrValue(pigeonVar_list[3])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[4])
+
+    return DatePickerMessage(
+      title: title,
+      initial: initial,
+      minimum: minimum,
+      maximum: maximum,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      title,
+      initial,
+      minimum,
+      maximum,
+      theme,
+    ]
+  }
+  static func == (lhs: DatePickerMessage, rhs: DatePickerMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.initial, rhs.initial) && MessagesPigeonInternal.deepEquals(lhs.minimum, rhs.minimum) && MessagesPigeonInternal.deepEquals(lhs.maximum, rhs.maximum) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("DatePickerMessage")
+    MessagesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: initial, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minimum, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maximum, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "DatePickerMessage(title: \(String(describing: title)), initial: \(String(describing: initial)), minimum: \(String(describing: minimum)), maximum: \(String(describing: maximum)), theme: \(String(describing: theme)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct TimePickerMessage: Hashable, CustomStringConvertible {
+  var title: String? = nil
+  var initial: TimeMessage? = nil
+  var use24Hour: Bool? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TimePickerMessage? {
+    let title: String? = nilOrValue(pigeonVar_list[0])
+    let initial: TimeMessage? = nilOrValue(pigeonVar_list[1])
+    let use24Hour: Bool? = nilOrValue(pigeonVar_list[2])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[3])
+
+    return TimePickerMessage(
+      title: title,
+      initial: initial,
+      use24Hour: use24Hour,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      title,
+      initial,
+      use24Hour,
+      theme,
+    ]
+  }
+  static func == (lhs: TimePickerMessage, rhs: TimePickerMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.initial, rhs.initial) && MessagesPigeonInternal.deepEquals(lhs.use24Hour, rhs.use24Hour) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TimePickerMessage")
+    MessagesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: initial, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: use24Hour, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "TimePickerMessage(title: \(String(describing: title)), initial: \(String(describing: initial)), use24Hour: \(String(describing: use24Hour)), theme: \(String(describing: theme)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct DateRangePickerMessage: Hashable, CustomStringConvertible {
+  var title: String? = nil
+  var initial: DateRangeMessage? = nil
+  var minimum: DateMessage? = nil
+  var maximum: DateMessage? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DateRangePickerMessage? {
+    let title: String? = nilOrValue(pigeonVar_list[0])
+    let initial: DateRangeMessage? = nilOrValue(pigeonVar_list[1])
+    let minimum: DateMessage? = nilOrValue(pigeonVar_list[2])
+    let maximum: DateMessage? = nilOrValue(pigeonVar_list[3])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[4])
+
+    return DateRangePickerMessage(
+      title: title,
+      initial: initial,
+      minimum: minimum,
+      maximum: maximum,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      title,
+      initial,
+      minimum,
+      maximum,
+      theme,
+    ]
+  }
+  static func == (lhs: DateRangePickerMessage, rhs: DateRangePickerMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.initial, rhs.initial) && MessagesPigeonInternal.deepEquals(lhs.minimum, rhs.minimum) && MessagesPigeonInternal.deepEquals(lhs.maximum, rhs.maximum) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("DateRangePickerMessage")
+    MessagesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: initial, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minimum, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maximum, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "DateRangePickerMessage(title: \(String(describing: title)), initial: \(String(describing: initial)), minimum: \(String(describing: minimum)), maximum: \(String(describing: maximum)), theme: \(String(describing: theme)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -669,6 +954,18 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       return TextInputMessage.fromList(self.readValue() as! [Any?])
     case 140:
       return ContextMenuMessage.fromList(self.readValue() as! [Any?])
+    case 141:
+      return DateMessage.fromList(self.readValue() as! [Any?])
+    case 142:
+      return TimeMessage.fromList(self.readValue() as! [Any?])
+    case 143:
+      return DateRangeMessage.fromList(self.readValue() as! [Any?])
+    case 144:
+      return DatePickerMessage.fromList(self.readValue() as! [Any?])
+    case 145:
+      return TimePickerMessage.fromList(self.readValue() as! [Any?])
+    case 146:
+      return DateRangePickerMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -713,6 +1010,24 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? ContextMenuMessage {
       super.writeByte(140)
       super.writeValue(value.toList())
+    } else if let value = value as? DateMessage {
+      super.writeByte(141)
+      super.writeValue(value.toList())
+    } else if let value = value as? TimeMessage {
+      super.writeByte(142)
+      super.writeValue(value.toList())
+    } else if let value = value as? DateRangeMessage {
+      super.writeByte(143)
+      super.writeValue(value.toList())
+    } else if let value = value as? DatePickerMessage {
+      super.writeByte(144)
+      super.writeValue(value.toList())
+    } else if let value = value as? TimePickerMessage {
+      super.writeByte(145)
+      super.writeValue(value.toList())
+    } else if let value = value as? DateRangePickerMessage {
+      super.writeByte(146)
+      super.writeValue(value.toList())
     } else {
       super.writeValue(value)
     }
@@ -742,6 +1057,9 @@ protocol NativeUIHostApi {
   func showActionSheet(request: ActionSheetMessage) async throws -> Int64?
   func showTextInput(request: TextInputMessage) async throws -> String?
   func showContextMenu(request: ContextMenuMessage) async throws -> Int64?
+  func showDatePicker(request: DatePickerMessage) async throws -> DateMessage?
+  func showTimePicker(request: TimePickerMessage) async throws -> TimeMessage?
+  func showDateRangePicker(request: DateRangePickerMessage) async throws -> DateRangeMessage?
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -846,6 +1164,57 @@ class NativeUIHostApiSetup {
       }
     } else {
       showContextMenuChannel.setMessageHandler(nil)
+    }
+    let showDatePickerChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDatePicker\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showDatePickerChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! DatePickerMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showDatePicker(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showDatePickerChannel.setMessageHandler(nil)
+    }
+    let showTimePickerChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTimePicker\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showTimePickerChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! TimePickerMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showTimePicker(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showTimePickerChannel.setMessageHandler(nil)
+    }
+    let showDateRangePickerChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDateRangePicker\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showDateRangePickerChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! DateRangePickerMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showDateRangePicker(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showDateRangePickerChannel.setMessageHandler(nil)
     }
   }
 }

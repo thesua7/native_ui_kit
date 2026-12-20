@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 import 'package:native_ui_kit/src/models/dialog_action.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
@@ -167,6 +168,81 @@ abstract final class NativeUI {
     required Rect anchor,
     NativeUITheme? theme,
   }) => instance.contextMenu(items: items, anchor: anchor, theme: theme);
+
+  /// Shows the platform date picker and returns the chosen day at local
+  /// midnight, or `null` if the user cancels.
+  ///
+  /// iOS shows a graphical SwiftUI `DatePicker` in a sheet; Android shows a
+  /// `MaterialDatePicker` (the host activity must be a
+  /// `FlutterFragmentActivity`, otherwise this throws
+  /// `NativeUIErrorCode.unsupported`). Only the day of [initialDate],
+  /// [firstDate] and [lastDate] is used.
+  ///
+  /// ```dart
+  /// final day = await NativeUI.datePicker(
+  ///   firstDate: DateTime.now(),
+  ///   lastDate: DateTime(2030),
+  /// );
+  /// ```
+  static Future<DateTime?> datePicker({
+    String? title,
+    DateTime? initialDate,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    NativeUITheme? theme,
+  }) => instance.datePicker(
+    title: title,
+    initialDate: initialDate,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    theme: theme,
+  );
+
+  /// Shows the platform time picker and returns the chosen time, or `null`
+  /// if the user cancels.
+  ///
+  /// [use24HourFormat] forces a 24-hour (`true`) or 12-hour (`false`)
+  /// clock; `null` follows the device setting.
+  ///
+  /// ```dart
+  /// final time = await NativeUI.timePicker(
+  ///   initialTime: const TimeOfDay(hour: 9, minute: 0),
+  /// );
+  /// ```
+  static Future<TimeOfDay?> timePicker({
+    String? title,
+    TimeOfDay? initialTime,
+    bool? use24HourFormat,
+    NativeUITheme? theme,
+  }) => instance.timePicker(
+    title: title,
+    initialTime: initialTime,
+    use24HourFormat: use24HourFormat,
+    theme: theme,
+  );
+
+  /// Shows the platform date range picker and returns the chosen range
+  /// (days at local midnight), or `null` if the user cancels.
+  ///
+  /// iOS shows start and end pickers in a sheet; Android shows a
+  /// full-screen `MaterialDatePicker` range picker.
+  ///
+  /// ```dart
+  /// final range = await NativeUI.dateRangePicker(title: 'Trip');
+  /// ```
+  static Future<DateTimeRange?> dateRangePicker({
+    String? title,
+    DateTimeRange? initialRange,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    NativeUITheme? theme,
+  }) => instance.dateRangePicker(
+    title: title,
+    initialRange: initialRange,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    theme: theme,
+  );
 
   /// The global rectangle, in logical pixels, of the widget that owns
   /// [context], for use as an `anchor`. Returns `null` before layout.

@@ -6,18 +6,27 @@ public struct Presenters {
     public var actionSheet: ActionSheetPresenting
     public var textInput: TextInputPresenting
     public var contextMenu: ContextMenuPresenting
+    public var datePicker: DatePickerPresenting
+    public var timePicker: TimePickerPresenting
+    public var dateRangePicker: DateRangePickerPresenting
 
     /// Creates the default set of system presenters.
     public init(
         alert: AlertPresenting = AlertPresenter(),
         actionSheet: ActionSheetPresenting = ActionSheetPresenter(),
         textInput: TextInputPresenting = TextInputPresenter(),
-        contextMenu: ContextMenuPresenting = ContextMenuPresenter()
+        contextMenu: ContextMenuPresenting = ContextMenuPresenter(),
+        datePicker: DatePickerPresenting = DatePickerPresenter(),
+        timePicker: TimePickerPresenting = TimePickerPresenter(),
+        dateRangePicker: DateRangePickerPresenting = DateRangePickerPresenter()
     ) {
         self.alert = alert
         self.actionSheet = actionSheet
         self.textInput = textInput
         self.contextMenu = contextMenu
+        self.datePicker = datePicker
+        self.timePicker = timePicker
+        self.dateRangePicker = dateRangePicker
     }
 }
 #endif

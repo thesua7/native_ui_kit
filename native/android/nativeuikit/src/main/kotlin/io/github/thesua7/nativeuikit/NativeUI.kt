@@ -14,9 +14,15 @@ import io.github.thesua7.nativeuikit.core.PresentationPolicy
 import io.github.thesua7.nativeuikit.core.ResultCallback
 import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.CalendarDate
 import io.github.thesua7.nativeuikit.model.ContextMenuRequest
+import io.github.thesua7.nativeuikit.model.DatePickerRequest
+import io.github.thesua7.nativeuikit.model.DateRange
+import io.github.thesua7.nativeuikit.model.DateRangePickerRequest
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import io.github.thesua7.nativeuikit.model.TextInputRequest
+import io.github.thesua7.nativeuikit.model.TimeOfDay
+import io.github.thesua7.nativeuikit.model.TimePickerRequest
 import io.github.thesua7.nativeuikit.presenters.ModalPresenter
 import io.github.thesua7.nativeuikit.presenters.PresentationScope
 import io.github.thesua7.nativeuikit.presenters.Presenters
@@ -75,6 +81,27 @@ public class NativeUI(
         theme: NativeUITheme? = null,
         callback: ResultCallback<Int>,
     ): Unit = presentModal(presenters.contextMenu, request, request::validate, theme, callback)
+
+    /** Shows a Material date picker. The result is the chosen day, or `null` for cancel. */
+    public fun datePicker(
+        request: DatePickerRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<CalendarDate>,
+    ): Unit = presentModal(presenters.datePicker, request, request::validate, theme, callback)
+
+    /** Shows a Material time picker. The result is the chosen time, or `null` for cancel. */
+    public fun timePicker(
+        request: TimePickerRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<TimeOfDay>,
+    ): Unit = presentModal(presenters.timePicker, request, request::validate, theme, callback)
+
+    /** Shows a Material date range picker. The result is the chosen range, or `null` for cancel. */
+    public fun dateRangePicker(
+        request: DateRangePickerRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<DateRange>,
+    ): Unit = presentModal(presenters.dateRangePicker, request, request::validate, theme, callback)
 
     /** Reconnects pending dialogs after the host activity was recreated (e.g. rotation). */
     public fun onActivityRecreated(activity: FragmentActivity): Unit = onMain { dialogs.rebind(activity) }

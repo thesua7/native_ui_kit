@@ -93,4 +93,35 @@ final demos = <Demo>[
       anchor: NativeUI.anchorOf(context)!,
     ),
   ),
+  Demo(
+    'date',
+    'Date picker (next 90 days)',
+    (_) => NativeUI.datePicker(
+      title: 'Delivery date',
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 90)),
+    ),
+  ),
+  Demo(
+    'time',
+    'Time picker (24-hour)',
+    (_) => NativeUI.timePicker(
+      title: 'Reminder',
+      initialTime: const TimeOfDay(hour: 9, minute: 30),
+      use24HourFormat: true,
+    ),
+  ),
+  Demo(
+    'time12',
+    'Time picker (12-hour)',
+    (_) => NativeUI.timePicker(
+      initialTime: const TimeOfDay(hour: 18, minute: 45),
+      use24HourFormat: false,
+    ),
+  ),
+  Demo(
+    'range',
+    'Date range picker',
+    (_) => NativeUI.dateRangePicker(title: 'Trip dates'),
+  ),
 ];

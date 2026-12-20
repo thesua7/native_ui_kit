@@ -171,6 +171,53 @@ void main() {
     });
   });
 
+  group('pickers', () {
+    test('datePicker sends days and returns local midnight', () async {
+      api.nextResult = DateMessage(year: 2026, month: 3, day: 14);
+      final day = await NativeUI.datePicker(
+        initialDate: DateTime(2026, 3, 1, 15, 30),
+        firstDate: DateTime(2026),
+      );
+      expect(day, DateTime(2026, 3, 14));
+      final message = api.messages.single as DatePickerMessage;
+      expect(message.initial?.day, 1);
+      expect(message.minimum?.month, 1);
+      expect(message.maximum, isNull);
+    });
+
+    test('timePicker maps TimeOfDay both ways', () async {
+      api.nextResult = TimeMessage(hour: 21, minute: 5);
+      final time = await NativeUI.timePicker(
+        initialTime: const TimeOfDay(hour: 9, minute: 30),
+        use24HourFormat: true,
+      );
+      expect(time, const TimeOfDay(hour: 21, minute: 5));
+      final message = api.messages.single as TimePickerMessage;
+      expect(message.initial?.hour, 9);
+      expect(message.use24Hour, isTrue);
+    });
+
+    test('dateRangePicker maps ranges and cancel', () async {
+      api.nextResult = DateRangeMessage(
+        start: DateMessage(year: 2026, month: 5, day: 1),
+        end: DateMessage(year: 2026, month: 5, day: 9),
+      );
+      final range = await NativeUI.dateRangePicker(
+        initialRange: DateTimeRange(
+          start: DateTime(2026, 4, 2),
+          end: DateTime(2026, 4, 3),
+        ),
+      );
+      expect(range?.duration.inDays, 8);
+      expect(
+        (api.messages.single as DateRangePickerMessage).initial?.end.day,
+        3,
+      );
+      api.nextResult = null;
+      expect(await NativeUI.dateRangePicker(), isNull);
+    });
+  });
+
   testWidgets('anchorOf returns the global rect of a widget', (tester) async {
     late BuildContext captured;
     await tester.pumpWidget(

@@ -4,9 +4,15 @@ import android.app.Activity
 import io.github.thesua7.nativeuikit.core.Dismissible
 import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.CalendarDate
 import io.github.thesua7.nativeuikit.model.ContextMenuRequest
+import io.github.thesua7.nativeuikit.model.DatePickerRequest
+import io.github.thesua7.nativeuikit.model.DateRange
+import io.github.thesua7.nativeuikit.model.DateRangePickerRequest
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import io.github.thesua7.nativeuikit.model.TextInputRequest
+import io.github.thesua7.nativeuikit.model.TimeOfDay
+import io.github.thesua7.nativeuikit.model.TimePickerRequest
 import io.github.thesua7.nativeuikit.ui.DialogHost
 
 /** Where and how a presenter shows its UI. */
@@ -35,4 +41,7 @@ public data class Presenters(
     public val actionSheet: ModalPresenter<ActionSheetRequest, Int> = ActionSheetPresenter(),
     public val textInput: ModalPresenter<TextInputRequest, String> = TextInputPresenter(),
     public val contextMenu: ModalPresenter<ContextMenuRequest, Int> = ContextMenuPresenter(),
+    public val datePicker: ModalPresenter<DatePickerRequest, CalendarDate> = DatePickerPresenter(),
+    public val timePicker: ModalPresenter<TimePickerRequest, TimeOfDay> = TimePickerPresenter(),
+    public val dateRangePicker: ModalPresenter<DateRangePickerRequest, DateRange> = DateRangePickerPresenter(),
 )

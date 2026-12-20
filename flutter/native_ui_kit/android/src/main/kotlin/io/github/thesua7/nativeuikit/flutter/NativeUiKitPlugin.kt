@@ -80,5 +80,20 @@ class NativeUiKitPlugin :
             requireUI().contextMenu(Mapping.contextMenu(request), Mapping.theme(request.theme)) { done(it) }
         }?.toLong()
 
+    override suspend fun showDatePicker(request: DatePickerMessage): DateMessage? =
+        awaitResult { done ->
+            requireUI().datePicker(PickerMapping.datePicker(request), Mapping.theme(request.theme)) { done(it) }
+        }?.let(PickerMapping::message)
+
+    override suspend fun showTimePicker(request: TimePickerMessage): TimeMessage? =
+        awaitResult { done ->
+            requireUI().timePicker(PickerMapping.timePicker(request), Mapping.theme(request.theme)) { done(it) }
+        }?.let(PickerMapping::message)
+
+    override suspend fun showDateRangePicker(request: DateRangePickerMessage): DateRangeMessage? =
+        awaitResult { done ->
+            requireUI().dateRangePicker(PickerMapping.dateRangePicker(request), Mapping.theme(request.theme)) { done(it) }
+        }?.let(PickerMapping::message)
+
     private fun requireUI(): NativeUI = ui ?: throw FlutterError("no_presenter", "The plugin is detached from its engine.")
 }

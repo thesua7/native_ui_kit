@@ -37,4 +37,17 @@ class FakeHostApi extends NativeUIHostApi {
   @override
   Future<int?> showContextMenu(ContextMenuMessage request) =>
       _answer<int?>(request);
+
+  @override
+  Future<DateMessage?> showDatePicker(DatePickerMessage request) =>
+      _answer<DateMessage?>(request);
+
+  @override
+  Future<TimeMessage?> showTimePicker(TimePickerMessage request) =>
+      _answer<TimeMessage?>(request);
+
+  @override
+  Future<DateRangeMessage?> showDateRangePicker(
+    DateRangePickerMessage request,
+  ) => _answer<DateRangeMessage?>(request);
 }

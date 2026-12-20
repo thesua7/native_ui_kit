@@ -122,6 +122,57 @@ class ContextMenuMessage {
   ThemeMessage? theme;
 }
 
+class DateMessage {
+  DateMessage({required this.year, required this.month, required this.day});
+
+  int year;
+  int month;
+  int day;
+}
+
+class TimeMessage {
+  TimeMessage({required this.hour, required this.minute});
+
+  int hour;
+  int minute;
+}
+
+class DateRangeMessage {
+  DateRangeMessage({required this.start, required this.end});
+
+  DateMessage start;
+  DateMessage end;
+}
+
+class DatePickerMessage {
+  DatePickerMessage({this.title, this.initial, this.minimum, this.maximum, this.theme});
+
+  String? title;
+  DateMessage? initial;
+  DateMessage? minimum;
+  DateMessage? maximum;
+  ThemeMessage? theme;
+}
+
+class TimePickerMessage {
+  TimePickerMessage({this.title, this.initial, this.use24Hour, this.theme});
+
+  String? title;
+  TimeMessage? initial;
+  bool? use24Hour;
+  ThemeMessage? theme;
+}
+
+class DateRangePickerMessage {
+  DateRangePickerMessage({this.title, this.initial, this.minimum, this.maximum, this.theme});
+
+  String? title;
+  DateRangeMessage? initial;
+  DateMessage? minimum;
+  DateMessage? maximum;
+  ThemeMessage? theme;
+}
+
 @HostApi()
 abstract class NativeUIHostApi {
   void configure(ThemeMessage theme, PolicyMessage policy);
@@ -139,4 +190,13 @@ abstract class NativeUIHostApi {
 
   @async
   int? showContextMenu(ContextMenuMessage request);
+
+  @async
+  DateMessage? showDatePicker(DatePickerMessage request);
+
+  @async
+  TimeMessage? showTimePicker(TimePickerMessage request);
+
+  @async
+  DateRangeMessage? showDateRangePicker(DateRangePickerMessage request);
 }
