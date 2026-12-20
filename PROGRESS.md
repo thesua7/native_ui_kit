@@ -63,6 +63,16 @@ Resume from here after a restart: read only this file.
 
 - Text input validation (post-M6): `TextInputRules` + `TextInputValidator` in both cores. The regex is compiled once per dialog. Checks run on every change; OK is disabled while invalid; the error shows after the first edit (Android `TextInputLayout.error`, iOS alert `message`). The text is re-validated on OK. The watcher/UIAction is removed on close. The Dart pre-check is `checkTextInputRules`, shared with `FakeNativeUI`. Tests: Swift +6 (41), Kotlin +7 (50), Dart +7 (29), kit +1 (7), integration +1 (13/13 iOS, 13/13 Android). MCP: iOS (Maestro) and Android (mobile MCP): OK disabled → "ab" shows "At least 3 characters" → "AB1" enables OK → result AB1. Fix: plain-Activity text input now dismisses on confirm.
 
+## Planned (next)
+
+- [ ] KMP support: `nativeuikit-kmp` module
+  - `commonMain`: suspend API matching Flutter's (cancel → `null`).
+  - `androidMain`: delegates to the `io.github.thesua7.nativeuikit` library.
+  - `iosMain`: a small `@objc` wrapper over `NativeUIKit`, because Kotlin/Native can only call Objective-C-compatible APIs.
+  - A `rememberNativeUI()` helper for Compose Multiplatform.
+  - All logic stays in the native cores.
+  - Requested 2026-12-20.
+
 ## Open issues
 - none
 
