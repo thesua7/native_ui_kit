@@ -4,7 +4,7 @@ Resume from here after a restart: read only this file.
 
 ## Status
 - [x] M1 Repo skeleton + native/ iOS Swift Package + Android library build standalone
-- [ ] M2 Pigeon + Alert end-to-end (iOS sim + Android emulator)
+- [x] M2 Pigeon + Alert end-to-end (iOS sim + Android emulator)
 - [ ] M3 Components 2–12
 - [ ] M4 Theming + queue policy + lifecycle hardening
 - [ ] M5 native_ui_kit_test
@@ -30,9 +30,22 @@ Resume from here after a restart: read only this file.
 - detekt 1.23 doesn't support Kotlin 2.4 → detekt 2.0.0-alpha.8 (`dev.detekt`). ktlint via org.jlleitschuh 15.0.1 (ktlint_official, 140 cols).
 - iOS context menu: there is no public API to open a `UIContextMenuInteraction` programmatically (checked iOS 27.3 SDK headers). Plan: iOS 16+ `UIEditMenuInteraction.presentEditMenu` anchored to the rect; iOS 15 → action-sheet popover anchored to the rect.
 
+- Flutter 3.50 deprecates `package:flutter/material.dart` → plugin and example depend on `material_ui` (^1.14.0).
+- Pigeon 29's generated Swift is not Swift 6 data-race clean → only the Flutter bridge target uses Swift 5 mode; NativeUIKit core is Swift 6.
+- Pigeon 29 generates `suspend` Kotlin host methods → bridge depends on kotlinx-coroutines-android (core stays callback-based, no coroutines).
+- Plugin consumes native/ without copying: Android `sourceSets` add native/android/nativeuikit src+res+manifest and apply its `dependencies.gradle.kts` (namespace io.github.thesua7.nativeuikit); iOS plugin Package.swift resolves the repo root via `#filePath` (symlink-safe) and uses `.package(path:)`. When native/ is absent (published copy) they fall back to Maven `io.github.thesua7:nativeuikit` / the git-tagged Swift package.
+- Added `NativeUI.dismissAll()` (closes visible UI, queued calls return null) — needed for integration tests and useful on sign-out.
+- Example: `MainActivity : FlutterFragmentActivity`; `SemanticsBinding.ensureSemantics()` so UI automation can read the Flutter tree.
+- Emulator /data is 93% full (other apps, not touched) → manual MCP checks use `flutter build apk --profile --target-platform android-arm64` (29 MB); the debug APK (164 MB) no longer installs. Integration tests still run via `flutter test integration_test -d emulator-5554` (passed before storage ran out — rerun after freeing space if needed).
+- mobile MCP's element list on iOS does not include UIAlertController windows → native iOS UI is checked with `maestro inspect_screen` (+ result log via mobile MCP). `adb uiautomator dump` on the Android 17 emulator returns another app's tree → Android checks use mobile MCP lists.
+
 ## Open issues
 - none
+
+## MCP checks done
+- Alert: iOS (iPhone 18 Pro) native UIAlertController seen in hierarchy; Delete → `alert → 1`, Cancel → `alert → null`. Android (Pixel 10 Pro): Material dialog (alertTitle, Cancel/Delete) in tree; queued 2nd alert opened after the 1st closed; Cancel → `alert → null`.
 
 ## Test counts (latest)
 - Swift: 18/18 (10 on macOS `swift test`, 18 on iOS simulator)
 - Android: 16/16 (JUnit + Robolectric)
+- Dart: 9/9 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554

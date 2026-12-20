@@ -1,36 +1,42 @@
-// swift-tools-version: 5.9
-// The swift-tools-version declares the minimum version of Swift required to build this package.
-
+// swift-tools-version: 6.0
+import Foundation
 import PackageDescription
+
+// The UI logic lives in the standalone NativeUIKit package. Inside this repository it is used
+// from source; a published copy of the plugin uses the tagged Swift package instead.
+let repositoryRoot = URL(fileURLWithPath: #filePath)
+    .resolvingSymlinksInPath()
+    .deletingLastPathComponent()
+    .appendingPathComponent("../../../..")
+    .standardized
+let localCore = repositoryRoot.appendingPathComponent("native/ios/NativeUIKit")
+let coreDependency: Package.Dependency = FileManager.default.fileExists(
+    atPath: localCore.appendingPathComponent("Package.swift").path
+)
+    ? .package(name: "NativeUIKit", path: localCore.path)
+    : .package(url: "https://github.com/thesua7/native_ui_kit.git", from: "0.1.0")
 
 let package = Package(
     name: "native_ui_kit",
-    platforms: [
-        .iOS("15.0")
-    ],
+    platforms: [.iOS("15.0")],
     products: [
         .library(name: "native-ui-kit", targets: ["native_ui_kit"])
     ],
     dependencies: [
-        .package(name: "FlutterFramework", path: "../FlutterFramework")
+        .package(name: "FlutterFramework", path: "../FlutterFramework"),
+        coreDependency,
     ],
     targets: [
         .target(
             name: "native_ui_kit",
             dependencies: [
-                .product(name: "FlutterFramework", package: "FlutterFramework")
+                .product(name: "FlutterFramework", package: "FlutterFramework"),
+                .product(name: "NativeUIKit", package: "NativeUIKit"),
             ],
-            resources: [
-                // If your plugin requires a privacy manifest, for example if it uses any required
-                // reason APIs, update the PrivacyInfo.xcprivacy file to describe your plugin's
-                // privacy impact, and then uncomment these lines. For more information, see
-                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
-                // .process("PrivacyInfo.xcprivacy"),
-
-                // If you have other resources that need to be bundled with your plugin, refer to
-                // the following instructions to add them:
-                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
-            ]
+            resources: [.process("PrivacyInfo.xcprivacy")],
+            // Pigeon's generated Swift is not yet Swift 6 data-race clean; the bridge stays in
+            // Swift 5 mode. The NativeUIKit core it wraps builds in Swift 6 mode.
+            swiftSettings: [.swiftLanguageMode(.v5)]
         )
     ]
 )

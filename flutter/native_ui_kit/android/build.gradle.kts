@@ -1,16 +1,13 @@
-group = "io.github.thesua7.native_ui_kit"
-version = "1.0-SNAPSHOT"
+group = "io.github.thesua7.nativeuikit.flutter"
+version = "0.1.0"
 
 buildscript {
-    val kotlinVersion = "2.4.20"
     repositories {
         google()
         mavenCentral()
     }
-
     dependencies {
         classpath("com.android.tools.build:gradle:9.3.1")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     }
 }
 
@@ -25,10 +22,19 @@ plugins {
     id("com.android.library")
 }
 
-android {
-    namespace = "io.github.thesua7.native_ui_kit"
+// The UI logic lives in the standalone native core. Inside this repository it is compiled from
+// source; a published copy of the plugin uses the core's Maven artifact instead.
+val nativeCore = file("../../../native/android/nativeuikit")
+val useLocalCore = nativeCore.resolve("src/main/kotlin").isDirectory
 
+android {
+    namespace = if (useLocalCore) "io.github.thesua7.nativeuikit" else "io.github.thesua7.nativeuikit.flutter"
     compileSdk = 36
+
+    defaultConfig {
+        minSdk = 24
+        if (useLocalCore) consumerProguardFiles(nativeCore.resolve("consumer-rules.pro"))
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -37,29 +43,11 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.srcDirs("src/main/kotlin")
-        }
-        getByName("test") {
-            java.srcDirs("src/test/kotlin")
-        }
-    }
-
-    defaultConfig {
-        minSdk = 24
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all {
-                it.useJUnitPlatform()
-
-                it.outputs.upToDateWhen { false }
-
-                it.testLogging {
-                    events("passed", "skipped", "failed", "standardOut", "standardError")
-                    showStandardStreams = true
-                }
+            java.srcDir("src/main/kotlin")
+            if (useLocalCore) {
+                java.srcDir(nativeCore.resolve("src/main/kotlin").path)
+                res.srcDir(nativeCore.resolve("src/main/res").path)
+                manifest.srcFile(nativeCore.resolve("src/main/AndroidManifest.xml"))
             }
         }
     }
@@ -71,6 +59,9 @@ kotlin {
     }
 }
 
+if (useLocalCore) apply(from = nativeCore.resolve("dependencies.gradle.kts"))
+
 dependencies {
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
+    if (!useLocalCore) implementation("io.github.thesua7:nativeuikit:0.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }

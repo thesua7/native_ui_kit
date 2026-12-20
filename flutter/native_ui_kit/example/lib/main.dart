@@ -1,61 +1,28 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'dart:async';
-
-import 'package:flutter/services.dart';
-import 'package:native_ui_kit/native_ui_kit.dart';
+import 'package:native_ui_kit_example/demo_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  // Keep the semantics tree on so UI automation (and screen readers) can
+  // always read the demo list and result log.
+  SemanticsBinding.instance.ensureSemantics();
+  runApp(const ExampleApp());
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  String _platformVersion = 'Unknown';
-  final _nativeUiKitPlugin = NativeUiKit();
-
-  @override
-  void initState() {
-    super.initState();
-    initPlatformState();
-  }
-
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    String platformVersion;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
-    try {
-      platformVersion =
-          await _nativeUiKitPlugin.getPlatformVersion() ??
-          'Unknown platform version';
-    } on PlatformException {
-      platformVersion = 'Failed to get platform version.';
-    }
-
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
-    if (!mounted) return;
-
-    setState(() {
-      _platformVersion = platformVersion;
-    });
-  }
+class ExampleApp extends StatelessWidget {
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Plugin example app')),
-        body: Center(child: Text('Running on: $_platformVersion\n')),
+      title: 'native_ui_kit',
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF3F51B5)),
+      darkTheme: ThemeData(
+        colorSchemeSeed: const Color(0xFF3F51B5),
+        brightness: Brightness.dark,
       ),
+      home: const DemoPage(),
     );
   }
 }
