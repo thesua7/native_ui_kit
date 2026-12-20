@@ -3,7 +3,7 @@ import 'package:native_ui_kit/src/messages.g.dart';
 
 /// A scripted [NativeUIHostApi] that records every message it receives.
 class FakeHostApi extends NativeUIHostApi {
-  FakeHostApi() : super(binaryMessenger: null);
+  new() : super(binaryMessenger: null);
 
   final List<Object> messages = [];
   Object? nextResult;
@@ -25,4 +25,16 @@ class FakeHostApi extends NativeUIHostApi {
 
   @override
   Future<int?> showAlert(AlertMessage request) => _answer<int?>(request);
+
+  @override
+  Future<int?> showActionSheet(ActionSheetMessage request) =>
+      _answer<int?>(request);
+
+  @override
+  Future<String?> showTextInput(TextInputMessage request) =>
+      _answer<String?>(request);
+
+  @override
+  Future<int?> showContextMenu(ContextMenuMessage request) =>
+      _answer<int?>(request);
 }

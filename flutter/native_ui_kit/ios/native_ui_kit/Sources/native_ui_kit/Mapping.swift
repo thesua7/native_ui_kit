@@ -23,6 +23,53 @@ enum Mapping {
         AlertRequest(title: message.title, message: message.message, actions: message.actions.map(action))
     }
 
+    static func actionSheet(_ message: ActionSheetMessage) -> ActionSheetRequest {
+        ActionSheetRequest(
+            title: message.title,
+            message: message.message,
+            items: message.items.map(item),
+            cancelTitle: message.cancelTitle,
+            anchor: message.anchor.map(rect)
+        )
+    }
+
+    static func textInput(_ message: TextInputMessage) -> TextInputRequest {
+        TextInputRequest(
+            title: message.title,
+            message: message.message,
+            placeholder: message.placeholder,
+            initialText: message.initialText,
+            keyboard: keyboard(message.keyboard),
+            isSecure: message.secure,
+            maxLength: message.maxLength.map { Int($0) },
+            confirmTitle: message.confirmTitle,
+            cancelTitle: message.cancelTitle
+        )
+    }
+
+    static func contextMenu(_ message: ContextMenuMessage) -> ContextMenuRequest {
+        ContextMenuRequest(items: message.items.map(item), anchor: rect(message.anchor))
+    }
+
+    private static func item(_ message: MenuItemMessage) -> MenuItem {
+        MenuItem(title: message.title, icon: message.iosIcon, isDestructive: message.destructive)
+    }
+
+    private static func rect(_ message: RectMessage) -> AnchorRect {
+        AnchorRect(x: message.x, y: message.y, width: message.width, height: message.height)
+    }
+
+    private static func keyboard(_ message: KeyboardMessage) -> KeyboardType {
+        switch message {
+        case .text: return .text
+        case .email: return .email
+        case .number: return .number
+        case .decimal: return .decimal
+        case .phone: return .phone
+        case .url: return .url
+        }
+    }
+
     static func flutterError(_ error: Error) -> PigeonError {
         let nativeError = error as? NativeUIError ?? NativeUIError(.unsupported, "\(error)")
         return PigeonError(code: nativeError.code.rawValue, message: nativeError.message, details: nil)

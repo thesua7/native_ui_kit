@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:native_ui_kit/src/models/dialog_action.dart';
+import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
 import 'package:native_ui_kit/src/native_ui_platform.dart';
@@ -76,4 +77,106 @@ abstract final class NativeUI {
     actions: actions,
     theme: theme,
   );
+
+  /// Shows an action sheet (`UIAlertController(.actionSheet)` on iOS, a
+  /// popover on iPad; a Material 3 bottom sheet on Android).
+  ///
+  /// Returns the index in [items] of the chosen item, or `null` on cancel.
+  /// Pass [anchor] (see [anchorOf]) to point the iPad popover at a widget.
+  ///
+  /// ```dart
+  /// final index = await NativeUI.actionSheet(
+  ///   title: 'Photo',
+  ///   items: const [
+  ///     NativeMenuItem('Share', iosIcon: 'square.and.arrow.up'),
+  ///     NativeMenuItem('Delete', destructive: true),
+  ///   ],
+  ///   anchor: NativeUI.anchorOf(context),
+  /// );
+  /// ```
+  static Future<int?> actionSheet({
+    required List<NativeMenuItem> items,
+    String? title,
+    String? message,
+    String? cancelTitle,
+    Rect? anchor,
+    NativeUITheme? theme,
+  }) => instance.actionSheet(
+    items: items,
+    title: title,
+    message: message,
+    cancelTitle: cancelTitle,
+    anchor: anchor,
+    theme: theme,
+  );
+
+  /// Shows a dialog with one text field (`UIAlertController` + `UITextField`
+  /// on iOS, `TextInputLayout` in a Material dialog on Android).
+  ///
+  /// Returns the entered text, or `null` on cancel. [secure] hides the text;
+  /// on Android it also blocks screenshots of the dialog (`FLAG_SECURE`).
+  /// [maxLength] limits the number of characters.
+  ///
+  /// ```dart
+  /// final name = await NativeUI.textInput(
+  ///   title: 'Rename',
+  ///   initialText: 'Holiday',
+  ///   maxLength: 30,
+  /// );
+  /// ```
+  static Future<String?> textInput({
+    String? title,
+    String? message,
+    String? placeholder,
+    String? initialText,
+    NativeKeyboardType keyboard = NativeKeyboardType.text,
+    bool secure = false,
+    int? maxLength,
+    String? confirmTitle,
+    String? cancelTitle,
+    NativeUITheme? theme,
+  }) => instance.textInput(
+    title: title,
+    message: message,
+    placeholder: placeholder,
+    initialText: initialText,
+    keyboard: keyboard,
+    secure: secure,
+    maxLength: maxLength,
+    confirmTitle: confirmTitle,
+    cancelTitle: cancelTitle,
+    theme: theme,
+  );
+
+  /// Shows a system menu anchored to [anchor] (`UIEditMenuInteraction` on
+  /// iOS 16+, a Material 3 `PopupMenu` on Android).
+  ///
+  /// Returns the index in [items] of the chosen item, or `null` when the menu
+  /// is dismissed.
+  ///
+  /// ```dart
+  /// onLongPress: () async {
+  ///   final index = await NativeUI.contextMenu(
+  ///     items: const [NativeMenuItem('Copy'), NativeMenuItem('Paste')],
+  ///     anchor: NativeUI.anchorOf(context)!,
+  ///   );
+  /// },
+  /// ```
+  static Future<int?> contextMenu({
+    required List<NativeMenuItem> items,
+    required Rect anchor,
+    NativeUITheme? theme,
+  }) => instance.contextMenu(items: items, anchor: anchor, theme: theme);
+
+  /// The global rectangle, in logical pixels, of the widget that owns
+  /// [context], for use as an `anchor`. Returns `null` before layout.
+  ///
+  /// ```dart
+  /// final anchor = NativeUI.anchorOf(context);
+  /// ```
+  static Rect? anchorOf(BuildContext context) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
 }

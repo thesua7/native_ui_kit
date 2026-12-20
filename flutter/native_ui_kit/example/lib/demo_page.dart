@@ -12,10 +12,10 @@ class DemoPage extends StatefulWidget {
 class _DemoPageState extends State<DemoPage> {
   final List<String> _log = [];
 
-  Future<void> _run(Demo demo) async {
+  Future<void> _run(Demo demo, BuildContext tileContext) async {
     String entry;
     try {
-      entry = '${demo.id} → ${await demo.run(context)}';
+      entry = '${demo.id} → ${await demo.run(tileContext)}';
     } on NativeUIException catch (error) {
       entry = '${demo.id} → error ${error.code.value}';
     }
@@ -25,6 +25,7 @@ class _DemoPageState extends State<DemoPage> {
   @override
   Widget build(BuildContext context) {
     final last = _log.isEmpty ? 'none' : _log.first;
+    final calls = _log.length;
     return Scaffold(
       appBar: AppBar(title: const Text('native_ui_kit')),
       body: Column(
@@ -34,7 +35,7 @@ class _DemoPageState extends State<DemoPage> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Last result: $last',
+                'Last result: $last (calls: $calls)',
                 key: const ValueKey('last-result'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -45,11 +46,13 @@ class _DemoPageState extends State<DemoPage> {
             child: ListView(
               children: [
                 for (final demo in demos)
-                  ListTile(
-                    key: ValueKey('demo-${demo.id}'),
-                    title: Text(demo.title),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _run(demo),
+                  Builder(
+                    builder: (tileContext) => ListTile(
+                      key: ValueKey('demo-${demo.id}'),
+                      title: Text(demo.title),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _run(demo, tileContext),
+                    ),
                   ),
               ],
             ),

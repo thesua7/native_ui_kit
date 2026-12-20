@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:native_ui_kit/src/messages.g.dart';
 import 'package:native_ui_kit/src/models/dialog_action.dart';
+import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
 import 'package:native_ui_kit/src/native_ui_exception.dart';
@@ -41,6 +42,85 @@ class PigeonNativeUI implements NativeUIPlatform {
         theme: _themeOrNull(theme),
       ),
     ),
+  );
+
+  @override
+  Future<int?> actionSheet({
+    required List<NativeMenuItem> items,
+    String? title,
+    String? message,
+    String? cancelTitle,
+    Rect? anchor,
+    NativeUITheme? theme,
+  }) => _guard(
+    () => _api.showActionSheet(
+      ActionSheetMessage(
+        title: title,
+        message: message,
+        items: items.map(_item).toList(),
+        cancelTitle: cancelTitle,
+        anchor: anchor == null ? null : _rect(anchor),
+        theme: _themeOrNull(theme),
+      ),
+    ),
+  );
+
+  @override
+  Future<String?> textInput({
+    String? title,
+    String? message,
+    String? placeholder,
+    String? initialText,
+    NativeKeyboardType keyboard = NativeKeyboardType.text,
+    bool secure = false,
+    int? maxLength,
+    String? confirmTitle,
+    String? cancelTitle,
+    NativeUITheme? theme,
+  }) => _guard(
+    () => _api.showTextInput(
+      TextInputMessage(
+        title: title,
+        message: message,
+        placeholder: placeholder,
+        initialText: initialText,
+        keyboard: KeyboardMessage.values.byName(keyboard.name),
+        secure: secure,
+        maxLength: maxLength,
+        confirmTitle: confirmTitle,
+        cancelTitle: cancelTitle,
+        theme: _themeOrNull(theme),
+      ),
+    ),
+  );
+
+  @override
+  Future<int?> contextMenu({
+    required List<NativeMenuItem> items,
+    required Rect anchor,
+    NativeUITheme? theme,
+  }) => _guard(
+    () => _api.showContextMenu(
+      ContextMenuMessage(
+        items: items.map(_item).toList(),
+        anchor: _rect(anchor),
+        theme: _themeOrNull(theme),
+      ),
+    ),
+  );
+
+  static MenuItemMessage _item(NativeMenuItem item) => MenuItemMessage(
+    title: item.title,
+    iosIcon: item.iosIcon,
+    androidIcon: item.androidIcon,
+    destructive: item.destructive,
+  );
+
+  static RectMessage _rect(Rect rect) => RectMessage(
+    x: rect.left,
+    y: rect.top,
+    width: rect.width,
+    height: rect.height,
   );
 
   static Future<T> _guard<T>(Future<T> Function() call) async {

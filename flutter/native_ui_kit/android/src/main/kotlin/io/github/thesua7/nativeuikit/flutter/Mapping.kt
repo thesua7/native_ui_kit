@@ -3,11 +3,17 @@ package io.github.thesua7.nativeuikit.flutter
 import io.github.thesua7.nativeuikit.core.NativeUIException
 import io.github.thesua7.nativeuikit.core.NativeUIResult
 import io.github.thesua7.nativeuikit.core.PresentationPolicy
+import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.ActionStyle
 import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.AnchorRect
 import io.github.thesua7.nativeuikit.model.Appearance
+import io.github.thesua7.nativeuikit.model.ContextMenuRequest
 import io.github.thesua7.nativeuikit.model.DialogAction
+import io.github.thesua7.nativeuikit.model.KeyboardType
+import io.github.thesua7.nativeuikit.model.MenuItem
 import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.model.TextInputRequest
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -25,6 +31,34 @@ internal object Mapping {
         }
 
     fun alert(message: AlertMessage): AlertRequest = AlertRequest(message.title, message.message, message.actions.map(::action))
+
+    fun actionSheet(message: ActionSheetMessage): ActionSheetRequest =
+        ActionSheetRequest(
+            message.title,
+            message.message,
+            message.items.map(::item),
+            message.cancelTitle,
+            message.anchor?.let(::rect),
+        )
+
+    fun textInput(message: TextInputMessage): TextInputRequest =
+        TextInputRequest(
+            title = message.title,
+            message = message.message,
+            placeholder = message.placeholder,
+            initialText = message.initialText,
+            keyboard = KeyboardType.valueOf(message.keyboard.name),
+            isSecure = message.secure,
+            maxLength = message.maxLength?.toInt(),
+            confirmTitle = message.confirmTitle,
+            cancelTitle = message.cancelTitle,
+        )
+
+    fun contextMenu(message: ContextMenuMessage): ContextMenuRequest = ContextMenuRequest(message.items.map(::item), rect(message.anchor))
+
+    private fun item(message: MenuItemMessage): MenuItem = MenuItem(message.title, message.androidIcon, message.destructive)
+
+    private fun rect(message: RectMessage): AnchorRect = AnchorRect(message.x, message.y, message.width, message.height)
 
     private fun action(message: DialogActionMessage): DialogAction =
         DialogAction(

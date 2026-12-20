@@ -93,6 +93,106 @@ void main() {
     });
   });
 
+  group('actionSheet', () {
+    test('maps items, anchor and returns the index', () async {
+      api.nextResult = 0;
+      final index = await NativeUI.actionSheet(
+        title: 'Photo',
+        items: const [
+          NativeMenuItem(
+            'Delete',
+            iosIcon: 'trash',
+            androidIcon: 'ic_delete',
+            destructive: true,
+          ),
+        ],
+        cancelTitle: 'Close',
+        anchor: const Rect.fromLTWH(1, 2, 3, 4),
+      );
+      expect(index, 0);
+      final message = api.messages.single as ActionSheetMessage;
+      expect(message.items.single.iosIcon, 'trash');
+      expect(message.items.single.androidIcon, 'ic_delete');
+      expect(message.items.single.destructive, isTrue);
+      expect(message.cancelTitle, 'Close');
+      expect(
+        [message.anchor?.x, message.anchor?.y, message.anchor?.width],
+        [1, 2, 3],
+      );
+    });
+
+    test('returns null on cancel', () async {
+      expect(
+        await NativeUI.actionSheet(items: const [NativeMenuItem('A')]),
+        isNull,
+      );
+    });
+  });
+
+  group('textInput', () {
+    test('maps every option and returns the text', () async {
+      api.nextResult = 'secret';
+      final text = await NativeUI.textInput(
+        title: 'PIN',
+        placeholder: '4 digits',
+        initialText: '1',
+        keyboard: NativeKeyboardType.number,
+        secure: true,
+        maxLength: 4,
+        confirmTitle: 'Go',
+        cancelTitle: 'Stop',
+      );
+      expect(text, 'secret');
+      final message = api.messages.single as TextInputMessage;
+      expect(message.keyboard, KeyboardMessage.number);
+      expect(message.secure, isTrue);
+      expect(message.maxLength, 4);
+      expect(message.placeholder, '4 digits');
+      expect(message.initialText, '1');
+      expect([message.confirmTitle, message.cancelTitle], ['Go', 'Stop']);
+    });
+
+    test('returns null on cancel', () async {
+      expect(await NativeUI.textInput(title: 'Name'), isNull);
+    });
+  });
+
+  group('contextMenu', () {
+    test('maps items and anchor', () async {
+      api.nextResult = 1;
+      final index = await NativeUI.contextMenu(
+        items: const [NativeMenuItem('Copy'), NativeMenuItem('Paste')],
+        anchor: const Rect.fromLTWH(10, 20, 30, 40),
+      );
+      expect(index, 1);
+      final message = api.messages.single as ContextMenuMessage;
+      expect(message.items.map((i) => i.title), ['Copy', 'Paste']);
+      expect(message.anchor.height, 40);
+    });
+  });
+
+  testWidgets('anchorOf returns the global rect of a widget', (tester) async {
+    late BuildContext captured;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 10, top: 20),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Builder(
+              builder: (context) {
+                captured = context;
+                return const SizedBox(width: 50, height: 30);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(NativeUI.anchorOf(captured), const Rect.fromLTWH(10, 20, 50, 30));
+  });
+
   test('dismissAll is forwarded', () async {
     await NativeUI.dismissAll();
     expect(api.messages.single, 'dismissAll');

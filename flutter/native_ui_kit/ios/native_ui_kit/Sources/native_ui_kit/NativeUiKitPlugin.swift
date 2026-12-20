@@ -37,6 +37,20 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
             .map(Int64.init)
     }
 
+    func showActionSheet(request: ActionSheetMessage) async throws -> Int64? {
+        try await run { try await $0.actionSheet(Mapping.actionSheet(request), theme: Mapping.theme(request.theme)) }
+            .map(Int64.init)
+    }
+
+    func showTextInput(request: TextInputMessage) async throws -> String? {
+        try await run { try await $0.textInput(Mapping.textInput(request), theme: Mapping.theme(request.theme)) }
+    }
+
+    func showContextMenu(request: ContextMenuMessage) async throws -> Int64? {
+        try await run { try await $0.contextMenu(Mapping.contextMenu(request), theme: Mapping.theme(request.theme)) }
+            .map(Int64.init)
+    }
+
     private func run<Value>(_ body: (NativeUI) async throws -> Value) async throws -> Value {
         do {
             return try await body(ui)

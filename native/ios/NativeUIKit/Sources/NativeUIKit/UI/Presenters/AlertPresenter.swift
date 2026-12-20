@@ -26,7 +26,7 @@ public final class AlertPresenter: AlertPresenting {
     ) -> Dismissible {
         let alert = makeController(request, completion: completion)
         ThemeApplier.apply(theme, to: alert, host: host)
-        host.presentWhenReady(alert)
+        host.present(alert, animated: true)
         return PresentedController(alert)
     }
 
@@ -35,8 +35,8 @@ public final class AlertPresenter: AlertPresenting {
         let actions = request.actions.isEmpty ? [DialogAction(title: Strings.ok)] : request.actions
         for (index, action) in actions.enumerated() {
             let isCancel = action.style == .cancel
-            alert.addAction(UIAlertAction(title: action.title, style: action.style.alertStyle) { _ in
-                completion(isCancel ? nil : index)
+            alert.addAction(UIAlertAction(title: action.title, style: action.style.alertStyle) { [weak alert] _ in
+                finish(alert) { completion(isCancel ? nil : index) }
             })
         }
         return alert

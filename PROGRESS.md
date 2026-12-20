@@ -5,7 +5,7 @@ Resume from here after a restart: read only this file.
 ## Status
 - [x] M1 Repo skeleton + native/ iOS Swift Package + Android library build standalone
 - [x] M2 Pigeon + Alert end-to-end (iOS sim + Android emulator)
-- [ ] M3 Components 2–12
+- [ ] M3 Components 2–12 (done: 2 action sheet, 3 text input, 12 context menu; next: 4–6 pickers, then 7–11)
 - [ ] M4 Theming + queue policy + lifecycle hardening
 - [ ] M5 native_ui_kit_test
 - [ ] M6 CI, README, CHANGELOG, screenshots
@@ -39,13 +39,21 @@ Resume from here after a restart: read only this file.
 - Emulator /data is 93% full (other apps, not touched) → manual MCP checks use `flutter build apk --profile --target-platform android-arm64` (29 MB); the debug APK (164 MB) no longer installs. Integration tests still run via `flutter test integration_test -d emulator-5554` (passed before storage ran out — rerun after freeing space if needed).
 - mobile MCP's element list on iOS does not include UIAlertController windows → native iOS UI is checked with `maestro inspect_screen` (+ result log via mobile MCP). `adb uiautomator dump` on the Android 17 emulator returns another app's tree → Android checks use mobile MCP lists.
 
+- iOS action sheets have no icons (UIAlertController has no public image API; KVC `image` is private) — icons show in iOS context menus and Android sheets/menus.
+- iOS: presentation waits (≤3 s, 50 ms polls) while the top view controller is mid-transition, and action handlers dismiss a still-presented controller before completing — fixes a stuck queue seen with iOS 27 popover action sheets (handler fired but sheet stayed on screen).
+- Anchor rects are window coordinates in points/dp (= Flutter global logical pixels). `NativeUI.anchorOf(context)` helper in Dart.
+- Android icons: `NativeMenuItem.androidIcon` is a host drawable name resolved with `Resources.getIdentifier` (apps keep them via res/raw/keep.xml when shrinking).
+
 ## Open issues
 - none
 
 ## MCP checks done
 - Alert: iOS (iPhone 18 Pro) native UIAlertController seen in hierarchy; Delete → `alert → 1`, Cancel → `alert → null`. Android (Pixel 10 Pro): Material dialog (alertTitle, Cancel/Delete) in tree; queued 2nd alert opened after the 1st closed; Cancel → `alert → null`.
 
+- Batch A (iOS): action sheet popover seen (Share/Duplicate/Delete) → Duplicate = 1, outside tap = null; text input field focused with initial text/hint, typed → "Holiday Trip"; secure PIN field → Cancel = null; edit menu above the row → Paste = 1, outside tap = null.
+- Batch A (Android): Material bottom sheet (title/message/rows/Cancel) → Delete = 2; TextInputLayout (counter 7/20) → "Holiday Trip"; secure dialog window has `fl=… SECURE …` (dumpsys); PopupMenu below the row → Copy = 0, BACK = null.
+
 ## Test counts (latest)
-- Swift: 18/18 (10 on macOS `swift test`, 18 on iOS simulator)
-- Android: 16/16 (JUnit + Robolectric)
-- Dart: 9/9 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554
+- Swift: 24/24 on iOS simulator
+- Android: 23/23 (JUnit + Robolectric)
+- Dart: 15/15 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554

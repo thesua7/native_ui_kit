@@ -12,8 +12,11 @@ import io.github.thesua7.nativeuikit.core.NativeUIResult
 import io.github.thesua7.nativeuikit.core.OnceCallback
 import io.github.thesua7.nativeuikit.core.PresentationPolicy
 import io.github.thesua7.nativeuikit.core.ResultCallback
+import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.ContextMenuRequest
 import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.model.TextInputRequest
 import io.github.thesua7.nativeuikit.presenters.ModalPresenter
 import io.github.thesua7.nativeuikit.presenters.PresentationScope
 import io.github.thesua7.nativeuikit.presenters.Presenters
@@ -51,6 +54,27 @@ public class NativeUI(
         theme: NativeUITheme? = null,
         callback: ResultCallback<Int>,
     ): Unit = presentModal(presenters.alert, request, request::validate, theme, callback)
+
+    /** Shows an action sheet. The result is the chosen item's index, or `null` for cancel. */
+    public fun actionSheet(
+        request: ActionSheetRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<Int>,
+    ): Unit = presentModal(presenters.actionSheet, request, request::validate, theme, callback)
+
+    /** Shows a text input dialog. The result is the entered text, or `null` for cancel. */
+    public fun textInput(
+        request: TextInputRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<String>,
+    ): Unit = presentModal(presenters.textInput, request, request::validate, theme, callback)
+
+    /** Shows a menu anchored to a rectangle. The result is the chosen index, or `null`. */
+    public fun contextMenu(
+        request: ContextMenuRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<Int>,
+    ): Unit = presentModal(presenters.contextMenu, request, request::validate, theme, callback)
 
     /** Reconnects pending dialogs after the host activity was recreated (e.g. rotation). */
     public fun onActivityRecreated(activity: FragmentActivity): Unit = onMain { dialogs.rebind(activity) }

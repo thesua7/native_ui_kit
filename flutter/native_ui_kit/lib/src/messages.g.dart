@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,8 +46,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -96,44 +97,28 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+enum ActionStyleMessage { normal, cancel, destructive }
 
-enum ActionStyleMessage {
-  normal,
-  cancel,
-  destructive;
-}
+enum AppearanceMessage { system, light, dark }
 
-enum AppearanceMessage {
-  system,
-  light,
-  dark;
-}
+enum PolicyMessage { queue, replace, reject }
 
-enum PolicyMessage {
-  queue,
-  replace,
-  reject;
-}
+enum KeyboardMessage { text, email, number, decimal, phone, url }
 
 class ThemeMessage {
-  ThemeMessage({
-    this.tintArgb,
-    required this.appearance,
-  });
+  ThemeMessage({this.tintArgb, required this.appearance});
 
   int? tintArgb;
 
   AppearanceMessage appearance;
 
   List<Object?> _toList() {
-    return <Object?>[
-      tintArgb,
-      appearance,
-    ];
+    return <Object?>[tintArgb, appearance];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static ThemeMessage decode(Object result) {
     result as List<Object?>;
@@ -152,7 +137,8 @@ class ThemeMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(tintArgb, other.tintArgb) && _deepEquals(appearance, other.appearance);
+    return _deepEquals(tintArgb, other.tintArgb) &&
+        _deepEquals(appearance, other.appearance);
   }
 
   @override
@@ -166,24 +152,19 @@ class ThemeMessage {
 }
 
 class DialogActionMessage {
-  DialogActionMessage({
-    required this.title,
-    required this.style,
-  });
+  DialogActionMessage({required this.title, required this.style});
 
   String title;
 
   ActionStyleMessage style;
 
   List<Object?> _toList() {
-    return <Object?>[
-      title,
-      style,
-    ];
+    return <Object?>[title, style];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static DialogActionMessage decode(Object result) {
     result as List<Object?>;
@@ -216,12 +197,7 @@ class DialogActionMessage {
 }
 
 class AlertMessage {
-  AlertMessage({
-    this.title,
-    this.message,
-    required this.actions,
-    this.theme,
-  });
+  AlertMessage({this.title, this.message, required this.actions, this.theme});
 
   String? title;
 
@@ -232,16 +208,12 @@ class AlertMessage {
   ThemeMessage? theme;
 
   List<Object?> _toList() {
-    return <Object?>[
-      title,
-      message,
-      actions,
-      theme,
-    ];
+    return <Object?>[title, message, actions, theme];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AlertMessage decode(Object result) {
     result as List<Object?>;
@@ -262,7 +234,10 @@ class AlertMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(title, other.title) && _deepEquals(message, other.message) && _deepEquals(actions, other.actions) && _deepEquals(theme, other.theme);
+    return _deepEquals(title, other.title) &&
+        _deepEquals(message, other.message) &&
+        _deepEquals(actions, other.actions) &&
+        _deepEquals(theme, other.theme);
   }
 
   @override
@@ -275,6 +250,342 @@ class AlertMessage {
   }
 }
 
+class RectMessage {
+  RectMessage({
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+  });
+
+  double x;
+
+  double y;
+
+  double width;
+
+  double height;
+
+  List<Object?> _toList() {
+    return <Object?>[x, y, width, height];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static RectMessage decode(Object result) {
+    result as List<Object?>;
+    return RectMessage(
+      x: result[0]! as double,
+      y: result[1]! as double,
+      width: result[2]! as double,
+      height: result[3]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! RectMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(x, other.x) &&
+        _deepEquals(y, other.y) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'RectMessage(x: $x, y: $y, width: $width, height: $height)';
+  }
+}
+
+class MenuItemMessage {
+  MenuItemMessage({
+    required this.title,
+    this.iosIcon,
+    this.androidIcon,
+    required this.destructive,
+  });
+
+  String title;
+
+  String? iosIcon;
+
+  String? androidIcon;
+
+  bool destructive;
+
+  List<Object?> _toList() {
+    return <Object?>[title, iosIcon, androidIcon, destructive];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static MenuItemMessage decode(Object result) {
+    result as List<Object?>;
+    return MenuItemMessage(
+      title: result[0]! as String,
+      iosIcon: result[1] as String?,
+      androidIcon: result[2] as String?,
+      destructive: result[3]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! MenuItemMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(iosIcon, other.iosIcon) &&
+        _deepEquals(androidIcon, other.androidIcon) &&
+        _deepEquals(destructive, other.destructive);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'MenuItemMessage(title: $title, iosIcon: $iosIcon, androidIcon: $androidIcon, destructive: $destructive)';
+  }
+}
+
+class ActionSheetMessage {
+  ActionSheetMessage({
+    this.title,
+    this.message,
+    required this.items,
+    this.cancelTitle,
+    this.anchor,
+    this.theme,
+  });
+
+  String? title;
+
+  String? message;
+
+  List<MenuItemMessage> items;
+
+  String? cancelTitle;
+
+  RectMessage? anchor;
+
+  ThemeMessage? theme;
+
+  List<Object?> _toList() {
+    return <Object?>[title, message, items, cancelTitle, anchor, theme];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ActionSheetMessage decode(Object result) {
+    result as List<Object?>;
+    return ActionSheetMessage(
+      title: result[0] as String?,
+      message: result[1] as String?,
+      items: (result[2]! as List<Object?>).cast<MenuItemMessage>(),
+      cancelTitle: result[3] as String?,
+      anchor: result[4] as RectMessage?,
+      theme: result[5] as ThemeMessage?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ActionSheetMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(message, other.message) &&
+        _deepEquals(items, other.items) &&
+        _deepEquals(cancelTitle, other.cancelTitle) &&
+        _deepEquals(anchor, other.anchor) &&
+        _deepEquals(theme, other.theme);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ActionSheetMessage(title: $title, message: $message, items: $items, cancelTitle: $cancelTitle, anchor: $anchor, theme: $theme)';
+  }
+}
+
+class TextInputMessage {
+  TextInputMessage({
+    this.title,
+    this.message,
+    this.placeholder,
+    this.initialText,
+    required this.keyboard,
+    required this.secure,
+    this.maxLength,
+    this.confirmTitle,
+    this.cancelTitle,
+    this.theme,
+  });
+
+  String? title;
+
+  String? message;
+
+  String? placeholder;
+
+  String? initialText;
+
+  KeyboardMessage keyboard;
+
+  bool secure;
+
+  int? maxLength;
+
+  String? confirmTitle;
+
+  String? cancelTitle;
+
+  ThemeMessage? theme;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      title,
+      message,
+      placeholder,
+      initialText,
+      keyboard,
+      secure,
+      maxLength,
+      confirmTitle,
+      cancelTitle,
+      theme,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TextInputMessage decode(Object result) {
+    result as List<Object?>;
+    return TextInputMessage(
+      title: result[0] as String?,
+      message: result[1] as String?,
+      placeholder: result[2] as String?,
+      initialText: result[3] as String?,
+      keyboard: result[4]! as KeyboardMessage,
+      secure: result[5]! as bool,
+      maxLength: result[6] as int?,
+      confirmTitle: result[7] as String?,
+      cancelTitle: result[8] as String?,
+      theme: result[9] as ThemeMessage?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TextInputMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(message, other.message) &&
+        _deepEquals(placeholder, other.placeholder) &&
+        _deepEquals(initialText, other.initialText) &&
+        _deepEquals(keyboard, other.keyboard) &&
+        _deepEquals(secure, other.secure) &&
+        _deepEquals(maxLength, other.maxLength) &&
+        _deepEquals(confirmTitle, other.confirmTitle) &&
+        _deepEquals(cancelTitle, other.cancelTitle) &&
+        _deepEquals(theme, other.theme);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TextInputMessage(title: $title, message: $message, placeholder: $placeholder, initialText: $initialText, keyboard: $keyboard, secure: $secure, maxLength: $maxLength, confirmTitle: $confirmTitle, cancelTitle: $cancelTitle, theme: $theme)';
+  }
+}
+
+class ContextMenuMessage {
+  ContextMenuMessage({required this.items, required this.anchor, this.theme});
+
+  List<MenuItemMessage> items;
+
+  RectMessage anchor;
+
+  ThemeMessage? theme;
+
+  List<Object?> _toList() {
+    return <Object?>[items, anchor, theme];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ContextMenuMessage decode(Object result) {
+    result as List<Object?>;
+    return ContextMenuMessage(
+      items: (result[0]! as List<Object?>).cast<MenuItemMessage>(),
+      anchor: result[1]! as RectMessage,
+      theme: result[2] as ThemeMessage?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ContextMenuMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(items, other.items) &&
+        _deepEquals(anchor, other.anchor) &&
+        _deepEquals(theme, other.theme);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ContextMenuMessage(items: $items, anchor: $anchor, theme: $theme)';
+  }
+}
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -283,23 +594,41 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is ActionStyleMessage) {
+    } else if (value is ActionStyleMessage) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is AppearanceMessage) {
+    } else if (value is AppearanceMessage) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is PolicyMessage) {
+    } else if (value is PolicyMessage) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is ThemeMessage) {
+    } else if (value is KeyboardMessage) {
       buffer.putUint8(132);
-      writeValue(buffer, value.encode());
-    }    else if (value is DialogActionMessage) {
+      writeValue(buffer, value.index);
+    } else if (value is ThemeMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    }    else if (value is AlertMessage) {
+    } else if (value is DialogActionMessage) {
       buffer.putUint8(134);
+      writeValue(buffer, value.encode());
+    } else if (value is AlertMessage) {
+      buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    } else if (value is RectMessage) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is MenuItemMessage) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
+    } else if (value is ActionSheetMessage) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is TextInputMessage) {
+      buffer.putUint8(139);
+      writeValue(buffer, value.encode());
+    } else if (value is ContextMenuMessage) {
+      buffer.putUint8(140);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -319,11 +648,24 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : PolicyMessage.values[value];
       case 132:
-        return ThemeMessage.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : KeyboardMessage.values[value];
       case 133:
-        return DialogActionMessage.decode(readValue(buffer)!);
+        return ThemeMessage.decode(readValue(buffer)!);
       case 134:
+        return DialogActionMessage.decode(readValue(buffer)!);
+      case 135:
         return AlertMessage.decode(readValue(buffer)!);
+      case 136:
+        return RectMessage.decode(readValue(buffer)!);
+      case 137:
+        return MenuItemMessage.decode(readValue(buffer)!);
+      case 138:
+        return ActionSheetMessage.decode(readValue(buffer)!);
+      case 139:
+        return TextInputMessage.decode(readValue(buffer)!);
+      case 140:
+        return ContextMenuMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -335,37 +677,40 @@ class NativeUIHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   NativeUIHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<void> configure(ThemeMessage theme, PolicyMessage policy) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.configure$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.configure$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[theme, policy]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[theme, policy],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> dismissAll() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.dismissAll$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.dismissAll$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -374,28 +719,89 @@ class NativeUIHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<int?> showAlert(AlertMessage request) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showAlert$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showAlert$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[request]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as int?;
+  }
+
+  Future<int?> showActionSheet(ActionSheetMessage request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showActionSheet$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as int?;
+  }
+
+  Future<String?> showTextInput(TextInputMessage request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTextInput$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
+  Future<int?> showContextMenu(ContextMenuMessage request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showContextMenu$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as int?;
   }
 }

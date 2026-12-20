@@ -40,10 +40,10 @@ public final class ViewPresentationContext: PresentationContext {
 }
 
 extension UIWindow {
-    /// The top-most presented view controller that is not being dismissed.
+    /// The top-most presented view controller.
     var topViewController: UIViewController? {
         var top = rootViewController
-        while let next = top?.presentedViewController, !next.isBeingDismissed {
+        while let next = top?.presentedViewController {
             top = next
         }
         return top

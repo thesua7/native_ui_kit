@@ -202,6 +202,15 @@ enum PolicyMessage: Int, CaseIterable {
   case reject = 2
 }
 
+enum KeyboardMessage: Int, CaseIterable {
+  case text = 0
+  case email = 1
+  case number = 2
+  case decimal = 3
+  case phone = 4
+  case url = 5
+}
+
 /// Generated class from Pigeon that represents data sent in messages.
 struct ThemeMessage: Hashable, CustomStringConvertible {
   var tintArgb: Int64? = nil
@@ -332,6 +341,291 @@ struct AlertMessage: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct RectMessage: Hashable, CustomStringConvertible {
+  var x: Double
+  var y: Double
+  var width: Double
+  var height: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> RectMessage? {
+    let x = pigeonVar_list[0] as! Double
+    let y = pigeonVar_list[1] as! Double
+    let width = pigeonVar_list[2] as! Double
+    let height = pigeonVar_list[3] as! Double
+
+    return RectMessage(
+      x: x,
+      y: y,
+      width: width,
+      height: height
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      x,
+      y,
+      width,
+      height,
+    ]
+  }
+  static func == (lhs: RectMessage, rhs: RectMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.x, rhs.x) && MessagesPigeonInternal.deepEquals(lhs.y, rhs.y) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("RectMessage")
+    MessagesPigeonInternal.deepHash(value: x, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: y, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "RectMessage(x: \(String(describing: x)), y: \(String(describing: y)), width: \(String(describing: width)), height: \(String(describing: height)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct MenuItemMessage: Hashable, CustomStringConvertible {
+  var title: String
+  var iosIcon: String? = nil
+  var androidIcon: String? = nil
+  var destructive: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> MenuItemMessage? {
+    let title = pigeonVar_list[0] as! String
+    let iosIcon: String? = nilOrValue(pigeonVar_list[1])
+    let androidIcon: String? = nilOrValue(pigeonVar_list[2])
+    let destructive = pigeonVar_list[3] as! Bool
+
+    return MenuItemMessage(
+      title: title,
+      iosIcon: iosIcon,
+      androidIcon: androidIcon,
+      destructive: destructive
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      title,
+      iosIcon,
+      androidIcon,
+      destructive,
+    ]
+  }
+  static func == (lhs: MenuItemMessage, rhs: MenuItemMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.iosIcon, rhs.iosIcon) && MessagesPigeonInternal.deepEquals(lhs.androidIcon, rhs.androidIcon) && MessagesPigeonInternal.deepEquals(lhs.destructive, rhs.destructive)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("MenuItemMessage")
+    MessagesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: iosIcon, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: androidIcon, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: destructive, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "MenuItemMessage(title: \(String(describing: title)), iosIcon: \(String(describing: iosIcon)), androidIcon: \(String(describing: androidIcon)), destructive: \(String(describing: destructive)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ActionSheetMessage: Hashable, CustomStringConvertible {
+  var title: String? = nil
+  var message: String? = nil
+  var items: [MenuItemMessage]
+  var cancelTitle: String? = nil
+  var anchor: RectMessage? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ActionSheetMessage? {
+    let title: String? = nilOrValue(pigeonVar_list[0])
+    let message: String? = nilOrValue(pigeonVar_list[1])
+    let items = pigeonVar_list[2] as! [MenuItemMessage]
+    let cancelTitle: String? = nilOrValue(pigeonVar_list[3])
+    let anchor: RectMessage? = nilOrValue(pigeonVar_list[4])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[5])
+
+    return ActionSheetMessage(
+      title: title,
+      message: message,
+      items: items,
+      cancelTitle: cancelTitle,
+      anchor: anchor,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      title,
+      message,
+      items,
+      cancelTitle,
+      anchor,
+      theme,
+    ]
+  }
+  static func == (lhs: ActionSheetMessage, rhs: ActionSheetMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.message, rhs.message) && MessagesPigeonInternal.deepEquals(lhs.items, rhs.items) && MessagesPigeonInternal.deepEquals(lhs.cancelTitle, rhs.cancelTitle) && MessagesPigeonInternal.deepEquals(lhs.anchor, rhs.anchor) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ActionSheetMessage")
+    MessagesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: message, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: items, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: cancelTitle, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: anchor, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ActionSheetMessage(title: \(String(describing: title)), message: \(String(describing: message)), items: \(String(describing: items)), cancelTitle: \(String(describing: cancelTitle)), anchor: \(String(describing: anchor)), theme: \(String(describing: theme)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct TextInputMessage: Hashable, CustomStringConvertible {
+  var title: String? = nil
+  var message: String? = nil
+  var placeholder: String? = nil
+  var initialText: String? = nil
+  var keyboard: KeyboardMessage
+  var secure: Bool
+  var maxLength: Int64? = nil
+  var confirmTitle: String? = nil
+  var cancelTitle: String? = nil
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TextInputMessage? {
+    let title: String? = nilOrValue(pigeonVar_list[0])
+    let message: String? = nilOrValue(pigeonVar_list[1])
+    let placeholder: String? = nilOrValue(pigeonVar_list[2])
+    let initialText: String? = nilOrValue(pigeonVar_list[3])
+    let keyboard = pigeonVar_list[4] as! KeyboardMessage
+    let secure = pigeonVar_list[5] as! Bool
+    let maxLength: Int64? = nilOrValue(pigeonVar_list[6])
+    let confirmTitle: String? = nilOrValue(pigeonVar_list[7])
+    let cancelTitle: String? = nilOrValue(pigeonVar_list[8])
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[9])
+
+    return TextInputMessage(
+      title: title,
+      message: message,
+      placeholder: placeholder,
+      initialText: initialText,
+      keyboard: keyboard,
+      secure: secure,
+      maxLength: maxLength,
+      confirmTitle: confirmTitle,
+      cancelTitle: cancelTitle,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      title,
+      message,
+      placeholder,
+      initialText,
+      keyboard,
+      secure,
+      maxLength,
+      confirmTitle,
+      cancelTitle,
+      theme,
+    ]
+  }
+  static func == (lhs: TextInputMessage, rhs: TextInputMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.message, rhs.message) && MessagesPigeonInternal.deepEquals(lhs.placeholder, rhs.placeholder) && MessagesPigeonInternal.deepEquals(lhs.initialText, rhs.initialText) && MessagesPigeonInternal.deepEquals(lhs.keyboard, rhs.keyboard) && MessagesPigeonInternal.deepEquals(lhs.secure, rhs.secure) && MessagesPigeonInternal.deepEquals(lhs.maxLength, rhs.maxLength) && MessagesPigeonInternal.deepEquals(lhs.confirmTitle, rhs.confirmTitle) && MessagesPigeonInternal.deepEquals(lhs.cancelTitle, rhs.cancelTitle) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TextInputMessage")
+    MessagesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: message, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: placeholder, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: initialText, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: keyboard, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: secure, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maxLength, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: confirmTitle, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: cancelTitle, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "TextInputMessage(title: \(String(describing: title)), message: \(String(describing: message)), placeholder: \(String(describing: placeholder)), initialText: \(String(describing: initialText)), keyboard: \(String(describing: keyboard)), secure: \(String(describing: secure)), maxLength: \(String(describing: maxLength)), confirmTitle: \(String(describing: confirmTitle)), cancelTitle: \(String(describing: cancelTitle)), theme: \(String(describing: theme)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ContextMenuMessage: Hashable, CustomStringConvertible {
+  var items: [MenuItemMessage]
+  var anchor: RectMessage
+  var theme: ThemeMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ContextMenuMessage? {
+    let items = pigeonVar_list[0] as! [MenuItemMessage]
+    let anchor = pigeonVar_list[1] as! RectMessage
+    let theme: ThemeMessage? = nilOrValue(pigeonVar_list[2])
+
+    return ContextMenuMessage(
+      items: items,
+      anchor: anchor,
+      theme: theme
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      items,
+      anchor,
+      theme,
+    ]
+  }
+  static func == (lhs: ContextMenuMessage, rhs: ContextMenuMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.items, rhs.items) && MessagesPigeonInternal.deepEquals(lhs.anchor, rhs.anchor) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ContextMenuMessage")
+    MessagesPigeonInternal.deepHash(value: items, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: anchor, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ContextMenuMessage(items: \(String(describing: items)), anchor: \(String(describing: anchor)), theme: \(String(describing: theme)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -354,11 +648,27 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 132:
-      return ThemeMessage.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return KeyboardMessage(rawValue: enumResultAsInt)
+      }
+      return nil
     case 133:
-      return DialogActionMessage.fromList(self.readValue() as! [Any?])
+      return ThemeMessage.fromList(self.readValue() as! [Any?])
     case 134:
+      return DialogActionMessage.fromList(self.readValue() as! [Any?])
+    case 135:
       return AlertMessage.fromList(self.readValue() as! [Any?])
+    case 136:
+      return RectMessage.fromList(self.readValue() as! [Any?])
+    case 137:
+      return MenuItemMessage.fromList(self.readValue() as! [Any?])
+    case 138:
+      return ActionSheetMessage.fromList(self.readValue() as! [Any?])
+    case 139:
+      return TextInputMessage.fromList(self.readValue() as! [Any?])
+    case 140:
+      return ContextMenuMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -376,14 +686,32 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? PolicyMessage {
       super.writeByte(131)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ThemeMessage {
+    } else if let value = value as? KeyboardMessage {
       super.writeByte(132)
-      super.writeValue(value.toList())
-    } else if let value = value as? DialogActionMessage {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ThemeMessage {
       super.writeByte(133)
       super.writeValue(value.toList())
-    } else if let value = value as? AlertMessage {
+    } else if let value = value as? DialogActionMessage {
       super.writeByte(134)
+      super.writeValue(value.toList())
+    } else if let value = value as? AlertMessage {
+      super.writeByte(135)
+      super.writeValue(value.toList())
+    } else if let value = value as? RectMessage {
+      super.writeByte(136)
+      super.writeValue(value.toList())
+    } else if let value = value as? MenuItemMessage {
+      super.writeByte(137)
+      super.writeValue(value.toList())
+    } else if let value = value as? ActionSheetMessage {
+      super.writeByte(138)
+      super.writeValue(value.toList())
+    } else if let value = value as? TextInputMessage {
+      super.writeByte(139)
+      super.writeValue(value.toList())
+    } else if let value = value as? ContextMenuMessage {
+      super.writeByte(140)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -411,6 +739,9 @@ protocol NativeUIHostApi {
   func configure(theme: ThemeMessage, policy: PolicyMessage) throws
   func dismissAll() throws
   func showAlert(request: AlertMessage) async throws -> Int64?
+  func showActionSheet(request: ActionSheetMessage) async throws -> Int64?
+  func showTextInput(request: TextInputMessage) async throws -> String?
+  func showContextMenu(request: ContextMenuMessage) async throws -> Int64?
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -464,6 +795,57 @@ class NativeUIHostApiSetup {
       }
     } else {
       showAlertChannel.setMessageHandler(nil)
+    }
+    let showActionSheetChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showActionSheet\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showActionSheetChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! ActionSheetMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showActionSheet(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showActionSheetChannel.setMessageHandler(nil)
+    }
+    let showTextInputChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTextInput\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showTextInputChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! TextInputMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showTextInput(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showTextInputChannel.setMessageHandler(nil)
+    }
+    let showContextMenuChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showContextMenu\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showContextMenuChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! ContextMenuMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.showContextMenu(request: requestArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showContextMenuChannel.setMessageHandler(nil)
     }
   }
 }

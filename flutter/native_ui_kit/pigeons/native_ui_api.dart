@@ -17,6 +17,8 @@ enum AppearanceMessage { system, light, dark }
 
 enum PolicyMessage { queue, replace, reject }
 
+enum KeyboardMessage { text, email, number, decimal, phone, url }
+
 class ThemeMessage {
   ThemeMessage({required this.appearance, this.tintArgb});
 
@@ -40,6 +42,86 @@ class AlertMessage {
   ThemeMessage? theme;
 }
 
+class RectMessage {
+  RectMessage({
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+  });
+
+  double x;
+  double y;
+  double width;
+  double height;
+}
+
+class MenuItemMessage {
+  MenuItemMessage({
+    required this.title,
+    required this.destructive,
+    this.iosIcon,
+    this.androidIcon,
+  });
+
+  String title;
+  String? iosIcon;
+  String? androidIcon;
+  bool destructive;
+}
+
+class ActionSheetMessage {
+  ActionSheetMessage({
+    required this.items,
+    this.title,
+    this.message,
+    this.cancelTitle,
+    this.anchor,
+    this.theme,
+  });
+
+  String? title;
+  String? message;
+  List<MenuItemMessage> items;
+  String? cancelTitle;
+  RectMessage? anchor;
+  ThemeMessage? theme;
+}
+
+class TextInputMessage {
+  TextInputMessage({
+    required this.keyboard,
+    required this.secure,
+    this.title,
+    this.message,
+    this.placeholder,
+    this.initialText,
+    this.maxLength,
+    this.confirmTitle,
+    this.cancelTitle,
+    this.theme,
+  });
+
+  String? title;
+  String? message;
+  String? placeholder;
+  String? initialText;
+  KeyboardMessage keyboard;
+  bool secure;
+  int? maxLength;
+  String? confirmTitle;
+  String? cancelTitle;
+  ThemeMessage? theme;
+}
+
+class ContextMenuMessage {
+  ContextMenuMessage({required this.items, required this.anchor, this.theme});
+
+  List<MenuItemMessage> items;
+  RectMessage anchor;
+  ThemeMessage? theme;
+}
+
 @HostApi()
 abstract class NativeUIHostApi {
   void configure(ThemeMessage theme, PolicyMessage policy);
@@ -48,4 +130,13 @@ abstract class NativeUIHostApi {
 
   @async
   int? showAlert(AlertMessage request);
+
+  @async
+  int? showActionSheet(ActionSheetMessage request);
+
+  @async
+  String? showTextInput(TextInputMessage request);
+
+  @async
+  int? showContextMenu(ContextMenuMessage request);
 }

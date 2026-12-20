@@ -3,10 +3,21 @@
 @MainActor
 public struct Presenters {
     public var alert: AlertPresenting
+    public var actionSheet: ActionSheetPresenting
+    public var textInput: TextInputPresenting
+    public var contextMenu: ContextMenuPresenting
 
     /// Creates the default set of system presenters.
-    public init(alert: AlertPresenting = AlertPresenter()) {
+    public init(
+        alert: AlertPresenting = AlertPresenter(),
+        actionSheet: ActionSheetPresenting = ActionSheetPresenter(),
+        textInput: TextInputPresenting = TextInputPresenter(),
+        contextMenu: ContextMenuPresenting = ContextMenuPresenter()
+    ) {
         self.alert = alert
+        self.actionSheet = actionSheet
+        self.textInput = textInput
+        self.contextMenu = contextMenu
     }
 }
 #endif

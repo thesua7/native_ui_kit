@@ -74,16 +74,21 @@ public final class NativeUI {
                     done(.success(nil))
                     return nil
                 }
-                switch self.host() {
-                case .failure(let error):
-                    done(.failure(error))
-                    return nil
-                case .success(let host):
-                    return show(host, resolved) { value in
-                        done(.success(value))
-                        DispatchQueue.main.async { finish() }
+                let handle = DeferredDismissible()
+                self.whenHostReady(attemptsLeft: Self.readyAttempts) { result in
+                    guard !handle.isCancelled else { return }
+                    switch result {
+                    case .failure(let error):
+                        done(.failure(error))
+                        finish()
+                    case .success(let host):
+                        handle.inner = show(host, resolved) { value in
+                            done(.success(value))
+                            DispatchQueue.main.async { finish() }
+                        }
                     }
                 }
+                return handle
             }, cancel: { done(.success(nil)) })
         } catch {
             done(.failure(error as? NativeUIError ?? NativeUIError(.unsupported, "\(error)")))
@@ -101,33 +106,46 @@ public final class NativeUI {
         return .success(window)
     }
 
-    private func host() -> Result<UIViewController, NativeUIError> {
-        hostWindow().flatMap { window in
+    /// Waits until the top view controller is not mid-transition, so a presentation is never
+    /// silently dropped by UIKit while a previous modal is still animating away.
+    private func whenHostReady(
+        attemptsLeft: Int,
+        _ body: @escaping (Result<UIViewController, NativeUIError>) -> Void
+    ) {
+        let resolved = hostWindow().flatMap { window -> Result<UIViewController, NativeUIError> in
             guard let top = window.topViewController else {
                 return .failure(NativeUIError(.noPresenter, "The window has no root view controller."))
             }
             return .success(top)
         }
+        guard case .success(let top) = resolved, top.isTransitioning, attemptsLeft > 0 else {
+            body(resolved.map { $0.isBeingDismissed ? ($0.presentingViewController ?? $0) : $0 })
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.readyInterval) { [weak self] in
+            self?.whenHostReady(attemptsLeft: attemptsLeft - 1, body)
+        }
+    }
+
+    private static let readyAttempts = 60
+    private static let readyInterval = 0.05
+}
+
+/// A handle for a modal that is shown later; dismissing it first cancels the presentation.
+@MainActor
+final class DeferredDismissible: Dismissible {
+    var inner: Dismissible?
+    private(set) var isCancelled = false
+
+    func dismiss() {
+        isCancelled = true
+        inner?.dismiss()
     }
 }
 
-extension NativeUI {
-    /// Shows an alert. Completes with the tapped action's index, or `nil` for cancel.
-    public func alert(
-        _ request: AlertRequest,
-        theme: NativeUITheme? = nil,
-        completion: @escaping (Result<Int?, NativeUIError>) -> Void
-    ) {
-        presentModal(theme: theme, validate: request.validate, completion: completion) { host, theme, done in
-            self.presenters.alert.present(request, theme: theme, from: host, completion: done)
-        }
-    }
-
-    /// Shows an alert and returns the tapped action's index, or `nil` for cancel.
-    public func alert(_ request: AlertRequest, theme: NativeUITheme? = nil) async throws -> Int? {
-        try await withCheckedThrowingContinuation { continuation in
-            alert(request, theme: theme) { continuation.resume(with: $0) }
-        }
+extension UIViewController {
+    var isTransitioning: Bool {
+        isBeingPresented || isBeingDismissed || transitionCoordinator != nil
     }
 }
 #endif

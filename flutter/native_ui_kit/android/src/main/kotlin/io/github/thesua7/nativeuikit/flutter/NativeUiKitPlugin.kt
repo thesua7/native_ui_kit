@@ -65,5 +65,20 @@ class NativeUiKitPlugin :
             requireUI().alert(Mapping.alert(request), Mapping.theme(request.theme)) { done(it) }
         }?.toLong()
 
+    override suspend fun showActionSheet(request: ActionSheetMessage): Long? =
+        awaitResult<Int> { done ->
+            requireUI().actionSheet(Mapping.actionSheet(request), Mapping.theme(request.theme)) { done(it) }
+        }?.toLong()
+
+    override suspend fun showTextInput(request: TextInputMessage): String? =
+        awaitResult { done ->
+            requireUI().textInput(Mapping.textInput(request), Mapping.theme(request.theme)) { done(it) }
+        }
+
+    override suspend fun showContextMenu(request: ContextMenuMessage): Long? =
+        awaitResult<Int> { done ->
+            requireUI().contextMenu(Mapping.contextMenu(request), Mapping.theme(request.theme)) { done(it) }
+        }?.toLong()
+
     private fun requireUI(): NativeUI = ui ?: throw FlutterError("no_presenter", "The plugin is detached from its engine.")
 }

@@ -2,8 +2,11 @@ package io.github.thesua7.nativeuikit.presenters
 
 import android.app.Activity
 import io.github.thesua7.nativeuikit.core.Dismissible
+import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.ContextMenuRequest
 import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.model.TextInputRequest
 import io.github.thesua7.nativeuikit.ui.DialogHost
 
 /** Where and how a presenter shows its UI. */
@@ -29,4 +32,7 @@ public fun interface ModalPresenter<in Request, out Result> {
 /** The presenter used for each component. Replace one to customize or fake it in tests. */
 public data class Presenters(
     public val alert: ModalPresenter<AlertRequest, Int> = AlertPresenter(),
+    public val actionSheet: ModalPresenter<ActionSheetRequest, Int> = ActionSheetPresenter(),
+    public val textInput: ModalPresenter<TextInputRequest, String> = TextInputPresenter(),
+    public val contextMenu: ModalPresenter<ContextMenuRequest, Int> = ContextMenuPresenter(),
 )

@@ -35,6 +35,25 @@ enum ThemeApplier {
     }
 }
 
+extension UIViewController {
+    /// Runs `body` once this controller is off screen, dismissing it first if a system action
+    /// handler fired while it was still presented (seen with iOS 26+ popover action sheets).
+    func afterDismissal(_ body: @escaping () -> Void) {
+        guard presentingViewController != nil, !isBeingDismissed else {
+            body()
+            return
+        }
+        dismiss(animated: true, completion: body)
+    }
+}
+
+/// Runs `body` after `controller` (if any) is off screen.
+@MainActor
+func finish(_ controller: UIViewController?, _ body: @escaping () -> Void) {
+    guard let controller else { return body() }
+    controller.afterDismissal(body)
+}
+
 /// A presented controller that can be closed by the library.
 @MainActor
 final class PresentedController: Dismissible {
@@ -50,16 +69,4 @@ final class PresentedController: Dismissible {
     }
 }
 
-extension UIViewController {
-    /// Presents `controller`, waiting for any running transition to finish first.
-    func presentWhenReady(_ controller: UIViewController) {
-        guard let coordinator = transitionCoordinator else {
-            present(controller, animated: true)
-            return
-        }
-        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            self?.present(controller, animated: true)
-        }
-    }
-}
 #endif

@@ -2,11 +2,16 @@ package io.github.thesua7.nativeuikit
 
 import io.github.thesua7.nativeuikit.core.NativeUIException
 import io.github.thesua7.nativeuikit.core.OnceCallback
+import io.github.thesua7.nativeuikit.model.ActionSheetRequest
 import io.github.thesua7.nativeuikit.model.ActionStyle
 import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.AnchorRect
 import io.github.thesua7.nativeuikit.model.Appearance
+import io.github.thesua7.nativeuikit.model.ContextMenuRequest
 import io.github.thesua7.nativeuikit.model.DialogAction
+import io.github.thesua7.nativeuikit.model.MenuItem
 import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.model.TextInputRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -44,6 +49,20 @@ class CoreTest {
                 actions = listOf(DialogAction("A", ActionStyle.CANCEL), DialogAction("B", ActionStyle.CANCEL)),
             ).validate()
         }
+    }
+
+    @Test
+    fun menuAndInputValidation() {
+        val anchor = AnchorRect(0.0, 0.0, 10.0, 10.0)
+        ActionSheetRequest(items = listOf(MenuItem("A"))).validate()
+        assertInvalid { ActionSheetRequest(items = emptyList()).validate() }
+        assertInvalid { ActionSheetRequest(items = listOf(MenuItem(" "))).validate() }
+        assertInvalid { ContextMenuRequest(listOf(MenuItem("A")), AnchorRect(Double.NaN, 0.0, 1.0, 1.0)).validate() }
+        assertInvalid { ContextMenuRequest(listOf(MenuItem("A")), anchor.copy(width = -1.0)).validate() }
+        TextInputRequest("Name", maxLength = 3).validate()
+        assertInvalid { TextInputRequest(null).validate() }
+        assertInvalid { TextInputRequest("Name", maxLength = 0).validate() }
+        assertInvalid { TextInputRequest("Name", initialText = "long", maxLength = 2).validate() }
     }
 }
 

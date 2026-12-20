@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:native_ui_kit/src/models/dialog_action.dart';
+import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
 
@@ -23,6 +26,38 @@ abstract interface class NativeUIPlatform {
     String? title,
     String? message,
     List<DialogAction> actions = const [],
+    NativeUITheme? theme,
+  });
+
+  /// Shows an action sheet and returns the index of the chosen item.
+  Future<int?> actionSheet({
+    required List<NativeMenuItem> items,
+    String? title,
+    String? message,
+    String? cancelTitle,
+    Rect? anchor,
+    NativeUITheme? theme,
+  });
+
+  /// Shows a dialog with one text field and returns the entered text.
+  Future<String?> textInput({
+    String? title,
+    String? message,
+    String? placeholder,
+    String? initialText,
+    NativeKeyboardType keyboard = NativeKeyboardType.text,
+    bool secure = false,
+    int? maxLength,
+    String? confirmTitle,
+    String? cancelTitle,
+    NativeUITheme? theme,
+  });
+
+  /// Shows a menu anchored to [anchor] and returns the index of the chosen
+  /// item.
+  Future<int?> contextMenu({
+    required List<NativeMenuItem> items,
+    required Rect anchor,
     NativeUITheme? theme,
   });
 }
