@@ -1,0 +1,114 @@
+package io.github.thesua7.nativeuikit
+
+import android.os.Handler
+import android.os.Looper
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import io.github.thesua7.nativeuikit.core.Dismissible
+import io.github.thesua7.nativeuikit.core.ModalQueue
+import io.github.thesua7.nativeuikit.core.NativeUIException
+import io.github.thesua7.nativeuikit.core.NativeUIResult
+import io.github.thesua7.nativeuikit.core.OnceCallback
+import io.github.thesua7.nativeuikit.core.PresentationPolicy
+import io.github.thesua7.nativeuikit.core.ResultCallback
+import io.github.thesua7.nativeuikit.model.AlertRequest
+import io.github.thesua7.nativeuikit.model.NativeUITheme
+import io.github.thesua7.nativeuikit.presenters.ModalPresenter
+import io.github.thesua7.nativeuikit.presenters.PresentationScope
+import io.github.thesua7.nativeuikit.presenters.Presenters
+import io.github.thesua7.nativeuikit.ui.ActivityProvider
+import io.github.thesua7.nativeuikit.ui.DialogHost
+
+/**
+ * Entry point for native UI. Create one per activity host; instances share no state.
+ * Every method may be called from any thread; callbacks run on the main thread exactly once.
+ *
+ * ```kotlin
+ * val ui = NativeUI(WeakActivityProvider().apply { attach(activity) })
+ * ui.alert(AlertRequest("Delete?", actions = listOf(DialogAction("Cancel", ActionStyle.CANCEL)))) { result ->
+ *     if (result is NativeUIResult.Success) println(result.value)
+ * }
+ * ```
+ */
+public class NativeUI(
+    private val activities: ActivityProvider,
+    /** Default theme for every call; per-call themes are merged on top. */
+    @Volatile public var theme: NativeUITheme = NativeUITheme(),
+    /** What happens when a modal is requested while another is visible. */
+    @Volatile public var policy: PresentationPolicy = PresentationPolicy.QUEUE,
+    private val presenters: Presenters = Presenters(),
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private val queue = ModalQueue()
+
+    /** Shows fragment dialogs; exposed for custom presenters. */
+    public val dialogs: DialogHost = DialogHost(activities)
+
+    /** Shows an alert. The result is the tapped action's index, or `null` for cancel. */
+    public fun alert(
+        request: AlertRequest,
+        theme: NativeUITheme? = null,
+        callback: ResultCallback<Int>,
+    ): Unit = presentModal(presenters.alert, request, request::validate, theme, callback)
+
+    /** Reconnects pending dialogs after the host activity was recreated (e.g. rotation). */
+    public fun onActivityRecreated(activity: FragmentActivity): Unit = onMain { dialogs.rebind(activity) }
+
+    /** Closes visible UI and drops queued requests; every pending call completes with `null`. */
+    public fun cancelAll(): Unit = onMain { queue.cancelAll() }
+
+    internal fun <Request, Result> presentModal(
+        presenter: ModalPresenter<Request, Result>,
+        request: Request,
+        validate: () -> Unit,
+        themeOverride: NativeUITheme?,
+        callback: ResultCallback<Result>,
+    ) = onMain {
+        val done = OnceCallback<NativeUIResult<Result>> { callback.onResult(it) }
+        val resolved = theme.merged(themeOverride)
+        try {
+            validate()
+            queue.submit(policy, start = { finish ->
+                startModal(presenter, request, resolved, done, finish)
+            }, cancel = { done(NativeUIResult.Success(null)) })
+        } catch (error: NativeUIException) {
+            done(NativeUIResult.Failure(error))
+        }
+    }
+
+    private fun <Request, Result> startModal(
+        presenter: ModalPresenter<Request, Result>,
+        request: Request,
+        theme: NativeUITheme,
+        done: OnceCallback<NativeUIResult<Result>>,
+        finish: () -> Unit,
+    ): Dismissible? =
+        try {
+            val scope = PresentationScope(foregroundActivity(), dialogs, theme)
+            presenter.present(scope, request) { value ->
+                done(NativeUIResult.Success(value))
+                main.post(finish)
+            }
+        } catch (error: NativeUIException) {
+            done(NativeUIResult.Failure(error))
+            null
+        }
+
+    /** The activity to present from, after the background check. */
+    internal fun foregroundActivity(): android.app.Activity {
+        val activity =
+            activities.currentActivity()
+                ?: throw NativeUIException(NativeUIException.Code.NO_PRESENTER, "No activity is attached.")
+        val started = (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) ?: true
+        val stateSaved = (activity as? FragmentActivity)?.supportFragmentManager?.isStateSaved ?: false
+        if (!started || stateSaved) {
+            throw NativeUIException(NativeUIException.Code.APP_IN_BACKGROUND, "The app is in the background.")
+        }
+        return activity
+    }
+
+    internal fun onMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block)
+    }
+}

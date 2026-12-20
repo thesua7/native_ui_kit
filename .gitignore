@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+*.iml
+local.properties
+build/
+.build/
+.gradle/
+.kotlin/
+.dart_tool/
+.swiftpm/
+Pods/

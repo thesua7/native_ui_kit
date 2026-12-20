@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nativeuikit_ok">OK</string>
+    <string name="nativeuikit_cancel">Cancel</string>
+    <string name="nativeuikit_done">Done</string>
+    <string name="nativeuikit_loading">Loading</string>
+</resources>

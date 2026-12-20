@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Used only when the host activity is not a Material 3 theme or a light/dark override is set. -->
+    <style name="Theme.NativeUIKit" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>

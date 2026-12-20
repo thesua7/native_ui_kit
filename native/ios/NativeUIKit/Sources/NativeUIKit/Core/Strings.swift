@@ -1,0 +1,26 @@
+import Foundation
+
+/// Localized default button titles. Host apps can override per call.
+enum Strings {
+    static var ok: String { localized("nativeui.ok") }
+    static var cancel: String { localized("nativeui.cancel") }
+    static var done: String { localized("nativeui.done") }
+    static var start: String { localized("nativeui.start") }
+    static var end: String { localized("nativeui.end") }
+    static var loading: String { localized("nativeui.loading") }
+
+    private static func localized(_ key: String) -> String {
+        NSLocalizedString(key, bundle: resourceBundle, comment: "")
+    }
+
+    private final class Token {}
+
+    private static var resourceBundle: Bundle {
+        #if SWIFT_PACKAGE
+        return Bundle.module
+        #else
+        let host = Bundle(for: Token.self)
+        return host.url(forResource: "NativeUIKit", withExtension: "bundle").flatMap(Bundle.init(url:)) ?? host
+        #endif
+    }
+}
