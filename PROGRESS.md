@@ -9,7 +9,7 @@ Resume from here after a restart: read only this file.
 - [x] M4 Theming + queue policy + lifecycle hardening
 - [x] M5 native_ui_kit_test
 - [x] M6 CI, README, CHANGELOG, screenshots
-- [ ] M7 (optional) Hijri date picker
+- [~] M7 (optional) Hijri date picker — skipped at the user's request (built, then removed before commit)
 
 ## Environment
 - Flutter 3.50.1 stable (no fvm global set → system Flutter). Xcode 27.3. JDK 21. AGP 9.3.1, Kotlin 2.4.20 (AGP built-in), Gradle 9.5.1.
