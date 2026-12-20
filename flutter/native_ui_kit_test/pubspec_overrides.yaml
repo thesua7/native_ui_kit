@@ -1,0 +1,4 @@
+# Monorepo development: use the plugin next door.
+dependency_overrides:
+  native_ui_kit:
+    path: ../native_ui_kit

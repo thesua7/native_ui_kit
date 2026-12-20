@@ -1,0 +1,23 @@
+name: native_ui_kit_test
+description: >-
+  Test helpers for native_ui_kit: a scriptable FakeNativeUI that records every call, so widget
+  tests can drive native dialogs, pickers and toasts without a device.
+version: 0.1.0
+repository: https://github.com/thesua7/native_ui_kit
+issue_tracker: https://github.com/thesua7/native_ui_kit/issues
+topics: [testing, ui, dialog, native]
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  material_ui: ^1.14.0
+  native_ui_kit: ^0.1.0
+
+dev_dependencies:
+  very_good_analysis: ^11.1.0
