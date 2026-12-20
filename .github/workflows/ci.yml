@@ -40,6 +40,7 @@ jobs:
         working-directory: flutter/native_ui_kit
         run: |
           dart run pigeon --input pigeons/native_ui_api.dart
+          dart format lib/src/messages.g.dart
           git diff --exit-code
 
   android:
@@ -62,7 +63,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: SwiftLint
-        run: swiftlint --strict
+        run: |
+          command -v swiftlint || brew install swiftlint
+          swiftlint --strict
       - name: Build and test (iOS simulator)
         working-directory: native/ios/NativeUIKit
         run: |
