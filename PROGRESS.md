@@ -6,7 +6,7 @@ Resume from here after a restart: read only this file.
 - [x] M1 Repo skeleton + native/ iOS Swift Package + Android library build standalone
 - [x] M2 Pigeon + Alert end-to-end (iOS sim + Android emulator)
 - [x] M3 Components 2–12 — all 12 components done
-- [ ] M4 Theming + queue policy + lifecycle hardening
+- [x] M4 Theming + queue policy + lifecycle hardening
 - [ ] M5 native_ui_kit_test
 - [ ] M6 CI, README, CHANGELOG, screenshots
 - [ ] M7 (optional) Hijri date picker
@@ -54,6 +54,9 @@ Resume from here after a restart: read only this file.
 - Haptics: `View.performHapticFeedback` (follows system setting, needs no permission), so the library declares **no** permission at all — not even VIBRATE (least privilege).
 - Review: returns whether the flow ran; the store decides if a prompt appears.
 
+- Lifecycle: `DialogHost` keeps a weak reference to the activity that shows each fragment, so `cancelAll()` still closes it after the provider detached (engine detach in add-to-app hosts). Verified by `LifecycleTest`.
+- RTL on Android needs the host's `android:supportsRtl="true"` (documented); library layouts use start/end. Verified by a Robolectric `ar-ldrtl` test.
+
 ## Open issues
 - none
 
@@ -69,7 +72,10 @@ Resume from here after a restart: read only this file.
 - Batch C (iOS): share sheet with link preview → Copy = `com.apple.UIKit.activity.CopyToPasteboard`; file share shows Save to Files, swipe-down = null; error banner + Retry → true (after the hit-region fix), toast visible while tapping list rows below (pass-through works); HUD dim + spinner + "Saving", hidden after 2 s; StoreKit prompt shown → true.
 - Batch C (Android): chooser with text preview, BACK → null; file chooser shows "Sharing 1 file · native_ui_kit.txt" via FileProvider; Snackbar "Upload failed" + Retry; HUD dialog with progress + "Saving"; haptic played; review → true.
 
+- M4: integration tests (`alert_test` + `components_test`, 16 total) pass on iPhone 18 Pro and emulator-5554: every modal → dismissAll = null, invalid input codes, reject/replace/queue policies, toast replace, HUD + haptics + themed call. iOS dark + accessibility XXL Dynamic Type alert/text input readable (system stacks buttons, alert scrolls with keyboard). iPad: action sheet and share are popovers anchored to the tapped row; outside tap = null. Android font scale 1.5 dialog scales.
+- Blocked (3 attempts): forcing RTL on the shared emulator (`settings put global debug.force_rtl`, `setprop debug.force_rtl`) had no effect without a reboot → covered by Robolectric `ar-ldrtl` instead. iOS RTL is system-handled by UIKit/SwiftUI and follows the host app's localizations.
+
 ## Test counts (latest)
 - Swift: 35/35 on iOS simulator
-- Android: 40/40 (JUnit + Robolectric)
+- Android: 43/43 (JUnit + Robolectric)
 - Dart: 22/22 unit; integration (alert_test) 4/4 on iPhone 18 Pro and 4/4 on emulator-5554

@@ -35,6 +35,21 @@ class DialogComponentsTest {
     }
 
     @Test
+    @Config(qualifiers = "ar-ldrtl")
+    fun actionSheetMirrorsInRightToLeftLayouts() {
+        val host = TestHost()
+        host.controller
+            .get()
+            .applicationInfo.flags =
+            host.controller
+                .get()
+                .applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+        host.collect<Int> { actionSheet(sheet, callback = it) }
+        val rows = sheetRows()
+        assertEquals(android.view.View.LAYOUT_DIRECTION_RTL, rows.first().layoutDirection)
+    }
+
+    @Test
     fun actionSheetReturnsIndex() {
         val host = TestHost()
         val results = host.collect<Int> { actionSheet(sheet, callback = it) }

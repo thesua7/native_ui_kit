@@ -37,6 +37,21 @@ final demos = <Demo>[
       ],
     ),
   ),
+  Demo('twoAlerts', 'Two alerts at once (policy)', (_) async {
+    Future<Object?> show(String title) async {
+      try {
+        return await NativeUI.alert(
+          title: title,
+          actions: const [DialogAction('OK')],
+        );
+      } on NativeUIException catch (error) {
+        return error.code.value;
+      }
+    }
+
+    final results = await Future.wait([show('First'), show('Second')]);
+    return results.join(', ');
+  }),
   Demo(
     'sheet',
     'Action sheet',
