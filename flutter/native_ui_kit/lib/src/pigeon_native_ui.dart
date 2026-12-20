@@ -8,6 +8,7 @@ import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
 import 'package:native_ui_kit/src/native_ui_exception.dart';
 import 'package:native_ui_kit/src/native_ui_platform.dart';
+import 'package:native_ui_kit/src/text_input_rules.dart';
 
 /// The real [NativeUIPlatform]: maps types and calls the native core through
 /// Pigeon.
@@ -76,25 +77,50 @@ class PigeonNativeUI implements NativeUIPlatform {
     NativeKeyboardType keyboard = NativeKeyboardType.text,
     bool secure = false,
     int? maxLength,
+    bool required = false,
+    String? requiredError,
+    int? minLength,
+    String? minLengthError,
+    String? pattern,
+    String? patternError,
     String? confirmTitle,
     String? cancelTitle,
     NativeUITheme? theme,
-  }) => _guard(
-    () => _api.showTextInput(
-      TextInputMessage(
-        title: title,
-        message: message,
-        placeholder: placeholder,
-        initialText: initialText,
-        keyboard: KeyboardMessage.values.byName(keyboard.name),
-        secure: secure,
-        maxLength: maxLength,
-        confirmTitle: confirmTitle,
-        cancelTitle: cancelTitle,
-        theme: _themeOrNull(theme),
+  }) {
+    final invalid = checkTextInputRules(
+      required: required,
+      requiredError: requiredError,
+      minLength: minLength,
+      maxLength: maxLength,
+    );
+    if (invalid != null) {
+      return Future.error(
+        NativeUIException(NativeUIErrorCode.invalidArgument, invalid),
+      );
+    }
+    return _guard(
+      () => _api.showTextInput(
+        TextInputMessage(
+          title: title,
+          message: message,
+          placeholder: placeholder,
+          initialText: initialText,
+          keyboard: KeyboardMessage.values.byName(keyboard.name),
+          secure: secure,
+          maxLength: maxLength,
+          required: required,
+          requiredError: requiredError,
+          minLength: minLength,
+          minLengthError: minLengthError,
+          pattern: pattern,
+          patternError: patternError,
+          confirmTitle: confirmTitle,
+          cancelTitle: cancelTitle,
+          theme: _themeOrNull(theme),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Future<int?> contextMenu({

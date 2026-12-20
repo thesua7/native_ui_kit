@@ -586,7 +586,13 @@ data class TextInputMessage (
   val maxLength: Long? = null,
   val confirmTitle: String? = null,
   val cancelTitle: String? = null,
-  val theme: ThemeMessage? = null
+  val theme: ThemeMessage? = null,
+  val required: Boolean,
+  val requiredError: String? = null,
+  val minLength: Long? = null,
+  val minLengthError: String? = null,
+  val pattern: String? = null,
+  val patternError: String? = null
 )
  {
   companion object {
@@ -601,7 +607,13 @@ data class TextInputMessage (
       val confirmTitle = pigeonVar_list[7] as String?
       val cancelTitle = pigeonVar_list[8] as String?
       val theme = pigeonVar_list[9] as ThemeMessage?
-      return TextInputMessage(title, message, placeholder, initialText, keyboard, secure, maxLength, confirmTitle, cancelTitle, theme)
+      val required = pigeonVar_list[10] as Boolean
+      val requiredError = pigeonVar_list[11] as String?
+      val minLength = pigeonVar_list[12] as Long?
+      val minLengthError = pigeonVar_list[13] as String?
+      val pattern = pigeonVar_list[14] as String?
+      val patternError = pigeonVar_list[15] as String?
+      return TextInputMessage(title, message, placeholder, initialText, keyboard, secure, maxLength, confirmTitle, cancelTitle, theme, required, requiredError, minLength, minLengthError, pattern, patternError)
     }
   }
   fun toList(): List<Any?> {
@@ -616,6 +628,12 @@ data class TextInputMessage (
       confirmTitle,
       cancelTitle,
       theme,
+      required,
+      requiredError,
+      minLength,
+      minLengthError,
+      pattern,
+      patternError,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -626,7 +644,7 @@ data class TextInputMessage (
       return true
     }
     val other = other as TextInputMessage
-    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.placeholder, other.placeholder) && MessagesPigeonUtils.deepEquals(this.initialText, other.initialText) && MessagesPigeonUtils.deepEquals(this.keyboard, other.keyboard) && MessagesPigeonUtils.deepEquals(this.secure, other.secure) && MessagesPigeonUtils.deepEquals(this.maxLength, other.maxLength) && MessagesPigeonUtils.deepEquals(this.confirmTitle, other.confirmTitle) && MessagesPigeonUtils.deepEquals(this.cancelTitle, other.cancelTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.placeholder, other.placeholder) && MessagesPigeonUtils.deepEquals(this.initialText, other.initialText) && MessagesPigeonUtils.deepEquals(this.keyboard, other.keyboard) && MessagesPigeonUtils.deepEquals(this.secure, other.secure) && MessagesPigeonUtils.deepEquals(this.maxLength, other.maxLength) && MessagesPigeonUtils.deepEquals(this.confirmTitle, other.confirmTitle) && MessagesPigeonUtils.deepEquals(this.cancelTitle, other.cancelTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme) && MessagesPigeonUtils.deepEquals(this.required, other.required) && MessagesPigeonUtils.deepEquals(this.requiredError, other.requiredError) && MessagesPigeonUtils.deepEquals(this.minLength, other.minLength) && MessagesPigeonUtils.deepEquals(this.minLengthError, other.minLengthError) && MessagesPigeonUtils.deepEquals(this.pattern, other.pattern) && MessagesPigeonUtils.deepEquals(this.patternError, other.patternError)
   }
 
   override fun hashCode(): Int {
@@ -641,10 +659,16 @@ data class TextInputMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.confirmTitle)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.cancelTitle)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.required)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.requiredError)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minLength)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minLengthError)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.pattern)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.patternError)
     return result
   }
   override fun toString(): String {
-    return "TextInputMessage(title=$title, message=$message, placeholder=$placeholder, initialText=$initialText, keyboard=$keyboard, secure=$secure, maxLength=$maxLength, confirmTitle=$confirmTitle, cancelTitle=$cancelTitle, theme=$theme)"
+    return "TextInputMessage(title=$title, message=$message, placeholder=$placeholder, initialText=$initialText, keyboard=$keyboard, secure=$secure, maxLength=$maxLength, confirmTitle=$confirmTitle, cancelTitle=$cancelTitle, theme=$theme, required=$required, requiredError=$requiredError, minLength=$minLength, minLengthError=$minLengthError, pattern=$pattern, patternError=$patternError)"
   }
 }
 

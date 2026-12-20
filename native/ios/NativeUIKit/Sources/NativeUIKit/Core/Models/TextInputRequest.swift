@@ -21,6 +21,8 @@ public struct TextInputRequest: Equatable, Sendable {
     public var maxLength: Int?
     public var confirmTitle: String?
     public var cancelTitle: String?
+    /// Validation rules; the confirm button is disabled while the text fails them.
+    public var rules: TextInputRules
 
     /// Creates a request.
     public init(
@@ -32,7 +34,8 @@ public struct TextInputRequest: Equatable, Sendable {
         isSecure: Bool = false,
         maxLength: Int? = nil,
         confirmTitle: String? = nil,
-        cancelTitle: String? = nil
+        cancelTitle: String? = nil,
+        rules: TextInputRules = TextInputRules()
     ) {
         self.title = title
         self.message = message
@@ -43,11 +46,13 @@ public struct TextInputRequest: Equatable, Sendable {
         self.maxLength = maxLength
         self.confirmTitle = confirmTitle
         self.cancelTitle = cancelTitle
+        self.rules = rules
     }
 
     /// Checks the request.
     /// - Throws: ``NativeUIError`` `invalid_argument` for a missing title and message,
-    ///   a non-positive `maxLength`, or initial text longer than `maxLength`.
+    ///   a non-positive `maxLength`, initial text longer than `maxLength`, or invalid
+    ///   ``rules`` (see ``TextInputValidator/init(_:maxLength:)``).
     public func validate() throws {
         if title.isBlank && message.isBlank {
             throw NativeUIError.invalid("A text input needs a title or a message.")
@@ -58,5 +63,6 @@ public struct TextInputRequest: Equatable, Sendable {
                 throw NativeUIError.invalid("initialText is longer than maxLength.")
             }
         }
+        if !rules.isEmpty { _ = try TextInputValidator(rules, maxLength: maxLength) }
     }
 }

@@ -23,6 +23,8 @@ public data class TextInputRequest(
     public val maxLength: Int? = null,
     public val confirmTitle: String? = null,
     public val cancelTitle: String? = null,
+    /** Validation rules; the confirm button is disabled while the text fails them. */
+    public val rules: TextInputRules = TextInputRules(),
 ) {
     /** Throws [io.github.thesua7.nativeuikit.core.NativeUIException] if the request is invalid. */
     public fun validate() {
@@ -33,5 +35,6 @@ public data class TextInputRequest(
             Validation.require(max > 0) { "maxLength must be positive." }
             Validation.require((initialText?.length ?: 0) <= max) { "initialText is longer than maxLength." }
         }
+        if (!rules.isEmpty) TextInputValidator(rules, maxLength)
     }
 }

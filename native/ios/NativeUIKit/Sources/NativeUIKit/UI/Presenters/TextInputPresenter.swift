@@ -47,16 +47,64 @@ public final class TextInputPresenter: TextInputPresenting {
                 }, for: .editingChanged)
             }
         }
+        let validation = ValidationLink()
         alert.addAction(UIAlertAction(title: request.cancelTitle ?? Strings.cancel, style: .cancel) { [weak alert] _ in
+            validation.detach()
             finish(alert) { completion(nil) }
         })
         let confirm = UIAlertAction(title: request.confirmTitle ?? Strings.ok, style: .default) { [weak alert] _ in
             let text = alert?.textFields?.first?.text ?? ""
-            finish(alert) { completion(text) }
+            validation.detach()
+            // Defence in depth: the button is disabled while invalid, so this should never fail.
+            let accepted = validation.validator.map { $0.check(text) == .valid } ?? true
+            finish(alert) { completion(accepted ? text : nil) }
         }
         alert.addAction(confirm)
         alert.preferredAction = confirm
+        if !request.rules.isEmpty, let field = alert.textFields?.first,
+           let validator = try? TextInputValidator(request.rules, maxLength: request.maxLength) {
+            validation.attach(validator, field: field, alert: alert, confirm: confirm, message: request.message)
+        }
         return alert
+    }
+}
+
+/// Keeps the text field's validation action, so it can be removed when the dialog closes.
+@MainActor
+final class ValidationLink {
+    private(set) var validator: TextInputValidator?
+    private var action: UIAction?
+    private weak var field: UITextField?
+
+    /// Validates on every change: enables `confirm` only while valid and shows the first error
+    /// in the alert's message after the first edit. The regex was compiled once, in `validator`.
+    func attach(
+        _ validator: TextInputValidator,
+        field: UITextField,
+        alert: UIAlertController,
+        confirm: UIAlertAction,
+        message: String?
+    ) {
+        self.validator = validator
+        self.field = field
+        confirm.isEnabled = validator.check(field.text ?? "") == .valid
+        let action = UIAction { [weak alert, weak confirm, weak field] _ in
+            let outcome = validator.check(field?.text ?? "")
+            confirm?.isEnabled = outcome == .valid
+            if case .invalid(let error?) = outcome {
+                alert?.message = error
+            } else {
+                alert?.message = message
+            }
+        }
+        field.addAction(action, for: .editingChanged)
+        self.action = action
+    }
+
+    /// Removes the text-change action.
+    func detach() {
+        if let action { field?.removeAction(action, for: .editingChanged) }
+        action = nil
     }
 }
 

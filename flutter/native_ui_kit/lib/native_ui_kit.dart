@@ -21,3 +21,4 @@ export 'src/native_ui.dart';
 export 'src/native_ui_exception.dart';
 export 'src/native_ui_platform.dart';
 export 'src/pigeon_native_ui.dart';
+export 'src/text_input_rules.dart';

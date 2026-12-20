@@ -119,11 +119,23 @@ abstract final class NativeUI {
   /// on Android it also blocks screenshots of the dialog (`FLAG_SECURE`).
   /// [maxLength] limits the number of characters.
   ///
+  /// Optional validation runs natively on every change, in this order:
+  /// [required] (whitespace-only counts as empty), [minLength], then
+  /// [pattern] (a regex the whole text must match; ICU syntax on iOS, Java on
+  /// Android). The confirm button is disabled while the text is invalid, and
+  /// the first failing rule's error text is shown after the user's first edit.
+  /// If [required] is `false`, empty text is valid. Invalid rules (a bad
+  /// regex, a negative [minLength], [minLength] above [maxLength], or
+  /// [required] without [requiredError]) throw
+  /// `NativeUIErrorCode.invalidArgument` before anything is shown.
+  ///
   /// ```dart
   /// final name = await NativeUI.textInput(
   ///   title: 'Rename',
   ///   initialText: 'Holiday',
   ///   maxLength: 30,
+  ///   required: true,
+  ///   requiredError: 'Enter a name',
   /// );
   /// ```
   static Future<String?> textInput({
@@ -134,6 +146,12 @@ abstract final class NativeUI {
     NativeKeyboardType keyboard = NativeKeyboardType.text,
     bool secure = false,
     int? maxLength,
+    bool required = false,
+    String? requiredError,
+    int? minLength,
+    String? minLengthError,
+    String? pattern,
+    String? patternError,
     String? confirmTitle,
     String? cancelTitle,
     NativeUITheme? theme,
@@ -145,6 +163,12 @@ abstract final class NativeUI {
     keyboard: keyboard,
     secure: secure,
     maxLength: maxLength,
+    required: required,
+    requiredError: requiredError,
+    minLength: minLength,
+    minLengthError: minLengthError,
+    pattern: pattern,
+    patternError: patternError,
     confirmTitle: confirmTitle,
     cancelTitle: cancelTitle,
     theme: theme,

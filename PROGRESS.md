@@ -61,6 +61,8 @@ Resume from here after a restart: read only this file.
 
 - M6: CI (Dart, Android, iOS + SwiftLint strict, example builds), root `Package.swift` so the SwiftPM URL resolves, `NativeUIKit.podspec`, plugin podspec depends on it, README (USP first), CHANGELOGs, CONTRIBUTING. SwiftLint installed via Homebrew and clean (strict). Light/dark screenshots for 10 components on iPhone 18 Pro and the Pixel emulator (resized to 1000 px). Publish dry-run only (nothing published).
 
+- Text input validation (post-M6): `TextInputRules` + `TextInputValidator` in both cores. The regex is compiled once per dialog. Checks run on every change; OK is disabled while invalid; the error shows after the first edit (Android `TextInputLayout.error`, iOS alert `message`). The text is re-validated on OK. The watcher/UIAction is removed on close. The Dart pre-check is `checkTextInputRules`, shared with `FakeNativeUI`. Tests: Swift +6 (41), Kotlin +7 (50), Dart +7 (29), kit +1 (7), integration +1 (13/13 iOS, 13/13 Android). MCP: iOS (Maestro) and Android (mobile MCP): OK disabled → "ab" shows "At least 3 characters" → "AB1" enables OK → result AB1. Fix: plain-Activity text input now dismisses on confirm.
+
 ## Open issues
 - none
 

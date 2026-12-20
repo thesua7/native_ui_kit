@@ -453,6 +453,12 @@ class TextInputMessage {
     this.confirmTitle,
     this.cancelTitle,
     this.theme,
+    this.required = false,
+    this.requiredError,
+    this.minLength,
+    this.minLengthError,
+    this.pattern,
+    this.patternError,
   });
 
   String? title;
@@ -475,6 +481,18 @@ class TextInputMessage {
 
   ThemeMessage? theme;
 
+  bool required;
+
+  String? requiredError;
+
+  int? minLength;
+
+  String? minLengthError;
+
+  String? pattern;
+
+  String? patternError;
+
   List<Object?> _toList() {
     return <Object?>[
       title,
@@ -487,6 +505,12 @@ class TextInputMessage {
       confirmTitle,
       cancelTitle,
       theme,
+      required,
+      requiredError,
+      minLength,
+      minLengthError,
+      pattern,
+      patternError,
     ];
   }
 
@@ -507,6 +531,12 @@ class TextInputMessage {
       confirmTitle: result[7] as String?,
       cancelTitle: result[8] as String?,
       theme: result[9] as ThemeMessage?,
+      required: result[10]! as bool,
+      requiredError: result[11] as String?,
+      minLength: result[12] as int?,
+      minLengthError: result[13] as String?,
+      pattern: result[14] as String?,
+      patternError: result[15] as String?,
     );
   }
 
@@ -528,7 +558,13 @@ class TextInputMessage {
         _deepEquals(maxLength, other.maxLength) &&
         _deepEquals(confirmTitle, other.confirmTitle) &&
         _deepEquals(cancelTitle, other.cancelTitle) &&
-        _deepEquals(theme, other.theme);
+        _deepEquals(theme, other.theme) &&
+        _deepEquals(required, other.required) &&
+        _deepEquals(requiredError, other.requiredError) &&
+        _deepEquals(minLength, other.minLength) &&
+        _deepEquals(minLengthError, other.minLengthError) &&
+        _deepEquals(pattern, other.pattern) &&
+        _deepEquals(patternError, other.patternError);
   }
 
   @override
@@ -537,7 +573,7 @@ class TextInputMessage {
 
   @override
   String toString() {
-    return 'TextInputMessage(title: $title, message: $message, placeholder: $placeholder, initialText: $initialText, keyboard: $keyboard, secure: $secure, maxLength: $maxLength, confirmTitle: $confirmTitle, cancelTitle: $cancelTitle, theme: $theme)';
+    return 'TextInputMessage(title: $title, message: $message, placeholder: $placeholder, initialText: $initialText, keyboard: $keyboard, secure: $secure, maxLength: $maxLength, confirmTitle: $confirmTitle, cancelTitle: $cancelTitle, theme: $theme, required: $required, requiredError: $requiredError, minLength: $minLength, minLengthError: $minLengthError, pattern: $pattern, patternError: $patternError)';
   }
 }
 

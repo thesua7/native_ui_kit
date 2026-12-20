@@ -149,4 +149,28 @@ void main() {
     fake.reset();
     expect(fake.calls, isEmpty);
   });
+
+  test('records text input rules and rejects invalid ones', () async {
+    fake.whenTextInput((call) => call.required ? 'ok' : null);
+    expect(
+      await NativeUI.textInput(
+        title: 'Name',
+        required: true,
+        requiredError: 'Required',
+        minLength: 2,
+        pattern: '[a-z]+',
+      ),
+      'ok',
+    );
+    final call = fake.verifyShown<TextInputCall>();
+    expect(
+      [call.requiredError, call.minLength, call.pattern],
+      ['Required', 2, '[a-z]+'],
+    );
+    await expectLater(
+      NativeUI.textInput(title: 'Name', required: true),
+      throwsA(isA<NativeUIException>()),
+    );
+    expect(fake.callsOf<TextInputCall>(), hasLength(1));
+  });
 }

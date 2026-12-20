@@ -106,7 +106,14 @@ public class DialogHost internal constructor(
             }
         }
         val context = ThemedContext.wrap(activity, theme)
-        val dialog = DialogContents.forKind(kind).create(context, request, theme.tintColor) { deliver(it) }
+        var shown: android.app.Dialog? = null
+        // Contents with their own button handling (text input) do not dismiss themselves.
+        val dialog =
+            DialogContents.forKind(kind).create(context, request, theme.tintColor) {
+                deliver(it)
+                shown?.dismiss()
+            }
+        shown = dialog
         dialog.setOnCancelListener { deliver(null) }
         dialog.show()
         return Dismissible {

@@ -13,7 +13,10 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import io.github.thesua7.nativeuikit.R
 import io.github.thesua7.nativeuikit.model.KeyboardType
+import io.github.thesua7.nativeuikit.model.TextCheck
 import io.github.thesua7.nativeuikit.model.TextInputRequest
+import io.github.thesua7.nativeuikit.model.TextInputRules
+import io.github.thesua7.nativeuikit.model.TextInputValidator
 import io.github.thesua7.nativeuikit.ui.DialogContent
 
 /** Builds a Material 3 dialog with one `TextInputLayout`. */
@@ -29,6 +32,12 @@ internal object TextInputContent : DialogContent {
     private const val CONFIRM = "confirm"
     private const val CANCEL = "cancel"
     private const val TEXT = "text"
+    private const val REQUIRED = "required"
+    private const val REQUIRED_ERROR = "requiredError"
+    private const val MIN_LENGTH = "minLength"
+    private const val MIN_LENGTH_ERROR = "minLengthError"
+    private const val PATTERN = "pattern"
+    private const val PATTERN_ERROR = "patternError"
 
     fun toBundle(request: TextInputRequest): Bundle =
         bundleOf(
@@ -41,6 +50,22 @@ internal object TextInputContent : DialogContent {
             MAX_LENGTH to (request.maxLength ?: 0),
             CONFIRM to request.confirmTitle,
             CANCEL to request.cancelTitle,
+            REQUIRED to request.rules.required,
+            REQUIRED_ERROR to request.rules.requiredError,
+            MIN_LENGTH to (request.rules.minLength ?: -1),
+            MIN_LENGTH_ERROR to request.rules.minLengthError,
+            PATTERN to request.rules.pattern,
+            PATTERN_ERROR to request.rules.patternError,
+        )
+
+    private fun rulesOf(request: Bundle): TextInputRules =
+        TextInputRules(
+            required = request.getBoolean(REQUIRED),
+            requiredError = request.getString(REQUIRED_ERROR),
+            minLength = request.getInt(MIN_LENGTH, -1).takeIf { it >= 0 },
+            minLengthError = request.getString(MIN_LENGTH_ERROR),
+            pattern = request.getString(PATTERN),
+            patternError = request.getString(PATTERN_ERROR),
         )
 
     fun resultOf(bundle: Bundle?): String? = bundle?.getString(TEXT)
@@ -71,18 +96,27 @@ internal object TextInputContent : DialogContent {
                 .setTitle(request.getString(TITLE))
                 .setMessage(request.getString(MESSAGE))
                 .setView(root)
-                .setPositiveButton(request.getString(CONFIRM) ?: context.getString(R.string.nativeuikit_ok)) { _, _ ->
-                    deliver(bundleOf(TEXT to field.text?.toString().orEmpty()))
-                }.setNegativeButton(request.getString(CANCEL) ?: context.getString(R.string.nativeuikit_cancel)) { _, _ ->
+                .setPositiveButton(request.getString(CONFIRM) ?: context.getString(R.string.nativeuikit_ok), null)
+                .setNegativeButton(request.getString(CANCEL) ?: context.getString(R.string.nativeuikit_cancel)) { _, _ ->
                     deliver(null)
                 }.create()
         dialog.window?.let { window ->
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
             if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+        // The regex is compiled once here, never in the text watcher.
+        val rules = rulesOf(request)
+        val validator = if (rules.isEmpty) null else runCatching { TextInputValidator(rules, maxLength.takeIf { it > 0 }) }.getOrNull()
         dialog.setOnShowListener {
             field.requestFocus()
-            tint?.let { color -> dialog.getButton(Dialog.BUTTON_POSITIVE)?.setTextColor(color) }
+            val confirm = dialog.getButton(Dialog.BUTTON_POSITIVE)
+            tint?.let { color -> confirm?.setTextColor(color) }
+            confirm?.setOnClickListener {
+                val text = field.text?.toString().orEmpty()
+                // Defence in depth: the button is disabled while invalid.
+                if (validator == null || validator.check(text) == TextCheck.Valid) deliver(bundleOf(TEXT to text))
+            }
+            if (validator != null && confirm != null) ValidationWatcher.attach(validator, field, layout, confirm)
         }
         return dialog
     }

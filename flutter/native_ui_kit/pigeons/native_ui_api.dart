@@ -100,6 +100,12 @@ class TextInputMessage {
     this.confirmTitle,
     this.cancelTitle,
     this.theme,
+    this.required = false,
+    this.requiredError,
+    this.minLength,
+    this.minLengthError,
+    this.pattern,
+    this.patternError,
   });
 
   String? title;
@@ -112,6 +118,12 @@ class TextInputMessage {
   String? confirmTitle;
   String? cancelTitle;
   ThemeMessage? theme;
+  bool required;
+  String? requiredError;
+  int? minLength;
+  String? minLengthError;
+  String? pattern;
+  String? patternError;
 }
 
 class ContextMenuMessage {

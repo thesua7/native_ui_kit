@@ -14,6 +14,7 @@ import io.github.thesua7.nativeuikit.model.KeyboardType
 import io.github.thesua7.nativeuikit.model.MenuItem
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import io.github.thesua7.nativeuikit.model.TextInputRequest
+import io.github.thesua7.nativeuikit.model.TextInputRules
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -52,6 +53,15 @@ internal object Mapping {
             maxLength = message.maxLength?.toInt(),
             confirmTitle = message.confirmTitle,
             cancelTitle = message.cancelTitle,
+            rules =
+                TextInputRules(
+                    required = message.required,
+                    requiredError = message.requiredError,
+                    minLength = message.minLength?.toInt(),
+                    minLengthError = message.minLengthError,
+                    pattern = message.pattern,
+                    patternError = message.patternError,
+                ),
         )
 
     fun contextMenu(message: ContextMenuMessage): ContextMenuRequest = ContextMenuRequest(message.items.map(::item), rect(message.anchor))

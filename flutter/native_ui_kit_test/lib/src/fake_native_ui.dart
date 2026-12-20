@@ -15,8 +15,9 @@ typedef Answer<C extends NativeUICall, R> = FutureOr<R> Function(C call);
 /// menus, pickers, share) need an answer: stub one with `whenAlert`,
 /// `whenDatePicker`, ... or answer all of them with "cancelled" through
 /// [whenAnyCancel]. An unanswered modal call throws a [StateError] that names
-/// the missing stub. Toasts answer `false` and review answers `true` unless
-/// stubbed.
+/// the missing stub. Text input rejects the same invalid rules as the
+/// platform (except regex syntax) with `invalid_argument`. Toasts answer
+/// `false` and review answers `true` unless stubbed.
 ///
 /// ```dart
 /// final fake = FakeNativeUI()..install();
@@ -194,25 +195,50 @@ class FakeNativeUI implements NativeUIPlatform {
     NativeKeyboardType keyboard = NativeKeyboardType.text,
     bool secure = false,
     int? maxLength,
+    bool required = false,
+    String? requiredError,
+    int? minLength,
+    String? minLengthError,
+    String? pattern,
+    String? patternError,
     String? confirmTitle,
     String? cancelTitle,
     NativeUITheme? theme,
-  }) => _record(
-    TextInputCall(
-      title: title,
-      message: message,
-      placeholder: placeholder,
-      initialText: initialText,
-      keyboard: keyboard,
-      secure: secure,
+  }) {
+    final invalid = checkTextInputRules(
+      required: required,
+      requiredError: requiredError,
+      minLength: minLength,
       maxLength: maxLength,
-      confirmTitle: confirmTitle,
-      cancelTitle: cancelTitle,
-      theme: theme,
-    ),
-    modal: true,
-    fallback: null,
-  );
+    );
+    if (invalid != null) {
+      return Future.error(
+        NativeUIException(NativeUIErrorCode.invalidArgument, invalid),
+      );
+    }
+    return _record(
+      TextInputCall(
+        title: title,
+        message: message,
+        placeholder: placeholder,
+        initialText: initialText,
+        keyboard: keyboard,
+        secure: secure,
+        maxLength: maxLength,
+        confirmTitle: confirmTitle,
+        cancelTitle: cancelTitle,
+        required: required,
+        requiredError: requiredError,
+        minLength: minLength,
+        minLengthError: minLengthError,
+        pattern: pattern,
+        patternError: patternError,
+        theme: theme,
+      ),
+      modal: true,
+      fallback: null,
+    );
+  }
 
   @override
   Future<int?> contextMenu({

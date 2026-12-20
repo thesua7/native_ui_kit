@@ -99,6 +99,22 @@ final demos = <Demo>[
     ),
   ),
   Demo(
+    'validated',
+    'Validated text input',
+    (_) => NativeUI.textInput(
+      title: 'Promo code',
+      message: '3–10 capital letters or digits.',
+      placeholder: 'CODE',
+      maxLength: 10,
+      required: true,
+      requiredError: 'Enter a code',
+      minLength: 3,
+      minLengthError: 'At least 3 characters',
+      pattern: '[A-Z0-9]+',
+      patternError: 'Capital letters and digits only',
+    ),
+  ),
+  Demo(
     'menu',
     'Context menu (anchored to this row)',
     (context) => NativeUI.contextMenu(

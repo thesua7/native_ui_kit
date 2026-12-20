@@ -43,7 +43,15 @@ enum Mapping {
             isSecure: message.secure,
             maxLength: message.maxLength.map { Int($0) },
             confirmTitle: message.confirmTitle,
-            cancelTitle: message.cancelTitle
+            cancelTitle: message.cancelTitle,
+            rules: TextInputRules(
+                required: message.required,
+                requiredError: message.requiredError,
+                minLength: message.minLength.map { Int($0) },
+                minLengthError: message.minLengthError,
+                pattern: message.pattern,
+                patternError: message.patternError
+            )
         )
     }
 

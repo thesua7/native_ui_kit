@@ -42,7 +42,7 @@ Every component is screenshotted in [`docs/screenshots`](docs/screenshots).
 |---|---|---|
 | Alert (1–n buttons, destructive, cancel) | `NativeUI.alert` | tapped index |
 | Action sheet (iPad popover at an anchor) | `NativeUI.actionSheet` | chosen index |
-| Text input (keyboard type, secure, max length) | `NativeUI.textInput` | text |
+| Text input (keyboard type, secure, max length, validation) | `NativeUI.textInput` | text |
 | Context menu anchored to a rect | `NativeUI.contextMenu` | chosen index |
 | Date / time / date range picker | `NativeUI.datePicker`, `timePicker`, `dateRangePicker` | `DateTime`, `TimeOfDay`, `DateTimeRange` |
 | Share text, links and files | `NativeUI.share` | chosen target, if the OS reports it |
@@ -142,6 +142,37 @@ ui.alert(AlertRequest("Delete photo?", actions = listOf(
 Dialogs use `DialogFragment` and the Fragment Result API, so the host must be a
 `FragmentActivity` (for example `FlutterFragmentActivity` or `AppCompatActivity`). A plain
 `Activity` gets an `unsupported` error.
+
+## Text input validation
+
+Validation runs natively on every keystroke, with no Flutter round-trip:
+
+```dart
+final code = await NativeUI.textInput(
+  title: 'Promo code',
+  maxLength: 10,
+  required: true,
+  requiredError: 'Enter a code',
+  minLength: 3,
+  minLengthError: 'At least 3 characters',
+  pattern: '[A-Z0-9]+',
+  patternError: 'Capital letters and digits only',
+);
+```
+
+- **Order.** Rules are checked as `required`, then `minLength`, then `pattern`. Whitespace-only
+  text counts as empty. If `required` is `false`, empty text is valid.
+- **Pattern.** `pattern` must match the whole text. It uses ICU regex syntax on iOS and Java on
+  Android. It is compiled once when the dialog opens.
+- **Feedback.** The confirm button stays disabled while the text is invalid. After the first edit,
+  the first failing rule's error text appears: on Android in the `TextInputLayout` error, on iOS
+  in the alert's message.
+- **Result.** Cancel always works. The text is returned exactly as typed.
+- **Invalid rules.** These throw `invalid_argument` before anything is shown:
+  - a bad regex
+  - a negative `minLength`
+  - `minLength` greater than `maxLength`
+  - `required` without `requiredError`
 
 ## Theming
 

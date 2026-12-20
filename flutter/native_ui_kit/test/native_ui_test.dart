@@ -155,6 +155,79 @@ void main() {
     test('returns null on cancel', () async {
       expect(await NativeUI.textInput(title: 'Name'), isNull);
     });
+
+    test('maps validation rules', () async {
+      api.nextResult = 'abcd';
+      await NativeUI.textInput(
+        title: 'Code',
+        required: true,
+        requiredError: 'Required',
+        minLength: 4,
+        minLengthError: 'Too short',
+        pattern: '[a-z]+',
+        patternError: 'Letters only',
+      );
+      final message = api.messages.single as TextInputMessage;
+      expect(message.required, isTrue);
+      expect(message.requiredError, 'Required');
+      expect(message.minLength, 4);
+      expect(message.minLengthError, 'Too short');
+      expect(message.pattern, '[a-z]+');
+      expect(message.patternError, 'Letters only');
+    });
+
+    test('rules default to none', () async {
+      await NativeUI.textInput(title: 'Name');
+      final message = api.messages.single as TextInputMessage;
+      expect(message.required, isFalse);
+      expect([message.minLength, message.pattern], [null, null]);
+    });
+
+    for (final (label, call) in <(String, Future<String?> Function())>[
+      (
+        'required without an error text',
+        () => NativeUI.textInput(title: 'T', required: true),
+      ),
+      (
+        'blank requiredError',
+        () =>
+            NativeUI.textInput(title: 'T', required: true, requiredError: ' '),
+      ),
+      (
+        'negative minLength',
+        () => NativeUI.textInput(title: 'T', minLength: -1),
+      ),
+      (
+        'minLength above maxLength',
+        () => NativeUI.textInput(title: 'T', minLength: 5, maxLength: 4),
+      ),
+    ]) {
+      test('rejects $label before reaching the platform', () async {
+        await expectLater(
+          call(),
+          throwsA(
+            isA<NativeUIException>().having(
+              (e) => e.code,
+              'code',
+              NativeUIErrorCode.invalidArgument,
+            ),
+          ),
+        );
+        expect(api.messages, isEmpty);
+      });
+    }
+
+    test('checkTextInputRules accepts valid rules', () {
+      expect(
+        checkTextInputRules(
+          required: true,
+          requiredError: 'x',
+          minLength: 2,
+          maxLength: 2,
+        ),
+        isNull,
+      );
+    });
   });
 
   group('contextMenu', () {

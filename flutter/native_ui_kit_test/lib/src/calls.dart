@@ -91,8 +91,32 @@ final class TextInputCall extends NativeUICall {
     this.maxLength,
     this.confirmTitle,
     this.cancelTitle,
+    this.required = false,
+    this.requiredError,
+    this.minLength,
+    this.minLengthError,
+    this.pattern,
+    this.patternError,
     this.theme,
   });
+
+  /// Whether empty text is rejected.
+  final bool required;
+
+  /// The error text for [required].
+  final String? requiredError;
+
+  /// The minimum length.
+  final int? minLength;
+
+  /// The error text for [minLength].
+  final String? minLengthError;
+
+  /// The regex the whole text must match.
+  final String? pattern;
+
+  /// The error text for [pattern].
+  final String? patternError;
 
   /// The dialog title.
   final String? title;

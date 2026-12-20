@@ -529,6 +529,12 @@ struct TextInputMessage: Hashable, CustomStringConvertible {
   var confirmTitle: String? = nil
   var cancelTitle: String? = nil
   var theme: ThemeMessage? = nil
+  var required: Bool
+  var requiredError: String? = nil
+  var minLength: Int64? = nil
+  var minLengthError: String? = nil
+  var pattern: String? = nil
+  var patternError: String? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -543,6 +549,12 @@ struct TextInputMessage: Hashable, CustomStringConvertible {
     let confirmTitle: String? = nilOrValue(pigeonVar_list[7])
     let cancelTitle: String? = nilOrValue(pigeonVar_list[8])
     let theme: ThemeMessage? = nilOrValue(pigeonVar_list[9])
+    let required = pigeonVar_list[10] as! Bool
+    let requiredError: String? = nilOrValue(pigeonVar_list[11])
+    let minLength: Int64? = nilOrValue(pigeonVar_list[12])
+    let minLengthError: String? = nilOrValue(pigeonVar_list[13])
+    let pattern: String? = nilOrValue(pigeonVar_list[14])
+    let patternError: String? = nilOrValue(pigeonVar_list[15])
 
     return TextInputMessage(
       title: title,
@@ -554,7 +566,13 @@ struct TextInputMessage: Hashable, CustomStringConvertible {
       maxLength: maxLength,
       confirmTitle: confirmTitle,
       cancelTitle: cancelTitle,
-      theme: theme
+      theme: theme,
+      required: required,
+      requiredError: requiredError,
+      minLength: minLength,
+      minLengthError: minLengthError,
+      pattern: pattern,
+      patternError: patternError
     )
   }
   func toList() -> [Any?] {
@@ -569,13 +587,19 @@ struct TextInputMessage: Hashable, CustomStringConvertible {
       confirmTitle,
       cancelTitle,
       theme,
+      required,
+      requiredError,
+      minLength,
+      minLengthError,
+      pattern,
+      patternError,
     ]
   }
   static func == (lhs: TextInputMessage, rhs: TextInputMessage) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.message, rhs.message) && MessagesPigeonInternal.deepEquals(lhs.placeholder, rhs.placeholder) && MessagesPigeonInternal.deepEquals(lhs.initialText, rhs.initialText) && MessagesPigeonInternal.deepEquals(lhs.keyboard, rhs.keyboard) && MessagesPigeonInternal.deepEquals(lhs.secure, rhs.secure) && MessagesPigeonInternal.deepEquals(lhs.maxLength, rhs.maxLength) && MessagesPigeonInternal.deepEquals(lhs.confirmTitle, rhs.confirmTitle) && MessagesPigeonInternal.deepEquals(lhs.cancelTitle, rhs.cancelTitle) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme)
+    return MessagesPigeonInternal.deepEquals(lhs.title, rhs.title) && MessagesPigeonInternal.deepEquals(lhs.message, rhs.message) && MessagesPigeonInternal.deepEquals(lhs.placeholder, rhs.placeholder) && MessagesPigeonInternal.deepEquals(lhs.initialText, rhs.initialText) && MessagesPigeonInternal.deepEquals(lhs.keyboard, rhs.keyboard) && MessagesPigeonInternal.deepEquals(lhs.secure, rhs.secure) && MessagesPigeonInternal.deepEquals(lhs.maxLength, rhs.maxLength) && MessagesPigeonInternal.deepEquals(lhs.confirmTitle, rhs.confirmTitle) && MessagesPigeonInternal.deepEquals(lhs.cancelTitle, rhs.cancelTitle) && MessagesPigeonInternal.deepEquals(lhs.theme, rhs.theme) && MessagesPigeonInternal.deepEquals(lhs.required, rhs.required) && MessagesPigeonInternal.deepEquals(lhs.requiredError, rhs.requiredError) && MessagesPigeonInternal.deepEquals(lhs.minLength, rhs.minLength) && MessagesPigeonInternal.deepEquals(lhs.minLengthError, rhs.minLengthError) && MessagesPigeonInternal.deepEquals(lhs.pattern, rhs.pattern) && MessagesPigeonInternal.deepEquals(lhs.patternError, rhs.patternError)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -590,10 +614,16 @@ struct TextInputMessage: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: confirmTitle, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: cancelTitle, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: theme, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: required, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: requiredError, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minLength, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minLengthError, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: pattern, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: patternError, hasher: &hasher)
   }
 
   public var description: String {
-    return "TextInputMessage(title: \(String(describing: title)), message: \(String(describing: message)), placeholder: \(String(describing: placeholder)), initialText: \(String(describing: initialText)), keyboard: \(String(describing: keyboard)), secure: \(String(describing: secure)), maxLength: \(String(describing: maxLength)), confirmTitle: \(String(describing: confirmTitle)), cancelTitle: \(String(describing: cancelTitle)), theme: \(String(describing: theme)))"
+    return "TextInputMessage(title: \(String(describing: title)), message: \(String(describing: message)), placeholder: \(String(describing: placeholder)), initialText: \(String(describing: initialText)), keyboard: \(String(describing: keyboard)), secure: \(String(describing: secure)), maxLength: \(String(describing: maxLength)), confirmTitle: \(String(describing: confirmTitle)), cancelTitle: \(String(describing: cancelTitle)), theme: \(String(describing: theme)), required: \(String(describing: required)), requiredError: \(String(describing: requiredError)), minLength: \(String(describing: minLength)), minLengthError: \(String(describing: minLengthError)), pattern: \(String(describing: pattern)), patternError: \(String(describing: patternError)))"
   }
 }
 

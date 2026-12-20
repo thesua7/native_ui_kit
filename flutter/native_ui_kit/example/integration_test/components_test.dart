@@ -63,6 +63,26 @@ void main() {
     await expectLater(NativeUI.toast(' '), throwsCode(code));
   });
 
+  testWidgets('validated text input: native rejects a bad regex, '
+      'valid rules show and dismissAll returns null', (tester) async {
+    await expectLater(
+      NativeUI.textInput(title: 'Code', pattern: '(['),
+      throwsCode(NativeUIErrorCode.invalidArgument),
+    );
+    final pending = NativeUI.textInput(
+      title: 'Code',
+      required: true,
+      requiredError: 'Enter a code',
+      minLength: 3,
+      minLengthError: 'At least 3',
+      pattern: '[A-Z0-9]+',
+      patternError: 'Letters and digits only',
+    );
+    await settle();
+    await NativeUI.dismissAll();
+    expect(await pending, isNull);
+  });
+
   testWidgets('replace policy cancels the visible modal', (tester) async {
     await NativeUI.configure(
       const NativeUITheme(),
