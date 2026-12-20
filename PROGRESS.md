@@ -73,6 +73,36 @@ Resume from here after a restart: read only this file.
   - All logic stays in the native cores.
   - Requested 2026-12-20.
 
+- [ ] Prod-ready pass (requested 2026-12-20). All items are in scope; agree on the defaults before coding.
+  - UI behaviour:
+    - Android toast insets (system bars, cutout, keyboard) with the M3 floating style.
+    - Toast `position` (top|bottom, default per platform) and `bottomOffset`.
+    - Toast queue option (default replace).
+    - Reduce Motion for toast and HUD.
+    - Loading HUD `timeout` / auto-hide.
+    - iOS text input counter.
+    - Android: do not re-show the validation error after rotation.
+    - Edge-to-edge (Android 15/16), landscape, foldables and tablets for every component.
+    - Android predictive back returns cancel.
+  - Localization and accessibility:
+    - Localize OK/Cancel/Done/Loading (en, bn, ar, es, fr, de, hi, ja, zh); keep per-call overrides.
+    - RTL screenshots and mirrored icons.
+    - Longer toast duration for screen-reader users on Android.
+    - WCAG AA contrast for every toast style.
+  - Robustness:
+    - Unsupported platforms (web, desktop, macOS) fail with `unsupported`, not MissingPluginException.
+    - Android process death: no orphan dialogs; document pending calls.
+    - Verify the R8/minified release build; add consumer ProGuard rules if needed.
+  - Distribution:
+    - Plugin podspec works without an unpublished pod (vendor the core sources).
+    - Git tags and release process so the SwiftPM URL and Gradle coordinates resolve. Publishing only with the user's OK.
+    - Semver 0.2.0 with a CHANGELOG entry.
+  - Quality gates:
+    - Integration tests in CI (iOS simulator and Android emulator jobs).
+    - Unit tests for every new option, and the matching `FakeNativeUI` options.
+    - Device matrix: gesture/3-button nav, keyboard, landscape, large font, RTL, dark mode, iPad.
+    - README, platform support table and refreshed screenshots.
+
 ## Open issues
 - none
 
