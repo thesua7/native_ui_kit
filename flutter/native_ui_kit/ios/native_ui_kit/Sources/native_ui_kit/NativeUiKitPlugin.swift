@@ -62,7 +62,8 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
     }
 
     func showDateRangePicker(request: DateRangePickerMessage) async throws -> DateRangeMessage? {
-        try await run { try await $0.dateRangePicker(PickerMapping.dateRangePicker(request), theme: Mapping.theme(request.theme)) }
+        let mapped = PickerMapping.dateRangePicker(request)
+        return try await run { try await $0.dateRangePicker(mapped, theme: Mapping.theme(request.theme)) }
             .map(PickerMapping.message)
     }
 

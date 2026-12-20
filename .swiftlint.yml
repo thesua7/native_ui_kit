@@ -1,0 +1,28 @@
+included:
+  - native/ios/NativeUIKit/Sources
+  - native/ios/NativeUIKit/Tests
+  - flutter/native_ui_kit/ios/native_ui_kit/Sources
+excluded:
+  - flutter/native_ui_kit/ios/native_ui_kit/Sources/native_ui_kit/Messages.g.swift
+disabled_rules:
+  - trailing_comma
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - todo
+  - weak_delegate
+  - closure_end_indentation
+  - empty_count
+force_unwrapping: error
+force_cast: error
+force_try: error
+file_length:
+  warning: 300
+  error: 400
+type_body_length:
+  warning: 200
+line_length:
+  warning: 130
+  error: 140
+identifier_name:
+  excluded: [id, x, y, ok, ui]

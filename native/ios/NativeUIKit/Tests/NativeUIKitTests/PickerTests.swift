@@ -47,7 +47,8 @@ final class PickerPresenterTests: XCTestCase {
         let controller = PickerSheetController(Text("x"))
         var result: Int?? = .some(1)
         controller.onSwipeDismiss = { result = .some(nil) }
-        controller.presentationControllerDidDismiss(UIPresentationController(presentedViewController: controller, presenting: nil))
+        let presentation = UIPresentationController(presentedViewController: controller, presenting: nil)
+        controller.presentationControllerDidDismiss(presentation)
         XCTAssertEqual(result, .some(nil))
     }
 }

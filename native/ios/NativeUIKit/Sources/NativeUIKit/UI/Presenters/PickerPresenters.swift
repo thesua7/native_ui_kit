@@ -49,14 +49,15 @@ public final class DatePickerPresenter: DatePickerPresenting {
         let selection = Selection(start.date() ?? Date())
         let range = selectableRange(request.minimum, request.maximum)
         return presentSheet(title: request.title, theme: theme, host: host, height: Self.height, selection: selection,
-                            result: { CalendarDate($0) }, completion: completion) {
+                            result: { CalendarDate($0) },
+                            completion: completion, content: {
             DatePicker(request.title ?? Strings.done, selection: Binding(get: { selection.value }, set: { selection.value = $0 }),
                        in: range, displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .padding(.horizontal)
             Spacer(minLength: 0)
-        }
+        })
     }
 
     private static let height: CGFloat = 500
@@ -81,14 +82,15 @@ public final class TimePickerPresenter: TimePickerPresenting {
                             result: { value in
                                 let parts = calendar.dateComponents([.hour, .minute], from: value)
                                 return TimeOfDay(hour: parts.hour ?? 0, minute: parts.minute ?? 0)
-                            }, completion: completion) {
+                            },
+                            completion: completion, content: {
             DatePicker(request.title ?? Strings.done, selection: Binding(get: { selection.value }, set: { selection.value = $0 }),
                        displayedComponents: .hourAndMinute)
                 .datePickerStyle(.wheel)
                 .labelsHidden()
                 .environment(\.locale, Self.locale(use24Hour: request.use24Hour))
             Spacer(minLength: 0)
-        }
+        })
     }
 
     /// The current locale with its hour cycle forced when `use24Hour` is set.
@@ -115,9 +117,10 @@ public final class DateRangePickerPresenter: DateRangePickerPresenting {
         let selection = Selection((start.date() ?? Date(), end.date() ?? Date()))
         let range = selectableRange(request.minimum, request.maximum)
         return presentSheet(title: request.title, theme: theme, host: host, height: Self.height, selection: selection,
-                            result: { DateRange(start: CalendarDate($0.0), end: CalendarDate($0.1)) }, completion: completion) {
+                            result: { DateRange(start: CalendarDate($0.0), end: CalendarDate($0.1)) },
+                            completion: completion, content: {
             RangeForm(selection: selection, range: range)
-        }
+        })
     }
 
     private static let height: CGFloat = 300
@@ -130,7 +133,8 @@ private struct RangeForm: View {
     var body: some View {
         Form {
             DatePicker(Strings.start, selection: $selection.value.0, in: range, displayedComponents: .date)
-            DatePicker(Strings.end, selection: $selection.value.1, in: max(selection.value.0, range.lowerBound)...range.upperBound,
+            DatePicker(Strings.end, selection: $selection.value.1,
+                       in: max(selection.value.0, range.lowerBound)...range.upperBound,
                        displayedComponents: .date)
         }
         .onChange(of: selection.value.0) { newStart in
@@ -139,6 +143,8 @@ private struct RangeForm: View {
     }
 }
 
+// Every argument is a distinct part of the sheet; grouping them would only add a wrapper type.
+// swiftlint:disable function_parameter_count
 /// Builds the sheet, wires Cancel / Done / swipe-down, and presents it.
 @MainActor
 private func presentSheet<Value, Result, Content: View>(
@@ -151,6 +157,7 @@ private func presentSheet<Value, Result, Content: View>(
     completion: @escaping (Result?) -> Void,
     @ViewBuilder content: @escaping () -> Content
 ) -> Dismissible {
+    // swiftlint:enable function_parameter_count
     weak var weakController: PickerSheetController?
     let sheet = PickerSheet(
         title: title,

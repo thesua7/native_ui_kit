@@ -30,7 +30,8 @@ final class FeedbackPresenterTests: XCTestCase {
     }
 
     func testShareItemsIncludeTextURLAndFiles() {
-        let items = SharePresenter.items(ShareRequest(text: "Hi", url: "https://example.com", files: ["/tmp/a.pdf"], subject: "S"))
+        let request = ShareRequest(text: "Hi", url: "https://example.com", files: ["/tmp/a.pdf"], subject: "S")
+        let items = SharePresenter.items(request)
         XCTAssertEqual(items.count, 3)
         XCTAssertEqual((items[0] as? SubjectItem)?.subject, "S")
         XCTAssertEqual((items[1] as? SubjectItem)?.item as? URL, URL(string: "https://example.com"))

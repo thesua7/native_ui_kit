@@ -55,7 +55,10 @@ final class NativeUIFacadeTests: XCTestCase {
         var result: Result<Int?, NativeUIError>?
         ui.alert(AlertRequest(title: nil)) { result = $0 }
         XCTAssertEqual(try? result?.get(), nil)
-        if case .failure(let error)? = result { XCTAssertEqual(error.code, .invalidArgument) } else { XCTFail() }
+        guard case .failure(let error)? = result else {
+            return XCTFail("Expected a failure")
+        }
+        XCTAssertEqual(error.code, .invalidArgument)
         XCTAssertTrue(fake.completions.isEmpty)
     }
 
@@ -64,7 +67,10 @@ final class NativeUIFacadeTests: XCTestCase {
         let ui = makeUI(fake: fake, state: .background)
         var result: Result<Int?, NativeUIError>?
         ui.alert(AlertRequest(title: "Hi")) { result = $0 }
-        if case .failure(let error)? = result { XCTAssertEqual(error.code, .appInBackground) } else { XCTFail() }
+        guard case .failure(let error)? = result else {
+            return XCTFail("Expected a failure")
+        }
+        XCTAssertEqual(error.code, .appInBackground)
     }
 
     func testNoWindowFails() {
@@ -75,7 +81,10 @@ final class NativeUIFacadeTests: XCTestCase {
         )
         var result: Result<Int?, NativeUIError>?
         ui.alert(AlertRequest(title: "Hi")) { result = $0 }
-        if case .failure(let error)? = result { XCTAssertEqual(error.code, .noPresenter) } else { XCTFail() }
+        guard case .failure(let error)? = result else {
+            return XCTFail("Expected a failure")
+        }
+        XCTAssertEqual(error.code, .noPresenter)
     }
 
     func testCancelAllCompletesPendingWithNil() {

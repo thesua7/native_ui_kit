@@ -42,8 +42,9 @@ public final class ActionSheetPresenter: ActionSheetPresenting {
     func makeController(_ request: ActionSheetRequest, completion: @escaping (Int?) -> Void) -> UIAlertController {
         let sheet = UIAlertController(title: request.title, message: request.message, preferredStyle: .actionSheet)
         for (index, item) in request.items.enumerated() {
-            sheet.addAction(UIAlertAction(title: item.title, style: item.isDestructive ? .destructive : .default) {
-                [weak sheet] _ in finish(sheet) { completion(index) }
+            let style: UIAlertAction.Style = item.isDestructive ? .destructive : .default
+            sheet.addAction(UIAlertAction(title: item.title, style: style) { [weak sheet] _ in
+                finish(sheet) { completion(index) }
             })
         }
         sheet.addAction(UIAlertAction(title: request.cancelTitle ?? Strings.cancel, style: .cancel) { [weak sheet] _ in

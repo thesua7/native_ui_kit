@@ -1,3 +1,9 @@
-## 0.0.1
+## 0.1.0
 
-* TODO: Describe initial release.
+* First release.
+* Native alert, action sheet, text input, context menu, date, time and date range pickers, share,
+  toast, loading HUD, haptics and in-app review on iOS 15+ and Android API 24+.
+* Theming that inherits the host by default, with `configure()` and per-call overrides.
+* Queue, replace and reject presentation policies, and `dismissAll()`.
+* Lifecycle hardening: callbacks survive rotation and recreation and complete as cancelled on
+  engine detach.

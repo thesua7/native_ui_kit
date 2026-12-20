@@ -8,7 +8,7 @@ Resume from here after a restart: read only this file.
 - [x] M3 Components 2–12 — all 12 components done
 - [x] M4 Theming + queue policy + lifecycle hardening
 - [x] M5 native_ui_kit_test
-- [ ] M6 CI, README, CHANGELOG, screenshots
+- [x] M6 CI, README, CHANGELOG, screenshots
 - [ ] M7 (optional) Hijri date picker
 
 ## Environment
@@ -58,6 +58,8 @@ Resume from here after a restart: read only this file.
 - RTL on Android needs the host's `android:supportsRtl="true"` (documented); library layouts use start/end. Verified by a Robolectric `ar-ldrtl` test.
 
 - M5: `native_ui_kit_test` — `FakeNativeUI` (install/uninstall via `NativeUI.debugOverride`), sealed `NativeUICall` types, `whenAlert/whenActionSheet/whenDatePicker/...`, `whenAnyCancel`, `whenError<C>`, `calls`, `callsOf<C>`, `verifyShown<C>`, `verifyNotShown<C>`, `isLoading`. Unstubbed modal call → StateError naming the stub. Monorepo uses `pubspec_overrides.yaml`; the published pubspec depends on `native_ui_kit: ^0.1.0`. 6 tests.
+
+- M6: CI (Dart, Android, iOS + SwiftLint strict, example builds), root `Package.swift` so the SwiftPM URL resolves, `NativeUIKit.podspec`, plugin podspec depends on it, README (USP first), CHANGELOGs, CONTRIBUTING. SwiftLint installed via Homebrew and clean (strict). Light/dark screenshots for 10 components on iPhone 18 Pro and the Pixel emulator (resized to 1000 px). Publish dry-run only (nothing published).
 
 ## Open issues
 - none
