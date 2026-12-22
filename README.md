@@ -34,6 +34,17 @@ Why it is different:
 | Date picker | <img src="docs/screenshots/ios/date_picker_light.png" width="150"> | <img src="docs/screenshots/ios/date_picker_dark.png" width="150"> | <img src="docs/screenshots/android/date_picker_light.png" width="150"> | <img src="docs/screenshots/android/date_picker_dark.png" width="150"> |
 | Toast | <img src="docs/screenshots/ios/toast_light.png" width="150"> | <img src="docs/screenshots/ios/toast_dark.png" width="150"> | <img src="docs/screenshots/android/toast_light.png" width="150"> | <img src="docs/screenshots/android/toast_dark.png" width="150"> |
 
+Right-to-left (Arabic). The system mirrors the layout; the default button titles are translated.
+
+| | iOS | Android |
+|---|---|---|
+| Alert | <img src="docs/screenshots/ios/alert_rtl.png" width="150"> | <img src="docs/screenshots/android/alert_rtl.png" width="150"> |
+| Action sheet | <img src="docs/screenshots/ios/action_sheet_rtl.png" width="150"> | <img src="docs/screenshots/android/action_sheet_rtl.png" width="150"> |
+| Text input | <img src="docs/screenshots/ios/text_input_rtl.png" width="150"> | <img src="docs/screenshots/android/text_input_rtl.png" width="150"> |
+| Date picker | <img src="docs/screenshots/ios/date_picker_rtl.png" width="150"> | <img src="docs/screenshots/android/date_picker_rtl.png" width="150"> |
+| Toast | <img src="docs/screenshots/ios/toast_rtl.png" width="150"> | <img src="docs/screenshots/android/toast_rtl.png" width="150"> |
+| Loading | <img src="docs/screenshots/ios/loading_rtl.png" width="150"> | <img src="docs/screenshots/android/loading_rtl.png" width="150"> |
+
 Every component is screenshotted in [`docs/screenshots`](docs/screenshots).
 
 ## Components

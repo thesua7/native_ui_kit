@@ -82,7 +82,7 @@ Resume from here after a restart: read only this file.
   - Phase 2 toast: [x] 19 Android insets · [x] 20 position / bottomOffset · [x] 21 queue option · [x] 22 action toast 10 s / a11y persistent · [x] 23 Android style colours + AA · [x] 24 Reduce Motion
   - Phase 3 HUD: [x] 25 timeout · [x] 26 grace + min time · [x] 27 in-place update · [x] 28 HUD below modals · [x] 29 back / cancellable · [x] 30 rebind leak
   - Phase 4 modals: [x] 31 predictive back · [x] 32 picker dirty swipe-down · [x] 33 picker height · [x] 34 skip overlay windows · [x] 35 locale suffix + DST · [x] 36 audit action sheet / menu / share
-  - Phase 5: [x] 37 edge-to-edge / landscape / tablets (iPad + Android landscape/dark run; no foldable AVD) · [x] 38 localization (9 languages) · [~] 39 RTL: relative drawables + physical insets checked, status icons not mirrored; screenshots not taken
+  - Phase 5: [x] 37 edge-to-edge / landscape / tablets (iPad + Android landscape/dark run; no foldable AVD) · [x] 38 localization (9 languages) · [x] 39 RTL: relative drawables + physical insets checked, status icons not mirrored; Arabic screenshots for 9 components on both platforms (tool/rtl_screenshots.sh)
   - Phase 6: [x] 40 R8 · [x] 41 vendored podspec · [~] 42 0.2.0 + CHANGELOG + RELEASING.md done; tag/publish wait for owner OK
   - Phase 7: [x] 43 unit tests + FakeNativeUI · [x] 44 CI integration + hang regressions · [x] 45 device matrix · [~] 46 README platform table + notes done; screenshots not refreshed
   - Results (2026-12-22): Dart plugin 34 tests, test kit 8, Android core 62 (ktlint/detekt clean), iOS core 50 on
