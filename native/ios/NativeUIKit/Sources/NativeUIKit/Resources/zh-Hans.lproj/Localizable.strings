@@ -1,0 +1,9 @@
+"nativeui.ok" = "好";
+"nativeui.cancel" = "取消";
+"nativeui.done" = "完成";
+"nativeui.start" = "开始";
+"nativeui.end" = "结束";
+"nativeui.loading" = "正在载入";
+"nativeui.invalid" = "请检查此字段";
+"nativeui.discardChanges" = "放弃更改";
+"nativeui.keepEditing" = "继续编辑";

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nativeuikit_ok">OK</string>
+    <string name="nativeuikit_cancel">Abbrechen</string>
+    <string name="nativeuikit_done">Fertig</string>
+    <string name="nativeuikit_loading">Wird geladen</string>
+    <string name="nativeuikit_invalid">Dieses Feld prüfen</string>
+</resources>

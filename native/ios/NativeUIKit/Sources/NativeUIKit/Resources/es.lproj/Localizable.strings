@@ -1,0 +1,9 @@
+"nativeui.ok" = "Aceptar";
+"nativeui.cancel" = "Cancelar";
+"nativeui.done" = "Listo";
+"nativeui.start" = "Inicio";
+"nativeui.end" = "Fin";
+"nativeui.loading" = "Cargando";
+"nativeui.invalid" = "Revisa este campo";
+"nativeui.discardChanges" = "Descartar cambios";
+"nativeui.keepEditing" = "Seguir editando";

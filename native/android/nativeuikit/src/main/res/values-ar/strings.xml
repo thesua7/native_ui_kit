@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nativeuikit_ok">حسنًا</string>
+    <string name="nativeuikit_cancel">إلغاء</string>
+    <string name="nativeuikit_done">تم</string>
+    <string name="nativeuikit_loading">جارٍ التحميل</string>
+    <string name="nativeuikit_invalid">تحقّق من هذا الحقل</string>
+</resources>

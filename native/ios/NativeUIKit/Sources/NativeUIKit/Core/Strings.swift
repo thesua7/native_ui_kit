@@ -18,7 +18,7 @@ enum Strings {
 
     private final class Token {}
 
-    private static var resourceBundle: Bundle {
+    static var resourceBundle: Bundle {
         #if SWIFT_PACKAGE
         return Bundle.module
         #else

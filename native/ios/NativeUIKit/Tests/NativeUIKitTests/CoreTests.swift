@@ -45,3 +45,24 @@ func assertInvalid(_ block: () throws -> Void, file: StaticString = #filePath, l
         XCTAssertEqual(($0 as? NativeUIError)?.code, .invalidArgument, file: file, line: line)
     }
 }
+
+final class LocalizationTests: XCTestCase {
+    private let keys = [
+        "ok", "cancel", "done", "start", "end", "loading", "invalid", "discardChanges", "keepEditing",
+    ]
+
+    func testEveryShippedLanguageTranslatesEveryString() throws {
+        let languages = ["en", "bn", "ar", "es", "fr", "de", "hi", "ja", "zh-Hans"]
+        for language in languages {
+            let path = try XCTUnwrap(
+                Strings.resourceBundle.path(forResource: language, ofType: "lproj"), "\(language) is missing"
+            )
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in keys {
+                let value = bundle.localizedString(forKey: "nativeui.\(key)", value: nil, table: nil)
+                XCTAssertNotEqual(value, "nativeui.\(key)", "\(language) lacks \(key)")
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+    }
+}

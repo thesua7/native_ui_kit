@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nativeuikit_ok">好</string>
+    <string name="nativeuikit_cancel">取消</string>
+    <string name="nativeuikit_done">完成</string>
+    <string name="nativeuikit_loading">正在载入</string>
+    <string name="nativeuikit_invalid">请检查此字段</string>
+</resources>
