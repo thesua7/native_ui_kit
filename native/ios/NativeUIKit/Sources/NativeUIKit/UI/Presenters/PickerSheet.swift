@@ -1,4 +1,5 @@
 #if canImport(UIKit)
+import Combine
 import SwiftUI
 import UIKit
 
@@ -54,12 +55,42 @@ final class PickerSheetController: UIHostingController<AnyView>, UIAdaptivePrese
         onSwipeDismiss?()
     }
 
+    private var watcher: AnyCancellable?
+
+    /// Blocks a plain swipe-down once `selection` changed; the swipe then asks before discarding.
+    func watch<Value>(_ selection: Selection<Value>) {
+        // Compared by description: SwiftUI may write back an equal value when the picker appears.
+        let initial = String(describing: selection.value)
+        watcher = selection.$value.dropFirst().sink { [weak self] value in
+            guard String(describing: value) != initial else { return }
+            self?.isModalInPresentation = true
+            self?.watcher = nil
+        }
+    }
+
+    func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) {
+        let confirm = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        confirm.addAction(UIAlertAction(title: Strings.discardChanges, style: .destructive) { [weak self] _ in
+            guard let self else { return }
+            self.dismiss(animated: true) { self.onSwipeDismiss?() }
+        })
+        confirm.addAction(UIAlertAction(title: Strings.keepEditing, style: .cancel))
+        if let popover = confirm.popoverPresentationController {
+            popover.sourceView = view
+            popover.sourceRect = CGRect(x: view.bounds.midX, y: 0, width: 1, height: 1)
+            popover.permittedArrowDirections = .up
+        }
+        present(confirm, animated: true)
+    }
+
     /// Configures the sheet and presents it from `host`.
     func presentAsSheet(from host: UIViewController, theme: NativeUITheme, height: CGFloat?) -> Dismissible {
         modalPresentationStyle = .pageSheet
         if let sheet = sheetPresentationController {
             if #available(iOS 16.0, *), let height {
-                sheet.detents = [.custom { _ in height }, .large()]
+                // Grows with Dynamic Type so large text is not clipped; capped at the large detent.
+                let scaled = UIFontMetrics.default.scaledValue(for: height, compatibleWith: host.traitCollection)
+                sheet.detents = [.custom { context in min(scaled, context.maximumDetentValue) }, .large()]
             } else {
                 sheet.detents = height == nil ? [.large()] : [.medium(), .large()]
             }

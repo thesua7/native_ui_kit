@@ -49,7 +49,19 @@ public class ContextMenuPresenter : ModalPresenter<ContextMenuRequest, Int> {
             chosen = it.itemId
             true
         }
+        val application = scope.activity.application
+        val host = scope.activity
+        // A popup window does not survive its activity (rotation included) and reports nothing when
+        // it goes away with it: close it while the activity is being destroyed, so it completes.
+        val onDestroyed =
+            object : android.app.Application.ActivityLifecycleCallbacks by io.github.thesua7.nativeuikit.ui.NoLifecycleCallbacks {
+                override fun onActivityDestroyed(activity: android.app.Activity) {
+                    if (activity === host) popup.dismiss()
+                }
+            }
+        application.registerActivityLifecycleCallbacks(onDestroyed)
         popup.setOnDismissListener {
+            application.unregisterActivityLifecycleCallbacks(onDestroyed)
             content.removeView(anchor)
             if (!dismissedByLibrary) done(chosen)
         }

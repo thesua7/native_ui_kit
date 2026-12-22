@@ -34,6 +34,9 @@ public struct ShareRequest: Sendable {
             FileManager.default.fileExists(atPath: $0, isDirectory: &isDirectory) && !isDirectory.boolValue
         }
         if !allFiles { throw NativeUIError.invalid("Every file must exist and be a regular file.") }
+        if let url, !url.isBlank, URL(string: url)?.scheme?.isEmpty != false {
+            throw NativeUIError.invalid("url must be an absolute URL, e.g. https://example.com.")
+        }
     }
 }
 

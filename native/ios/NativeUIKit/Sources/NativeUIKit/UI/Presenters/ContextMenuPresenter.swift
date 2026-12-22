@@ -59,6 +59,21 @@ final class EditMenuSession: NSObject, @preconcurrency UIEditMenuInteractionDele
         let configuration = UIEditMenuConfiguration(identifier: nil, sourcePoint: CGPoint(x: anchor.midX, y: anchor.minY))
         configuration.preferredArrowDirection = .automatic
         interaction.presentEditMenu(with: configuration)
+        // UIKit can decline to show the menu without telling the delegate; never wait forever.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, !self.didPresent else { return }
+            self.finish()
+        }
+    }
+
+    private var didPresent = false
+
+    func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        willPresentMenuFor configuration: UIEditMenuConfiguration,
+        animator: UIEditMenuInteractionAnimating
+    ) {
+        didPresent = true
     }
 
     func editMenuInteraction(

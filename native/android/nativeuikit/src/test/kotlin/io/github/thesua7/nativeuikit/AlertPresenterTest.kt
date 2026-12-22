@@ -75,6 +75,19 @@ class AlertPresenterTest {
     }
 
     @Test
+    @Config(sdk = [35])
+    fun systemBackOnFragmentDialogCancels() {
+        val (_, ui) = start(FragmentActivity::class.java)
+        val results = mutableListOf<NativeUIResult<Int>>()
+        ui.alert(request) { results += it }
+        idle()
+        @Suppress("DEPRECATION")
+        latestAlert().onBackPressed()
+        idle()
+        assertEquals(listOf(NativeUIResult.Success<Int>(null)), results)
+    }
+
+    @Test
     fun rotationKeepsDialogAndDeliversResult() {
         val (controller, ui) = start(FragmentActivity::class.java)
         val results = mutableListOf<NativeUIResult<Int>>()

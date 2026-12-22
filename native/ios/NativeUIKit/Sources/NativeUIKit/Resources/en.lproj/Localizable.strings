@@ -5,3 +5,5 @@
 "nativeui.end" = "End";
 "nativeui.loading" = "Loading";
 "nativeui.invalid" = "Check this field";
+"nativeui.discardChanges" = "Discard Changes";
+"nativeui.keepEditing" = "Keep Editing";

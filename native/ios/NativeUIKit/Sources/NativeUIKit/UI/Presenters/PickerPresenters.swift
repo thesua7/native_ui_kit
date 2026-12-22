@@ -76,7 +76,10 @@ public final class TimePickerPresenter: TimePickerPresenting {
         let calendar = Calendar.gregorianCurrent
         let now = calendar.dateComponents([.hour, .minute], from: Date())
         let initial = request.initial ?? TimeOfDay(hour: now.hour ?? 0, minute: now.minute ?? 0)
-        let date = calendar.date(bySettingHour: initial.hour, minute: initial.minute, second: 0, of: Date()) ?? Date()
+        // A fixed day with no daylight-saving change, so every hour and minute exists (today may
+        // skip 02:00–03:00).
+        let reference = calendar.date(from: DateComponents(year: 2001, month: 1, day: 15, hour: 12)) ?? Date()
+        let date = calendar.date(bySettingHour: initial.hour, minute: initial.minute, second: 0, of: reference) ?? reference
         let selection = Selection(date)
         return presentSheet(title: request.title, theme: theme, host: host, height: Self.height, selection: selection,
                             result: { value in
@@ -96,7 +99,10 @@ public final class TimePickerPresenter: TimePickerPresenting {
     /// The current locale with its hour cycle forced when `use24Hour` is set.
     static func locale(use24Hour: Bool?) -> Locale {
         guard let use24Hour else { return .current }
-        return Locale(identifier: Locale.current.identifier + (use24Hour ? "@hours=h23" : "@hours=h12"))
+        let keyword = use24Hour ? "hours=h23" : "hours=h12"
+        let identifier = Locale.current.identifier
+        // ICU keywords: the first after "@", later ones after ";" (e.g. "en_GB@rg=uszzzz;hours=h23").
+        return Locale(identifier: identifier + (identifier.contains("@") ? ";" : "@") + keyword)
     }
 
     private static let height: CGFloat = 320
@@ -169,6 +175,8 @@ private func presentSheet<Value, Result, Content: View>(
     let controller = PickerSheetController(sheet)
     weakController = controller
     controller.onSwipeDismiss = { completion(nil) }
+    // Once the user changed the selection, swipe-down asks before discarding it.
+    controller.watch(selection)
     return controller.presentAsSheet(from: host, theme: theme, height: height)
 }
 #endif

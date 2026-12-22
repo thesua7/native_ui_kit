@@ -3,6 +3,9 @@ package io.github.thesua7.nativeuikit.model
 import java.io.File
 
 /** Content for the system share sheet. Completes with the chosen target, or `null` when dismissed. */
+private fun isAbsoluteUrl(value: String): Boolean =
+    runCatching { java.net.URI(value) }.getOrNull()?.let { !it.scheme.isNullOrEmpty() } == true
+
 public data class ShareRequest(
     public val text: String? = null,
     public val url: String? = null,
@@ -20,6 +23,7 @@ public data class ShareRequest(
             "Share needs text, a URL or at least one file."
         }
         Validation.require(files.all { File(it).isFile }) { "Every file must exist and be a regular file." }
+        Validation.require(url.isNullOrBlank() || isAbsoluteUrl(url)) { "url must be an absolute URL, e.g. https://example.com." }
     }
 }
 

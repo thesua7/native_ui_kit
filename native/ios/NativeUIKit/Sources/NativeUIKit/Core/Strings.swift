@@ -9,6 +9,8 @@ enum Strings {
     static var end: String { localized("nativeui.end") }
     static var loading: String { localized("nativeui.loading") }
     static var invalid: String { localized("nativeui.invalid") }
+    static var discardChanges: String { localized("nativeui.discardChanges") }
+    static var keepEditing: String { localized("nativeui.keepEditing") }
 
     private static func localized(_ key: String) -> String {
         NSLocalizedString(key, bundle: resourceBundle, comment: "")

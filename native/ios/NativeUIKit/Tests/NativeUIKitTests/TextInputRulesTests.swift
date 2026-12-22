@@ -53,6 +53,7 @@ final class TextInputRulesTests: XCTestCase {
         }
     }
 
+    #if canImport(UIKit)
     @MainActor
     func testErrorShowsAfterAPauseThenLiveInAReservedLine() async throws {
         let rules = TextInputRules(required: true, requiredError: "Name is required", minLength: 2,
@@ -80,6 +81,7 @@ final class TextInputRulesTests: XCTestCase {
         field.sendActions(for: .editingChanged)
         XCTAssertEqual(alert.message, "Who?\nName is required", "Live after the first error")
     }
+    #endif
 
     func testFormatNormalisesDigitsAndDecimalSeparator() {
         XCTAssertEqual(TextFormat.normalize("১২,৫", keyboard: .decimal, decimalSeparator: ","), "12.5")

@@ -19,7 +19,9 @@ public final class ActiveScenePresentationContext: PresentationContext {
         let ordered = scenes.filter { $0.activationState == .foregroundActive }
             + scenes.filter { $0.activationState == .foregroundInactive }
         for scene in ordered {
-            if let key = scene.windows.first(where: \.isKeyWindow) ?? scene.windows.first { return key }
+            // Never the library's own toast / HUD windows: a modal shown there would vanish with them.
+            let candidates = scene.windows.filter { !($0 is OverlayWindow) && !$0.isHidden }
+            if let key = candidates.first(where: \.isKeyWindow) ?? candidates.first { return key }
         }
         return nil
     }

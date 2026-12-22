@@ -92,6 +92,29 @@ class LifecycleTest {
 
         assertEquals(listOf(NativeUIResult.Success<Int>(null)), results)
     }
+
+    @Test
+    fun contextMenuOfADestroyedActivityCompletesWithNull() {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        val ui = NativeUI(WeakActivityProvider().apply { attach(controller.get()) })
+        val results = mutableListOf<NativeUIResult<Int>>()
+        ui.contextMenu(
+            io.github.thesua7.nativeuikit.model.ContextMenuRequest(
+                items =
+                    listOf(
+                        io.github.thesua7.nativeuikit.model
+                            .MenuItem("Copy"),
+                    ),
+                anchor =
+                    io.github.thesua7.nativeuikit.model
+                        .AnchorRect(10.0, 10.0, 40.0, 20.0),
+            ),
+        ) { results += it }
+        idle()
+        controller.pause().stop().destroy()
+        idle()
+        assertEquals(listOf(NativeUIResult.Success<Int>(null)), results)
+    }
 }
 
 private fun idle() = shadowOf(Looper.getMainLooper()).idle()

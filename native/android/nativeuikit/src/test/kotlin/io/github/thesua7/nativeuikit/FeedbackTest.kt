@@ -60,7 +60,10 @@ class FeedbackTest {
         assertEquals(Intent.ACTION_CHOOSER, started.action)
         host.controller.pause().resume()
         host.idle()
+        assertTrue("Waits briefly for the chosen-target broadcast", results.isEmpty())
+        advance(500)
         assertEquals(listOf(NativeUIResult.Success<String>(null)), results)
+        assertInvalid { ShareRequest(url = "not a url").validate() }
     }
 
     @Test

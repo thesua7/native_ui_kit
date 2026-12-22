@@ -72,6 +72,7 @@ private class ShareSession(
     }
 
     fun finish() {
+        main.removeCallbacksAndMessages(null)
         if (finished) return
         finished = true
         app.unregisterActivityLifecycleCallbacks(this)
@@ -84,8 +85,12 @@ private class ShareSession(
     }
 
     override fun onActivityResumed(activity: Activity) {
-        if (paused && activity.javaClass == this.activity.javaClass) finish()
+        // The chosen-target broadcast can arrive just after the host resumes: give it a moment,
+        // so a share is not reported as dismissed.
+        if (paused && activity.javaClass == this.activity.javaClass) main.postDelayed(::finish, RESULT_GRACE_MS)
     }
+
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onActivityCreated(
         activity: Activity,
@@ -102,6 +107,10 @@ private class ShareSession(
     ) = Unit
 
     override fun onActivityDestroyed(activity: Activity) = Unit
+
+    private companion object {
+        const val RESULT_GRACE_MS = 500L
+    }
 
     private fun chosenPackage(intent: Intent): String? {
         val component =

@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(UIKit)
+import SwiftUI
+#endif
 @testable import NativeUIKit
 
 final class PickerModelTests: XCTestCase {
@@ -51,5 +54,22 @@ final class PickerPresenterTests: XCTestCase {
         controller.presentationControllerDidDismiss(presentation)
         XCTAssertEqual(result, .some(nil))
     }
+
+    #if canImport(UIKit)
+    @MainActor
+    func testTimeLocaleKeywordAndDirtySheet() {
+        let locale = TimePickerPresenter.locale(use24Hour: true)
+        XCTAssertTrue(locale.identifier.hasSuffix("hours=h23"))
+        XCTAssertEqual(locale.identifier.filter { $0 == "@" }.count, 1)
+
+        let selection = Selection(Date(timeIntervalSince1970: 0))
+        let controller = PickerSheetController(Text("x"))
+        controller.watch(selection)
+        selection.value = Date(timeIntervalSince1970: 0)
+        XCTAssertFalse(controller.isModalInPresentation, "An equal write-back is not a change")
+        selection.value = Date(timeIntervalSince1970: 86_400)
+        XCTAssertTrue(controller.isModalInPresentation)
+    }
+    #endif
 }
 #endif
