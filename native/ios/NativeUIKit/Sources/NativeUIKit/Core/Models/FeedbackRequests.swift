@@ -46,28 +46,72 @@ public enum ToastStyle: Sendable {
 public struct ToastRequest: Sendable {
     public var message: String
     public var style: ToastStyle
-    /// Show for about 4 s instead of about 2 s (about 6 s while an action is shown).
     public var isLong: Bool
     public var actionTitle: String?
+    /// Which edge it shows at; `nil` is the platform default (iOS top, Android bottom).
+    public var position: ToastPosition?
+    /// Extra distance in points from that edge, e.g. to clear a tab bar or a floating button.
+    public var offset: Double
+    /// Waits for the visible toast to close instead of replacing it.
+    public var queues: Bool
 
-    public init(message: String, style: ToastStyle = .info, isLong: Bool = false, actionTitle: String? = nil) {
+    public init(
+        message: String, style: ToastStyle = .info, isLong: Bool = false, actionTitle: String? = nil,
+        position: ToastPosition? = nil, offset: Double = 0, queues: Bool = false
+    ) {
         self.message = message
         self.style = style
         self.isLong = isLong
         self.actionTitle = actionTitle
+        self.position = position
+        self.offset = offset
+        self.queues = queues
     }
 
-    /// Seconds the toast stays visible.
-    public var duration: Double { actionTitle != nil ? 6 : (isLong ? 4 : 2) }
+    /// Seconds on screen: 4 short, 10 long or with an action. With VoiceOver on, a toast with an
+    /// action stays until it is used or dismissed (``isPersistent(voiceOver:)``).
+    public var duration: Double { actionTitle != nil || isLong ? 10 : 4 }
 
-    /// Throws ``NativeUIError`` with `invalidArgument` if the request cannot be shown.
+    /// Whether the toast waits for the user instead of timing out.
+    public func isPersistent(voiceOver: Bool) -> Bool { voiceOver && actionTitle != nil }
+
     public func validate() throws {
         if message.isBlank { throw NativeUIError.invalid("A toast needs a message.") }
         if let actionTitle, actionTitle.isBlank { throw NativeUIError.invalid("actionTitle must not be empty.") }
+        if offset < 0 || !offset.isFinite { throw NativeUIError.invalid("offset must be zero or positive.") }
     }
 }
 
-/// Kinds of haptic feedback. They follow the user's system haptics setting.
+/// How the loading HUD behaves.
+public struct LoadingOptions: Sendable, Equatable {
+    /// Hides the HUD on its own after this many seconds; `nil` waits for `hideLoading()`.
+    public var timeout: TimeInterval?
+    /// Shows a Cancel button (and the VoiceOver escape gesture) that closes the HUD.
+    public var isCancellable: Bool
+
+    /// 30 s: long enough for slow networks, short enough that a missed hide never locks the app.
+    public static let defaultTimeout: TimeInterval = 30
+
+    public init(timeout: TimeInterval? = LoadingOptions.defaultTimeout, isCancellable: Bool = false) {
+        self.timeout = timeout
+        self.isCancellable = isCancellable
+    }
+
+    public func validate() throws {
+        if let timeout, !(timeout > 0) { throw NativeUIError.invalid("timeout must be positive.") }
+    }
+}
+
+/// Why the HUD closed without `hideLoading()`.
+public enum LoadingEnd: Sendable {
+    case timedOut, cancelled
+}
+
+/// The edge a toast shows at.
+public enum ToastPosition: Sendable {
+    case top, bottom
+}
+
 public enum Haptic: Sendable {
     case light, medium, heavy, selection, success, warning, error
 }

@@ -14,9 +14,12 @@ final class FeedbackModelTests: XCTestCase {
     func testToastValidationAndDuration() throws {
         assertInvalid { try ToastRequest(message: " ").validate() }
         assertInvalid { try ToastRequest(message: "Hi", actionTitle: "").validate() }
-        XCTAssertEqual(ToastRequest(message: "Hi").duration, 2)
-        XCTAssertEqual(ToastRequest(message: "Hi", isLong: true).duration, 4)
-        XCTAssertEqual(ToastRequest(message: "Hi", actionTitle: "Undo").duration, 6)
+        XCTAssertEqual(ToastRequest(message: "Hi").duration, 4)
+        XCTAssertEqual(ToastRequest(message: "Hi", isLong: true).duration, 10)
+        XCTAssertEqual(ToastRequest(message: "Hi", actionTitle: "Undo").duration, 10)
+        XCTAssertTrue(ToastRequest(message: "Hi", actionTitle: "Undo").isPersistent(voiceOver: true))
+        XCTAssertFalse(ToastRequest(message: "Hi").isPersistent(voiceOver: true))
+        assertInvalid { try ToastRequest(message: "Hi", offset: -1).validate() }
     }
 }
 
@@ -62,6 +65,32 @@ final class FeedbackPresenterTests: XCTestCase {
         var code: NativeUIError.Code?
         ui.toast(ToastRequest(message: "Hi")) { if case .failure(let error) = $0 { code = error.code } }
         XCTAssertEqual(code, .appInBackground)
+    }
+
+    func testHUDGraceMinimumTimeTimeoutAndCancel() async throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 600))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        let hud = LoadingHUD()
+        XCTAssertTrue(hud.show(message: "Quick", theme: NativeUITheme(), over: window))
+        hud.hide()
+        XCTAssertFalse(hud.isShowing, "Hidden within the grace time: never shown")
+
+        var ends: [LoadingEnd] = []
+        _ = hud.show(message: "Busy", theme: NativeUITheme(), over: window,
+                     options: LoadingOptions(timeout: 0.6)) { ends.append($0) }
+        try await Task.sleep(nanoseconds: 400_000_000)
+        hud.setSuspended(true)
+        hud.setSuspended(false)
+        try await Task.sleep(nanoseconds: 400_000_000)
+        XCTAssertEqual(ends, [.timedOut])
+        XCTAssertFalse(hud.isShowing)
+
+        _ = hud.show(message: "Saving", theme: NativeUITheme(), over: window)
+        try await Task.sleep(nanoseconds: 350_000_000)
+        hud.hide()
+        XCTAssertFalse(hud.isShowing, "Closing is scheduled after the minimum time")
+        XCTAssertThrowsError(try LoadingOptions(timeout: 0).validate())
     }
 }
 #endif

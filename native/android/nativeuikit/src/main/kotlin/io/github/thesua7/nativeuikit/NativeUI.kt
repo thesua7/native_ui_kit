@@ -25,6 +25,8 @@ import io.github.thesua7.nativeuikit.model.DatePickerRequest
 import io.github.thesua7.nativeuikit.model.DateRange
 import io.github.thesua7.nativeuikit.model.DateRangePickerRequest
 import io.github.thesua7.nativeuikit.model.Haptic
+import io.github.thesua7.nativeuikit.model.LoadingEnd
+import io.github.thesua7.nativeuikit.model.LoadingOptions
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import io.github.thesua7.nativeuikit.model.ShareRequest
 import io.github.thesua7.nativeuikit.model.TextInputRequest
@@ -113,10 +115,13 @@ public class NativeUI(
         callback: ResultCallback<DateRange>,
     ): Cancellable = presentModal(presenters.dateRangePicker, request, request::validate, theme, callback)
 
-    /** Reconnects pending dialogs after the host activity was recreated (e.g. rotation). */
-    public fun onActivityRecreated(activity: FragmentActivity): Unit =
+    /**
+     * Reconnects pending dialogs (fragment hosts) and the loading HUD after the host activity was
+     * recreated (e.g. rotation). Call it for any activity type.
+     */
+    public fun onActivityRecreated(activity: android.app.Activity): Unit =
         onMain {
-            dialogs.rebind(activity)
+            (activity as? FragmentActivity)?.let(dialogs::rebind)
             hud.rebind(activity)
         }
 
@@ -137,14 +142,21 @@ public class NativeUI(
             toaster.show(activity, request, this.theme.merged(theme)) { done(it) }
         }
 
-    /** Shows a blocking progress dialog until [hideLoading]. Calling it again updates the message. */
+    /**
+     * Shows a blocking progress dialog until [hideLoading]. Calling it again updates the message.
+     * It appears after a 300 ms grace time, stays at least 500 ms, and closes on its own after
+     * [LoadingOptions.timeoutMs]; [onEnd] reports a timeout or a cancel by the user.
+     */
     public fun showLoading(
         message: String? = null,
         theme: NativeUITheme? = null,
+        options: LoadingOptions = LoadingOptions(),
+        onEnd: ((LoadingEnd) -> Unit)? = null,
         callback: ResultCallback<Unit>,
     ): Unit =
-        runNow(callback, {}) { activity, done ->
-            hud.show(activity, message, this.theme.merged(theme))
+        runNow(callback, options::validate) { activity, done ->
+            hud.show(activity, message, this.theme.merged(theme), options, onEnd)
+            hud.setSuspended(queue.isBusy)
             done(Unit)
         }
 
@@ -171,6 +183,7 @@ public class NativeUI(
             queue.cancelAll()
             toaster.dismiss()
             hud.hide()
+            hud.setSuspended(false)
         }
 
     /** Runs a non-modal action on the foreground activity with validation and an exactly-once callback. */
@@ -227,6 +240,7 @@ public class NativeUI(
             onMain {
                 cancelled = true
                 inner?.cancel()
+                hud.setSuspended(queue.isBusy)
             }
     }
 
@@ -239,12 +253,18 @@ public class NativeUI(
     ): Dismissible? =
         try {
             val scope = PresentationScope(foregroundActivity(), dialogs, theme)
+            // The HUD steps aside while a modal is up, and comes back when the queue is idle.
+            hud.setSuspended(true)
             presenter.present(scope, request) { value ->
                 done(NativeUIResult.Success(value))
-                main.post(finish)
+                main.post {
+                    finish()
+                    hud.setSuspended(queue.isBusy)
+                }
             }
         } catch (error: NativeUIException) {
             done(NativeUIResult.Failure(error))
+            main.post { hud.setSuspended(queue.isBusy) }
             null
         }
 

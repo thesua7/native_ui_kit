@@ -36,11 +36,19 @@ extension NativeUI {
     }
 
     /// Shows a blocking progress overlay until ``hideLoading()``. Calling it again updates the message.
-    public func showLoading(message: String? = nil, theme: NativeUITheme? = nil) throws {
+    /// It appears after a 0.3 s grace time, stays at least 0.5 s, and closes on its own after
+    /// `options.timeout`; `onEnd` reports a timeout or a cancel by the user.
+    public func showLoading(
+        message: String? = nil, theme: NativeUITheme? = nil,
+        options: LoadingOptions = LoadingOptions(), onEnd: ((LoadingEnd) -> Void)? = nil
+    ) throws {
+        try options.validate()
         let window = try hostWindow().get()
-        if !hud.show(message: message, theme: self.theme.merged(with: theme), over: window) {
+        if !hud.show(message: message, theme: self.theme.merged(with: theme), over: window,
+                     options: options, onEnd: onEnd) {
             throw NativeUIError(.noPresenter, "The window has no scene.")
         }
+        hud.setSuspended(isModalBusy)
     }
 
     /// Hides the progress overlay, if any.

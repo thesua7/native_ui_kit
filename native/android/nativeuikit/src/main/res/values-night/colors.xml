@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M3 tonal pair (green, tones 30 / 90): contrast above 7:1. -->
+    <color name="nativeuikit_success_container">#005227</color>
+    <color name="nativeuikit_on_success_container">#C2EFCB</color>
+</resources>

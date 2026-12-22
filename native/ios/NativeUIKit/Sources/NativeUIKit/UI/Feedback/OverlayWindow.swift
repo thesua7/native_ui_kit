@@ -60,11 +60,13 @@ extension ToastStyle {
         }
     }
 
+    /// Icon colours with at least 3:1 contrast on the banner material (WCAG 1.4.11): Apple's
+    /// accessible green / red in light mode, the regular ones in dark mode.
     var color: Color {
         switch self {
         case .info: .accentColor
-        case .success: .green
-        case .error: .red
+        case .success: Color(UIColor { $0.userInterfaceStyle == .dark ? #colorLiteral(red: 0.19, green: 0.86, blue: 0.36, alpha: 1) : #colorLiteral(red: 0.14, green: 0.54, blue: 0.24, alpha: 1) })
+        case .error: Color(UIColor { $0.userInterfaceStyle == .dark ? #colorLiteral(red: 1, green: 0.41, blue: 0.38, alpha: 1) : #colorLiteral(red: 0.84, green: 0, blue: 0.08, alpha: 1) })
         }
     }
 }

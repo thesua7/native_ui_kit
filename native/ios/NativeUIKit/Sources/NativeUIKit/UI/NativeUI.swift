@@ -60,6 +60,15 @@ public final class NativeUI {
         queue.cancelAll()
         toaster.dismiss()
         hud.hide()
+        hud.setSuspended(false)
+    }
+
+    /// Whether a modal is visible or waiting.
+    var isModalBusy: Bool { queue.isBusy }
+
+    /// The HUD steps aside while a modal is up, and comes back when the queue is idle.
+    private func syncHUD() {
+        hud.setSuspended(queue.isBusy)
     }
 
     /// Runs `show` through the modal queue with validation, background check and an exactly-once completion.
@@ -74,7 +83,7 @@ public final class NativeUI {
         let resolved = theme.merged(with: override)
         do {
             try validate()
-            return try queue.submit(policy: policy, start: { [weak self] finish in
+            let ticket = try queue.submit(policy: policy, start: { [weak self] finish in
                 guard let self else {
                     done(.success(nil))
                     return nil
@@ -86,22 +95,32 @@ public final class NativeUI {
                     case .failure(let error):
                         done(.failure(error))
                         finish()
+                        self.syncHUD()
                     case .success(let host):
-                        let shown = show(host, resolved) { value in
+                        self.hud.setSuspended(true)
+                        let shown = show(host, resolved) { [weak self] value in
                             done(.success(value))
-                            DispatchQueue.main.async { finish() }
+                            DispatchQueue.main.async {
+                                finish()
+                                self?.syncHUD()
+                            }
                         }
                         handle.inner = shown
                         // Watchdog: the UI went away without a result (host dismissed by the app,
                         // presentation refused by UIKit) → complete with nil and free the queue.
-                        (shown as? ReleaseObservable)?.onRelease {
+                        (shown as? ReleaseObservable)?.onRelease { [weak self] in
                             done(.success(nil))
                             finish()
+                            self?.syncHUD()
                         }
                     }
                 }
                 return handle
             }, cancel: { done(.success(nil)) })
+            return BlockCancellable { [weak self] in
+                ticket.cancel()
+                self?.syncHUD()
+            }
         } catch {
             done(.failure(error as? NativeUIError ?? NativeUIError(.unsupported, "\(error)")))
             return BlockCancellable.none

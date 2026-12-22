@@ -8,8 +8,12 @@ import io.github.thesua7.nativeuikit.core.NativeUIException
 import io.github.thesua7.nativeuikit.core.NativeUIResult
 import io.github.thesua7.nativeuikit.feedback.Haptics
 import io.github.thesua7.nativeuikit.model.Haptic
+import io.github.thesua7.nativeuikit.model.LoadingEnd
+import io.github.thesua7.nativeuikit.model.LoadingOptions
 import io.github.thesua7.nativeuikit.model.ShareRequest
+import io.github.thesua7.nativeuikit.model.ToastPosition
 import io.github.thesua7.nativeuikit.model.ToastRequest
+import io.github.thesua7.nativeuikit.model.ToastStyle
 import io.github.thesua7.nativeuikit.ui.ShareIntents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -88,6 +92,32 @@ class FeedbackTest {
     }
 
     @Test
+    fun queuedToastWaitsAndTopToastIsPinnedWithItsIcon() {
+        val host = TestHost()
+        val first = host.collect<Boolean> { toast(ToastRequest("One", position = ToastPosition.TOP, offset = 8f), callback = it) }
+        val second = host.collect<Boolean> { toast(ToastRequest("Two", style = ToastStyle.SUCCESS, queues = true), callback = it) }
+        val root = host.controller.get().findViewById<android.view.ViewGroup>(android.R.id.content)
+        val text = root.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+        assertEquals("One", text.text.toString())
+        val bar =
+            text.rootView
+                .findViewById<android.view.View>(
+                    com.google.android.material.R.id.snackbar_text,
+                ).parent.parent as android.view.View
+        val gravity = (bar.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertEquals(android.view.Gravity.TOP, gravity and android.view.Gravity.VERTICAL_GRAVITY_MASK)
+        assertNotNull("Style is not told by colour alone", text.compoundDrawablesRelative[0])
+        assertTrue(first.isEmpty())
+        assertTrue(second.isEmpty())
+
+        host.ui.cancelAll()
+        host.idle()
+        assertEquals(listOf(NativeUIResult.Success(false)), first)
+        assertEquals("Queued toasts are dropped too", listOf(NativeUIResult.Success(false)), second)
+        assertInvalid { ToastRequest("x", offset = -1f).validate() }
+    }
+
+    @Test
     fun loadingSurvivesRecreationAndHides() {
         val host = TestHost()
         host.collect<Unit> { showLoading("Saving", callback = it) }
@@ -103,6 +133,77 @@ class FeedbackTest {
         host.idle()
         assertTrue(!dialog.isShowing)
     }
+
+    @Test
+    fun loadingHasGraceMinimumTimeAndUpdatesInPlace() {
+        val host = TestHost()
+        host.collect<Unit> { showLoading("Saving", callback = it) }
+        val dialog =
+            org.robolectric.shadows.ShadowDialog
+                .getLatestDialog()
+        assertEquals("Invisible during the grace time", 0f, dialog.window!!.decorView.alpha)
+        advance(300)
+        host.collect<Unit> { showLoading("Uploading", callback = it) }
+        assertTrue(
+            "Same dialog, text updated in place",
+            dialog ===
+                org.robolectric.shadows.ShadowDialog
+                    .getLatestDialog(),
+        )
+        assertEquals("Uploading", dialog.findViewById<TextView>(R.id.nativeuikit_hud_message).text)
+        host.ui.hideLoading()
+        host.idle()
+        assertTrue("Stays the minimum time", dialog.isShowing)
+        advance(500)
+        assertTrue(!dialog.isShowing)
+
+        host.collect<Unit> { showLoading("Quick", callback = it) }
+        val quick =
+            org.robolectric.shadows.ShadowDialog
+                .getLatestDialog()
+        host.ui.hideLoading()
+        host.idle()
+        assertTrue("Hidden within the grace time: never shown", !quick.isShowing)
+    }
+
+    @Test
+    fun loadingTimesOutCancelsAndStepsAsideForModals() {
+        val host = TestHost()
+        val ends = mutableListOf<LoadingEnd>()
+        host.collect<Unit> { showLoading("Busy", options = LoadingOptions(timeoutMs = 1000), onEnd = { e -> ends += e }, callback = it) }
+        val hud =
+            org.robolectric.shadows.ShadowDialog
+                .getLatestDialog()
+        advance(1000)
+        assertEquals(listOf(LoadingEnd.TIMED_OUT), ends)
+        assertTrue(!hud.isShowing)
+
+        host.collect<Unit> { showLoading("Busy", options = LoadingOptions(cancellable = true), onEnd = { e -> ends += e }, callback = it) }
+        val cancellable =
+            org.robolectric.shadows.ShadowDialog
+                .getLatestDialog() as androidx.appcompat.app.AlertDialog
+        advance(300)
+        host.collect<Int> {
+            alert(
+                io.github.thesua7.nativeuikit.model
+                    .AlertRequest("Retry?"),
+                callback = it,
+            )
+        }
+        assertTrue("HUD steps aside under a modal", !cancellable.isShowing)
+        host.ui.cancelAll()
+        host.idle()
+
+        host.collect<Unit> { showLoading("Busy", options = LoadingOptions(cancellable = true), onEnd = { e -> ends += e }, callback = it) }
+        val again =
+            org.robolectric.shadows.ShadowDialog
+                .getLatestDialog() as androidx.appcompat.app.AlertDialog
+        again.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick()
+        host.idle()
+        assertEquals(listOf(LoadingEnd.TIMED_OUT, LoadingEnd.CANCELLED), ends)
+    }
+
+    private fun advance(ms: Long) = shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(ms))
 
     @Test
     fun backgroundCallsFail() {
