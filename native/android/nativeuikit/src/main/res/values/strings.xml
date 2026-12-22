@@ -4,4 +4,5 @@
     <string name="nativeuikit_cancel">Cancel</string>
     <string name="nativeuikit_done">Done</string>
     <string name="nativeuikit_loading">Loading</string>
+    <string name="nativeuikit_invalid">Check this field</string>
 </resources>

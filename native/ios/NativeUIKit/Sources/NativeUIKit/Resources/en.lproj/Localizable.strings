@@ -4,3 +4,4 @@
 "nativeui.start" = "Start";
 "nativeui.end" = "End";
 "nativeui.loading" = "Loading";
+"nativeui.invalid" = "Check this field";

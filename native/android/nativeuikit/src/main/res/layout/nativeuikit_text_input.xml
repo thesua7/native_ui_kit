@@ -15,7 +15,7 @@
             android:id="@+id/nativeuikit_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:importantForAutofill="no"
+            android:importantForAutofill="auto"
             android:maxLines="1"
             android:textAlignment="viewStart" />
     </com.google.android.material.textfield.TextInputLayout>

@@ -9,7 +9,7 @@ public struct TextInputRules: Equatable, Sendable {
     public var required: Bool
     /// Shown while `required` fails. Must not be blank when `required` is set.
     public var requiredError: String?
-    /// Minimum number of characters, counted as typed.
+    /// Minimum number of user-perceived characters (grapheme clusters), counted as typed.
     public var minLength: Int?
     /// Shown while `minLength` fails.
     public var minLengthError: String?
@@ -66,7 +66,8 @@ public struct TextInputValidator {
         }
         if let pattern = rules.pattern {
             do {
-                regex = try NSRegularExpression(pattern: pattern)
+                // Whole-text match, like Kotlin's `Regex.matches`: `a|ab` accepts "ab" on both platforms.
+                regex = try NSRegularExpression(pattern: "\\A(?:\(pattern))\\z")
             } catch {
                 throw NativeUIError.invalid("pattern is not a valid regular expression.")
             }
@@ -86,8 +87,7 @@ public struct TextInputValidator {
         }
         if let regex {
             let range = NSRange(text.startIndex..., in: text)
-            let match = regex.firstMatch(in: text, options: [.anchored], range: range)
-            if match?.range != range { return .invalid(rules.patternError) }
+            if regex.firstMatch(in: text, range: range) == nil { return .invalid(rules.patternError) }
         }
         return .valid
     }

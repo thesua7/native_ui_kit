@@ -2,18 +2,26 @@ package io.github.thesua7.nativeuikit.presenters
 
 import android.app.Dialog
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.text.Spanned
+import android.text.method.DigitsKeyListener
+import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
 import androidx.core.os.bundleOf
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import io.github.thesua7.nativeuikit.R
 import io.github.thesua7.nativeuikit.model.KeyboardType
-import io.github.thesua7.nativeuikit.model.TextCheck
+import io.github.thesua7.nativeuikit.model.TextContentType
+import io.github.thesua7.nativeuikit.model.TextFormat
 import io.github.thesua7.nativeuikit.model.TextInputRequest
 import io.github.thesua7.nativeuikit.model.TextInputRules
 import io.github.thesua7.nativeuikit.model.TextInputValidator
@@ -38,6 +46,8 @@ internal object TextInputContent : DialogContent {
     private const val MIN_LENGTH_ERROR = "minLengthError"
     private const val PATTERN = "pattern"
     private const val PATTERN_ERROR = "patternError"
+    private const val LABEL = "label"
+    private const val CONTENT_TYPE = "contentType"
 
     fun toBundle(request: TextInputRequest): Bundle =
         bundleOf(
@@ -56,6 +66,8 @@ internal object TextInputContent : DialogContent {
             MIN_LENGTH_ERROR to request.rules.minLengthError,
             PATTERN to request.rules.pattern,
             PATTERN_ERROR to request.rules.patternError,
+            LABEL to request.label,
+            CONTENT_TYPE to (request.contentType?.ordinal ?: -1),
         )
 
     private fun rulesOf(request: Bundle): TextInputRules =
@@ -81,16 +93,8 @@ internal object TextInputContent : DialogContent {
         val field = root.findViewById<TextInputEditText>(R.id.nativeuikit_input)
         val secure = request.getBoolean(SECURE)
         val maxLength = request.getInt(MAX_LENGTH)
-        layout.hint = request.getString(PLACEHOLDER)
-        field.inputType = inputType(KeyboardType.entries[request.getInt(KEYBOARD)], secure)
-        if (secure) layout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        if (maxLength > 0) {
-            field.filters = arrayOf(InputFilter.LengthFilter(maxLength))
-            layout.isCounterEnabled = true
-            layout.counterMaxLength = maxLength
-        }
-        field.setText(request.getString(INITIAL))
-        field.setSelection(field.text?.length ?: 0)
+        val keyboard = KeyboardType.entries[request.getInt(KEYBOARD)]
+        configureField(layout, field, request, keyboard)
         val dialog =
             MaterialAlertDialogBuilder(context)
                 .setTitle(request.getString(TITLE))
@@ -107,36 +111,153 @@ internal object TextInputContent : DialogContent {
         // The regex is compiled once here, never in the text watcher.
         val rules = rulesOf(request)
         val validator = if (rules.isEmpty) null else runCatching { TextInputValidator(rules, maxLength.takeIf { it > 0 }) }.getOrNull()
+        val normalize = { text: String -> TextFormat.normalize(text, keyboard) }
         dialog.setOnShowListener {
             field.requestFocus()
-            val confirm = dialog.getButton(Dialog.BUTTON_POSITIVE)
-            tint?.let { color -> confirm?.setTextColor(color) }
-            confirm?.setOnClickListener {
+            val confirm = dialog.getButton(Dialog.BUTTON_POSITIVE) ?: return@setOnShowListener
+            tint?.let(confirm::setTextColor)
+            val watcher = validator?.let { ValidationWatcher.attach(it, layout, normalize) }
+            confirm.setOnClickListener {
                 val text = field.text?.toString().orEmpty()
-                // Defence in depth: the button is disabled while invalid.
-                if (validator == null || validator.check(text) == TextCheck.Valid) deliver(bundleOf(TEXT to text))
+                // Invalid text keeps the dialog open and shows the error (Material: never a disabled OK).
+                if (watcher == null || watcher.submit(text)) deliver(bundleOf(TEXT to normalize(text)))
             }
-            if (validator != null && confirm != null) ValidationWatcher.attach(validator, field, layout, confirm)
+            field.setOnEditorActionListener { _, actionId, event ->
+                val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
+                (actionId == EditorInfo.IME_ACTION_DONE || enter).also { if (it) confirm.performClick() }
+            }
         }
         return dialog
     }
 
-    private fun inputType(
+    /** Label, keyboard, autofill, length limit and initial text of the field. */
+    private fun configureField(
+        layout: TextInputLayout,
+        field: TextInputEditText,
+        request: Bundle,
+        keyboard: KeyboardType,
+    ) {
+        val secure = request.getBoolean(SECURE)
+        val maxLength = request.getInt(MAX_LENGTH)
+        val contentType = TextContentType.entries.getOrNull(request.getInt(CONTENT_TYPE, -1))
+        val label = request.getString(LABEL)
+        val placeholder = request.getString(PLACEHOLDER)
+        // With a label the placeholder is an example shown inside the empty field.
+        layout.hint = label ?: placeholder
+        if (label != null && placeholder != null) layout.placeholderText = placeholder
+        field.inputType = inputType(keyboard, secure, contentType)
+        if (keyboard == KeyboardType.DECIMAL && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Accepts the locale's separator (e.g. "," in de/fr); the result is normalised to ".".
+            field.keyListener = DigitsKeyListener.getInstance(java.util.Locale.getDefault(), false, true)
+        }
+        applyAutofill(field, secure, contentType)
+        if (secure) layout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+        if (maxLength > 0) {
+            field.filters = arrayOf(GraphemeLengthFilter(maxLength))
+            layout.isCounterEnabled = true
+            layout.counterMaxLength = maxLength
+            layout.setLengthCounter { TextFormat.graphemeCount(it ?: "") }
+        }
+        field.setText(request.getString(INITIAL))
+        field.setSelection(field.text?.length ?: 0)
+        field.imeOptions = EditorInfo.IME_ACTION_DONE
+    }
+
+    private fun applyAutofill(
+        field: View,
+        secure: Boolean,
+        contentType: TextContentType?,
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val hint = autofillHint(contentType ?: if (secure) TextContentType.PASSWORD else null)
+        if (hint == null) {
+            field.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        } else {
+            field.setAutofillHints(hint)
+            field.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+        }
+    }
+
+    /** Autofill hint strings (the values of androidx.autofill `HintConstants`). */
+    internal fun autofillHint(type: TextContentType?): String? =
+        when (type) {
+            null, TextContentType.URL -> null
+            TextContentType.USERNAME -> "username"
+            TextContentType.PASSWORD -> "password"
+            TextContentType.NEW_PASSWORD -> "newPassword"
+            TextContentType.ONE_TIME_CODE -> "smsOTPCode"
+            TextContentType.EMAIL -> "emailAddress"
+            TextContentType.PHONE -> "phone"
+            TextContentType.NAME -> "personName"
+            TextContentType.GIVEN_NAME -> "personGivenName"
+            TextContentType.FAMILY_NAME -> "personFamilyName"
+            TextContentType.POSTAL_CODE -> "postalCode"
+        }
+
+    internal fun inputType(
         keyboard: KeyboardType,
         secure: Boolean,
-    ): Int =
-        when (keyboard) {
-            KeyboardType.TEXT -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            KeyboardType.EMAIL -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            KeyboardType.NUMBER -> InputType.TYPE_CLASS_NUMBER
-            KeyboardType.DECIMAL -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            KeyboardType.PHONE -> InputType.TYPE_CLASS_PHONE
-            KeyboardType.URL -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-        }.let { base ->
-            when {
-                !secure -> base
-                keyboard == KeyboardType.NUMBER -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-                else -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        contentType: TextContentType? = null,
+    ): Int {
+        val text = InputType.TYPE_CLASS_TEXT
+        val noSuggestions = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        val base =
+            when (keyboard) {
+                KeyboardType.TEXT -> textType(contentType)
+                KeyboardType.EMAIL -> text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS or noSuggestions
+                KeyboardType.NUMBER -> InputType.TYPE_CLASS_NUMBER
+                KeyboardType.DECIMAL -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                KeyboardType.PHONE -> InputType.TYPE_CLASS_PHONE
+                KeyboardType.URL -> text or InputType.TYPE_TEXT_VARIATION_URI or noSuggestions
             }
+        return when {
+            !secure -> base
+            keyboard == KeyboardType.NUMBER -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> text or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
+    }
+
+    /** The text keyboard's variation and flags for what the field holds. */
+    private fun textType(contentType: TextContentType?): Int {
+        val text = InputType.TYPE_CLASS_TEXT
+        val noSuggestions = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        return when (contentType) {
+            TextContentType.EMAIL -> text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS or noSuggestions
+            TextContentType.URL -> text or InputType.TYPE_TEXT_VARIATION_URI or noSuggestions
+            TextContentType.NAME, TextContentType.GIVEN_NAME, TextContentType.FAMILY_NAME ->
+                text or InputType.TYPE_TEXT_VARIATION_PERSON_NAME or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            TextContentType.USERNAME, TextContentType.ONE_TIME_CODE -> text or noSuggestions
+            TextContentType.POSTAL_CODE -> text or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or noSuggestions
+            else -> text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+    }
+}
+
+/**
+ * Limits text to [max] user-perceived characters, paste included. Text being composed by an IME
+ * (e.g. Japanese, Chinese or phonetic Bengali) is left alone and trimmed once committed, so the
+ * composition never breaks.
+ */
+internal class GraphemeLengthFilter(
+    private val max: Int,
+) : InputFilter {
+    override fun filter(
+        source: CharSequence,
+        start: Int,
+        end: Int,
+        dest: Spanned,
+        dstart: Int,
+        dend: Int,
+    ): CharSequence? {
+        val composing = source is android.text.Spannable && BaseInputConnection.getComposingSpanStart(source) >= 0
+        val inserted = source.subSequence(start, end)
+        val kept = StringBuilder(dest).delete(dstart, dend)
+        val fits = TextFormat.graphemeCount(StringBuilder(kept).insert(dstart, inserted)) <= max
+        val room = max - TextFormat.graphemeCount(kept)
+        return when {
+            composing || fits -> null
+            room <= 0 -> ""
+            else -> TextFormat.prefixGraphemes(inserted, room)
+        }
+    }
 }

@@ -54,26 +54,44 @@ final class TextInputRulesTests: XCTestCase {
     }
 
     @MainActor
-    func testConfirmIsDisabledUntilValidAndErrorShowsAfterFirstEdit() throws {
+    func testErrorShowsAfterAPauseThenLiveInAReservedLine() async throws {
         let rules = TextInputRules(required: true, requiredError: "Name is required", minLength: 2,
                                    minLengthError: "At least 2")
-        var results: [String?] = []
         let alert = TextInputPresenter().makeController(
             TextInputRequest(title: "Name", message: "Who?", rules: rules)
-        ) { results.append($0) }
+        ) { _ in }
         let confirm = try XCTUnwrap(alert.actions.last)
         let field = try XCTUnwrap(alert.textFields?.first)
         XCTAssertFalse(confirm.isEnabled)
-        XCTAssertEqual(alert.message, "Who?", "No error before the first edit")
+        XCTAssertEqual(alert.message, "Who?\n\u{00A0}", "A blank line is reserved for errors")
 
         field.text = "A"
         field.sendActions(for: .editingChanged)
         XCTAssertFalse(confirm.isEnabled)
-        XCTAssertEqual(alert.message, "At least 2")
+        XCTAssertEqual(alert.message, "Who?\n\u{00A0}", "No error on the first keystroke")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        XCTAssertEqual(alert.message, "Who?\nAt least 2", "A typing pause shows it, message kept")
 
         field.text = "Al"
         field.sendActions(for: .editingChanged)
         XCTAssertTrue(confirm.isEnabled)
-        XCTAssertEqual(alert.message, "Who?")
+        XCTAssertEqual(alert.message, "Who?\n\u{00A0}")
+        field.text = " "
+        field.sendActions(for: .editingChanged)
+        XCTAssertEqual(alert.message, "Who?\nName is required", "Live after the first error")
+    }
+
+    func testFormatNormalisesDigitsAndDecimalSeparator() {
+        XCTAssertEqual(TextFormat.normalize("১২,৫", keyboard: .decimal, decimalSeparator: ","), "12.5")
+        XCTAssertEqual(TextFormat.normalize("০১২৩", keyboard: .number), "0123")
+        XCTAssertEqual(TextFormat.filter("1a2.,5", keyboard: .decimal, decimalSeparator: ","), "12.5")
+        XCTAssertEqual(TextFormat.filter("1-2 5", keyboard: .number), "125")
+        XCTAssertEqual(TextFormat.filter("a b", keyboard: .text), "a b")
+    }
+
+    func testPatternAlternationMatchesTheWholeTextLikeKotlin() throws {
+        let validator = try TextInputValidator(TextInputRules(pattern: "a|ab", patternError: "No"))
+        XCTAssertEqual(validator.check("ab"), .valid)
+        XCTAssertEqual(validator.check("abc"), .invalid("No"))
     }
 }

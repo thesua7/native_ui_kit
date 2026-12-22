@@ -2,15 +2,22 @@ package io.github.thesua7.nativeuikit
 
 import android.app.Activity
 import android.content.DialogInterface
+import android.os.Looper
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import io.github.thesua7.nativeuikit.core.NativeUIException
 import io.github.thesua7.nativeuikit.core.NativeUIResult
+import io.github.thesua7.nativeuikit.model.KeyboardType
 import io.github.thesua7.nativeuikit.model.TextCheck
+import io.github.thesua7.nativeuikit.model.TextContentType
+import io.github.thesua7.nativeuikit.model.TextFormat
 import io.github.thesua7.nativeuikit.model.TextInputRequest
 import io.github.thesua7.nativeuikit.model.TextInputRules
 import io.github.thesua7.nativeuikit.model.TextInputValidator
+import io.github.thesua7.nativeuikit.presenters.TextInputContent
 import io.github.thesua7.nativeuikit.ui.WeakActivityProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,8 +28,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -93,7 +102,7 @@ class TextInputRulesTest {
     }
 
     @Test
-    fun confirmIsDisabledUntilValidAndErrorShowsAfterFirstEdit() {
+    fun errorShowsAfterSubmitOrPauseThenLive() {
         val host = TestHost()
         val rules = TextInputRules(required = true, requiredError = "Name is required", minLength = 2, minLengthError = "At least 2")
         val results = host.collect<String> { textInput(TextInputRequest("Name", rules = rules), callback = it) }
@@ -101,22 +110,71 @@ class TextInputRulesTest {
         val field = dialog.findViewById<TextInputEditText>(R.id.nativeuikit_input)!!
         val layout = dialog.findViewById<TextInputLayout>(R.id.nativeuikit_input_layout)!!
         val ok = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-        assertFalse(ok.isEnabled)
-        assertNull("No error before the first edit", layout.error)
+        assertTrue("Material: OK is never disabled", ok.isEnabled)
 
         field.setText("A")
-        assertFalse(ok.isEnabled)
-        assertEquals("At least 2", layout.error)
+        assertNull("No error on the first keystroke", layout.error)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
+        assertEquals("A typing pause shows it", "At least 2", layout.error)
+        field.setText("Al")
+        assertNull("Cleared as soon as fixed", layout.error)
         field.setText(" ")
+        assertEquals("Live after the first error", "Name is required", layout.error)
+
+        field.setText("")
+        layout.error = null
+        ok.performClick()
+        host.idle()
+        assertTrue("Invalid submit keeps the dialog open", dialog.isShowing)
         assertEquals("Name is required", layout.error)
 
         field.setText("Al ")
-        assertTrue(ok.isEnabled)
-        assertNull(layout.error)
-        ok.performClick()
+        field.onEditorAction(EditorInfo.IME_ACTION_DONE)
         host.idle()
-        assertEquals(listOf(NativeUIResult.Success("Al ")), results)
+        assertEquals("Keyboard Done submits", listOf(NativeUIResult.Success("Al ")), results)
         assertFalse(dialog.isShowing)
+    }
+
+    @Test
+    fun graphemeLimitCountsWhatUsersSeeAndDecimalIsNormalised() {
+        assertEquals(1, TextFormat.graphemeCount("👍🏽"))
+        assertEquals("👍🏽a", TextFormat.prefixGraphemes("👍🏽ab", 2))
+        assertEquals("12.5", TextFormat.normalize("১২,৫", KeyboardType.DECIMAL, ','))
+        assertEquals("0123", TextFormat.normalize("০১২৩", KeyboardType.NUMBER))
+        assertEquals("12.5", TextFormat.filter("1a2.,5", KeyboardType.DECIMAL, ','))
+        assertEquals("125", TextFormat.filter("1-2 5", KeyboardType.NUMBER))
+
+        val host = TestHost()
+        val results =
+            host.collect<String> {
+                textInput(
+                    TextInputRequest("Amount", keyboard = KeyboardType.DECIMAL, maxLength = 3, label = "Amount", placeholder = "0.00"),
+                    callback = it,
+                )
+            }
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val field = dialog.findViewById<TextInputEditText>(R.id.nativeuikit_input)!!
+        val layout = dialog.findViewById<TextInputLayout>(R.id.nativeuikit_input_layout)!!
+        assertEquals("Amount", layout.hint)
+        assertEquals("0.00", layout.placeholderText)
+        field.setText("👍🏽👍🏽👍🏽👍🏽")
+        assertEquals(3, TextFormat.graphemeCount(field.text!!))
+        field.setText("1,5")
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        host.idle()
+        assertEquals(listOf(NativeUIResult.Success("1.5")), results)
+    }
+
+    @Test
+    fun contentTypeSetsAutofillAndKeyboardFlags() {
+        assertEquals("emailAddress", TextInputContent.autofillHint(TextContentType.EMAIL))
+        assertEquals("smsOTPCode", TextInputContent.autofillHint(TextContentType.ONE_TIME_CODE))
+        assertNull(TextInputContent.autofillHint(null))
+        val email = TextInputContent.inputType(KeyboardType.TEXT, false, TextContentType.EMAIL)
+        assertTrue(email and InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS != 0)
+        assertTrue(email and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0)
+        val name = TextInputContent.inputType(KeyboardType.TEXT, false, TextContentType.NAME)
+        assertTrue(name and InputType.TYPE_TEXT_FLAG_CAP_WORDS != 0)
     }
 
     @Test

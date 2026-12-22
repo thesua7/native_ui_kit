@@ -9,6 +9,21 @@ public enum KeyboardType: String, Sendable, CaseIterable {
 }
 
 /// A dialog with one text field. Completes with the entered text, or `nil` for cancel.
+/// What the field holds, so AutoFill, password managers and the keyboard can help.
+public enum TextContentType: String, Sendable, CaseIterable {
+    case username
+    case password
+    case newPassword
+    case oneTimeCode
+    case email
+    case phone
+    case name
+    case givenName
+    case familyName
+    case url
+    case postalCode
+}
+
 public struct TextInputRequest: Equatable, Sendable {
     public var title: String?
     public var message: String?
@@ -23,6 +38,11 @@ public struct TextInputRequest: Equatable, Sendable {
     public var cancelTitle: String?
     /// Validation rules; the confirm button is disabled while the text fails them.
     public var rules: TextInputRules
+    /// A short label for the field. iOS alerts have no label slot: it is the placeholder when
+    /// `placeholder` is not set (the alert title acts as the label).
+    public var label: String?
+    /// What the field holds; defaults to a password for secure fields.
+    public var contentType: TextContentType?
 
     /// Creates a request.
     public init(
@@ -35,7 +55,9 @@ public struct TextInputRequest: Equatable, Sendable {
         maxLength: Int? = nil,
         confirmTitle: String? = nil,
         cancelTitle: String? = nil,
-        rules: TextInputRules = TextInputRules()
+        rules: TextInputRules = TextInputRules(),
+        label: String? = nil,
+        contentType: TextContentType? = nil
     ) {
         self.title = title
         self.message = message
@@ -47,6 +69,8 @@ public struct TextInputRequest: Equatable, Sendable {
         self.confirmTitle = confirmTitle
         self.cancelTitle = cancelTitle
         self.rules = rules
+        self.label = label
+        self.contentType = contentType
     }
 
     /// Checks the request.

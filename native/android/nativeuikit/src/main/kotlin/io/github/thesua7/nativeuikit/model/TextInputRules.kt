@@ -11,7 +11,7 @@ public data class TextInputRules(
     public val required: Boolean = false,
     /** Shown while [required] fails. Must not be blank when [required] is set. */
     public val requiredError: String? = null,
-    /** Minimum number of characters (code points), counted as typed. */
+    /** Minimum number of user-perceived characters (grapheme clusters), counted as typed. */
     public val minLength: Int? = null,
     /** Shown while [minLength] fails. */
     public val minLengthError: String? = null,
@@ -69,7 +69,7 @@ public class TextInputValidator(
         val min = rules.minLength
         return when {
             text.isBlank() -> if (rules.required) TextCheck.Invalid(rules.requiredError) else TextCheck.Valid
-            min != null && text.codePointCount(0, text.length) < min -> TextCheck.Invalid(rules.minLengthError)
+            min != null && TextFormat.graphemeCount(text) < min -> TextCheck.Invalid(rules.minLengthError)
             regex != null && !regex.matches(text) -> TextCheck.Invalid(rules.patternError)
             else -> TextCheck.Valid
         }
