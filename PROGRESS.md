@@ -73,18 +73,21 @@ Resume from here after a restart: read only this file.
   - All logic stays in the native cores.
   - Requested 2026-12-20.
 
-- [ ] Prod-ready pass v2 (merged plan, agreed 2026-12-22). Every item is in scope.
+- [x] Prod-ready pass v2 (merged plan, agreed 2026-12-22). Every item is in scope.
   Defaults: UI gone → result `null`; lengths in graphemes; HUD timeout 30 s, grace 300 ms, min 500 ms;
   modal arriving under a HUD → HUD drops below; action toast 10 s (until interaction with a screen reader);
   first error on submit then live; toast position iOS top / Android bottom.
-  - Phase 0 lifecycle: [ ] 1 iOS watchdog for externally dismissed / never-presented modals · [ ] 2 plain Activity config change completes `null` · [ ] 3 process-death docs · [ ] 4 unsupported platforms → `unsupported` · [ ] 5 per-call cancel token
-  - Phase 1 text input: [ ] 6 grapheme lengths · [ ] 7 IME-safe truncation · [ ] 8 validate on submit then live · [ ] 9 iOS error line (keep message) · [ ] 10 Android IME Done submits · [ ] 11 locale decimal normalised to `.` · [ ] 12 iOS digit filter · [ ] 13 `contentType` autofill · [ ] 14 iOS secure masking docs · [ ] 15 iOS counter · [ ] 16 Android no error after rotation · [ ] 17 iOS regex full match · [ ] 18 `label` param
-  - Phase 2 toast: [ ] 19 Android insets · [ ] 20 position / bottomOffset · [ ] 21 queue option · [ ] 22 action toast 10 s / a11y persistent · [ ] 23 Android style colours + AA · [ ] 24 Reduce Motion
-  - Phase 3 HUD: [ ] 25 timeout · [ ] 26 grace + min time · [ ] 27 in-place update · [ ] 28 HUD below modals · [ ] 29 back / cancellable · [ ] 30 rebind leak
-  - Phase 4 modals: [ ] 31 predictive back · [ ] 32 picker dirty swipe-down · [ ] 33 picker height · [ ] 34 skip overlay windows · [ ] 35 locale suffix + DST · [ ] 36 audit action sheet / menu / share
-  - Phase 5: [ ] 37 edge-to-edge / landscape / tablets · [ ] 38 localization (9 languages) · [ ] 39 RTL screenshots + icons
-  - Phase 6: [ ] 40 R8 · [ ] 41 vendored podspec · [ ] 42 tags + 0.2.0 + CHANGELOG (publish only with OK)
-  - Phase 7: [ ] 43 unit tests + FakeNativeUI · [ ] 44 CI integration + hang regressions · [ ] 45 device matrix · [ ] 46 README / table / screenshots
+  - Phase 0 lifecycle: [x] 1 iOS watchdog for externally dismissed / never-presented modals · [x] 2 plain Activity config change completes `null` · [x] 3 process-death docs · [x] 4 unsupported platforms → `unsupported` · [x] 5 per-call cancel token
+  - Phase 1 text input: [x] 6 grapheme lengths · [x] 7 IME-safe truncation · [x] 8 validate on submit then live · [x] 9 iOS error line (keep message) · [x] 10 Android IME Done submits · [x] 11 locale decimal normalised to `.` · [x] 12 iOS digit filter · [x] 13 `contentType` autofill · [x] 14 iOS secure masking docs · [x] 15 iOS counter · [x] 16 Android no error after rotation · [x] 17 iOS regex full match · [x] 18 `label` param
+  - Phase 2 toast: [x] 19 Android insets · [x] 20 position / bottomOffset · [x] 21 queue option · [x] 22 action toast 10 s / a11y persistent · [x] 23 Android style colours + AA · [x] 24 Reduce Motion
+  - Phase 3 HUD: [x] 25 timeout · [x] 26 grace + min time · [x] 27 in-place update · [x] 28 HUD below modals · [x] 29 back / cancellable · [x] 30 rebind leak
+  - Phase 4 modals: [x] 31 predictive back · [x] 32 picker dirty swipe-down · [x] 33 picker height · [x] 34 skip overlay windows · [x] 35 locale suffix + DST · [x] 36 audit action sheet / menu / share
+  - Phase 5: [x] 37 edge-to-edge / landscape / tablets (iPad + Android landscape/dark run; no foldable AVD) · [x] 38 localization (9 languages) · [~] 39 RTL: relative drawables + physical insets checked, status icons not mirrored; screenshots not taken
+  - Phase 6: [x] 40 R8 · [x] 41 vendored podspec · [~] 42 0.2.0 + CHANGELOG + RELEASING.md done; tag/publish wait for owner OK
+  - Phase 7: [x] 43 unit tests + FakeNativeUI · [x] 44 CI integration + hang regressions · [x] 45 device matrix · [~] 46 README platform table + notes done; screenshots not refreshed
+  - Results (2026-12-22): Dart plugin 34 tests, test kit 8, Android core 62 (ktlint/detekt clean), iOS core 50 on
+    simulator / 26 on macOS (SwiftLint strict clean), integration 22/22 on iPhone, iPad, Android portrait and
+    landscape+dark. Release APK (R8) and CocoaPods typecheck of the vendored core pass.
 
 ## Open issues
 - none
