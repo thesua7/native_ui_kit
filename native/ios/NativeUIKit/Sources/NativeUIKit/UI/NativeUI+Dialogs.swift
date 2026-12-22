@@ -94,7 +94,7 @@ extension NativeUI {
 }
 /// Holds a modal's handle for task cancellation, which may arrive before the handle exists.
 @MainActor
-final class CancelBox: Sendable {
+final class CancelBox {
     private var handle: Cancellable?
     private var isCancelled = false
 
