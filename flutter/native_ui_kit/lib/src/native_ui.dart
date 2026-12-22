@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 import 'package:native_ui_kit/src/models/dialog_action.dart';
@@ -5,8 +6,10 @@ import 'package:native_ui_kit/src/models/feedback.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
+import 'package:native_ui_kit/src/native_ui_cancel_token.dart';
 import 'package:native_ui_kit/src/native_ui_platform.dart';
 import 'package:native_ui_kit/src/pigeon_native_ui.dart';
+import 'package:native_ui_kit/src/unsupported_native_ui.dart';
 
 /// Shows truly native UI. All methods are static and forward to [instance].
 ///
@@ -14,7 +17,17 @@ import 'package:native_ui_kit/src/pigeon_native_ui.dart';
 /// final index = await NativeUI.alert(title: 'Saved', message: 'All done.');
 /// ```
 abstract final class NativeUI {
-  static final NativeUIPlatform _platform = PigeonNativeUI();
+  static final NativeUIPlatform _platform = isSupportedPlatform
+      ? PigeonNativeUI()
+      : const UnsupportedNativeUI();
+
+  /// Whether this platform has native UI (iOS and Android). Elsewhere (web,
+  /// desktop) every modal call throws `NativeUIErrorCode.unsupported`, and
+  /// `dismissAll`, `hideLoading` and `haptic` do nothing.
+  static bool get isSupportedPlatform =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
   static NativeUIPlatform? _override;
 
   /// The implementation in use: the platform one, or the one passed to
@@ -73,11 +86,13 @@ abstract final class NativeUI {
     String? message,
     List<DialogAction> actions = const [],
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.alert(
     title: title,
     message: message,
     actions: actions,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows an action sheet (`UIAlertController(.actionSheet)` on iOS, a
@@ -103,6 +118,7 @@ abstract final class NativeUI {
     String? cancelTitle,
     Rect? anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.actionSheet(
     items: items,
     title: title,
@@ -110,6 +126,7 @@ abstract final class NativeUI {
     cancelTitle: cancelTitle,
     anchor: anchor,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows a dialog with one text field (`UIAlertController` + `UITextField`
@@ -117,17 +134,28 @@ abstract final class NativeUI {
   ///
   /// Returns the entered text, or `null` on cancel. [secure] hides the text;
   /// on Android it also blocks screenshots of the dialog (`FLAG_SECURE`).
-  /// [maxLength] limits the number of characters.
+  /// [maxLength] limits the number of characters as users see them (an emoji
+  /// or a Bengali conjunct counts as one; paste included, IME composition is
+  /// never cut). [label] names the field (Android floating label; on iOS the
+  /// alert title is the label, so it is only the placeholder fallback).
+  /// [contentType] turns on AutoFill / autofill, password managers and the
+  /// right autocorrect and capitalisation. Number and decimal input is
+  /// filtered and returned with ASCII digits and `.` as the decimal separator.
   ///
-  /// Optional validation runs natively on every change, in this order:
-  /// [required] (whitespace-only counts as empty), [minLength], then
-  /// [pattern] (a regex the whole text must match; ICU syntax on iOS, Java on
-  /// Android). The confirm button is disabled while the text is invalid, and
-  /// the first failing rule's error text is shown after the user's first edit.
+  /// Optional validation runs natively, in this order: [required]
+  /// (whitespace-only counts as empty), [minLength], then [pattern] (a regex
+  /// the whole text must match; ICU syntax on iOS, Java on Android). The first
+  /// error shows after a typing pause or a submit attempt, never on the first
+  /// keystroke, and then updates live. On Android OK stays enabled and an
+  /// invalid submit keeps the dialog open; iOS alerts close on any tap, so OK
+  /// is disabled while invalid and the error shows under the message.
   /// If [required] is `false`, empty text is valid. Invalid rules (a bad
   /// regex, a negative [minLength], [minLength] above [maxLength], or
   /// [required] without [requiredError]) throw
   /// `NativeUIErrorCode.invalidArgument` before anything is shown.
+  ///
+  /// [cancelToken] closes it from Dart (it then returns `null`); every modal
+  /// call takes one.
   ///
   /// ```dart
   /// final name = await NativeUI.textInput(
@@ -154,7 +182,10 @@ abstract final class NativeUI {
     String? patternError,
     String? confirmTitle,
     String? cancelTitle,
+    String? label,
+    NativeContentType? contentType,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.textInput(
     title: title,
     message: message,
@@ -171,7 +202,10 @@ abstract final class NativeUI {
     patternError: patternError,
     confirmTitle: confirmTitle,
     cancelTitle: cancelTitle,
+    label: label,
+    contentType: contentType,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows a system menu anchored to [anchor] (`UIEditMenuInteraction` on
@@ -192,6 +226,7 @@ abstract final class NativeUI {
     required List<NativeMenuItem> items,
     required Rect anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.contextMenu(items: items, anchor: anchor, theme: theme);
 
   /// Shows the platform date picker and returns the chosen day at local
@@ -215,12 +250,14 @@ abstract final class NativeUI {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.datePicker(
     title: title,
     initialDate: initialDate,
     firstDate: firstDate,
     lastDate: lastDate,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows the platform time picker and returns the chosen time, or `null`
@@ -239,11 +276,13 @@ abstract final class NativeUI {
     TimeOfDay? initialTime,
     bool? use24HourFormat,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.timePicker(
     title: title,
     initialTime: initialTime,
     use24HourFormat: use24HourFormat,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows the platform date range picker and returns the chosen range
@@ -261,12 +300,14 @@ abstract final class NativeUI {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.dateRangePicker(
     title: title,
     initialRange: initialRange,
     firstDate: firstDate,
     lastDate: lastDate,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows the system share sheet (`UIActivityViewController` /
@@ -294,6 +335,7 @@ abstract final class NativeUI {
     String? subject,
     Rect? anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => instance.share(
     text: text,
     url: url,
@@ -302,13 +344,20 @@ abstract final class NativeUI {
     subject: subject,
     anchor: anchor,
     theme: theme,
+    cancelToken: cancelToken,
   );
 
   /// Shows a short message and returns `true` if [actionTitle] was tapped.
   ///
-  /// iOS shows a banner at the top in its own window; Android shows a
-  /// Material Snackbar. Toasts never queue: a new one replaces the visible
-  /// one (which then completes with `false`).
+  /// iOS shows a banner in its own window (top by default); Android shows a
+  /// Material 3 Snackbar (bottom by default) that stays clear of the system
+  /// bars, the cutout and the keyboard. [position] picks the edge and [offset]
+  /// adds logical pixels from it, e.g. to clear a bottom navigation bar.
+  ///
+  /// It shows for 4 s, or 10 s when [long] or with an action; with a screen
+  /// reader on, a toast with an action waits until it is used or dismissed.
+  /// A new toast replaces the visible one (which completes with `false`)
+  /// unless [queue] is `true`.
   ///
   /// ```dart
   /// final undo = await NativeUI.toast('Message deleted', actionTitle: 'Undo');
@@ -318,28 +367,55 @@ abstract final class NativeUI {
     NativeToastStyle style = NativeToastStyle.info,
     bool long = false,
     String? actionTitle,
+    NativeToastPosition? position,
+    double offset = 0,
+    bool queue = false,
     NativeUITheme? theme,
   }) => instance.toast(
     message,
     style: style,
     long: long,
     actionTitle: actionTitle,
+    position: position,
+    offset: offset,
+    queue: queue,
     theme: theme,
   );
 
   /// Shows a blocking progress overlay until [hideLoading]. Calling it again
   /// only updates the message. [dismissAll] also hides it.
   ///
+  /// It appears after a 300 ms grace time (fast work never flashes it) and,
+  /// once visible, stays at least 500 ms. It closes on its own after
+  /// [timeout] (30 s by default; `null` waits for [hideLoading]) so a missed
+  /// hide never locks the app. [cancellable] adds a Cancel button (and
+  /// Android back). [onEnd] reports a timeout or a cancel. While a modal is
+  /// visible the overlay steps aside and comes back afterwards.
+  ///
   /// ```dart
-  /// await NativeUI.showLoading(message: 'Saving');
+  /// await NativeUI.showLoading(
+  ///   message: 'Saving',
+  ///   onEnd: (reason) => showRetry(),
+  /// );
   /// try {
   ///   await save();
   /// } finally {
   ///   await NativeUI.hideLoading();
   /// }
   /// ```
-  static Future<void> showLoading({String? message, NativeUITheme? theme}) =>
-      instance.showLoading(message: message, theme: theme);
+  static Future<void> showLoading({
+    String? message,
+    Duration? timeout = defaultLoadingTimeout,
+    bool cancellable = false,
+    void Function(NativeLoadingEnd reason)? onEnd,
+    NativeUITheme? theme,
+  }) => instance.showLoading(
+    message: message,
+    timeout: timeout,
+    cancellable: cancellable,
+    onEnd: onEnd,
+    theme: theme,
+  );
 
   /// Hides the progress overlay shown by [showLoading], if any.
   static Future<void> hideLoading() => instance.hideLoading();

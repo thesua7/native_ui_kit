@@ -15,7 +15,20 @@ enum FeedbackMapping {
         case .success: .success
         case .error: .error
         }
-        return ToastRequest(message: message.message, style: style, isLong: message.long, actionTitle: message.actionTitle)
+        let position: ToastPosition? = message.position.map { $0 == .top ? .top : .bottom }
+        return ToastRequest(message: message.message, style: style, isLong: message.long, actionTitle: message.actionTitle,
+                            position: position, offset: message.offset, queues: message.queues)
+    }
+
+    static func loading(_ message: LoadingOptionsMessage) -> LoadingOptions {
+        LoadingOptions(timeout: message.timeoutMs.map { Double($0) / 1000 }, isCancellable: message.cancellable)
+    }
+
+    static func loadingEnd(_ end: LoadingEnd) -> LoadingEndMessage {
+        switch end {
+        case .timedOut: .timedOut
+        case .cancelled: .cancelled
+        }
     }
 
     static func haptic(_ message: HapticMessage) -> Haptic {

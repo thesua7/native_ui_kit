@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, TimeOfDay;
 import 'package:native_ui_kit/src/messages.g.dart';
@@ -6,6 +7,7 @@ import 'package:native_ui_kit/src/models/feedback.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
+import 'package:native_ui_kit/src/native_ui_cancel_token.dart';
 import 'package:native_ui_kit/src/native_ui_exception.dart';
 import 'package:native_ui_kit/src/native_ui_platform.dart';
 import 'package:native_ui_kit/src/text_input_rules.dart';
@@ -36,14 +38,17 @@ class PigeonNativeUI implements NativeUIPlatform {
     String? message,
     List<DialogAction> actions = const [],
     NativeUITheme? theme,
-  }) => _guard(
-    () => _api.showAlert(
+    NativeUICancelToken? cancelToken,
+  }) => _modal(
+    cancelToken,
+    (requestId) => _api.showAlert(
       AlertMessage(
         title: title,
         message: message,
         actions: actions.map(_action).toList(),
         theme: _themeOrNull(theme),
       ),
+      requestId,
     ),
   );
 
@@ -55,8 +60,10 @@ class PigeonNativeUI implements NativeUIPlatform {
     String? cancelTitle,
     Rect? anchor,
     NativeUITheme? theme,
-  }) => _guard(
-    () => _api.showActionSheet(
+    NativeUICancelToken? cancelToken,
+  }) => _modal(
+    cancelToken,
+    (requestId) => _api.showActionSheet(
       ActionSheetMessage(
         title: title,
         message: message,
@@ -65,6 +72,7 @@ class PigeonNativeUI implements NativeUIPlatform {
         anchor: anchor == null ? null : _rect(anchor),
         theme: _themeOrNull(theme),
       ),
+      requestId,
     ),
   );
 
@@ -85,7 +93,10 @@ class PigeonNativeUI implements NativeUIPlatform {
     String? patternError,
     String? confirmTitle,
     String? cancelTitle,
+    String? label,
+    NativeContentType? contentType,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) {
     final invalid = checkTextInputRules(
       required: required,
@@ -98,8 +109,9 @@ class PigeonNativeUI implements NativeUIPlatform {
         NativeUIException(NativeUIErrorCode.invalidArgument, invalid),
       );
     }
-    return _guard(
-      () => _api.showTextInput(
+    return _modal(
+      cancelToken,
+      (requestId) => _api.showTextInput(
         TextInputMessage(
           title: title,
           message: message,
@@ -116,8 +128,13 @@ class PigeonNativeUI implements NativeUIPlatform {
           patternError: patternError,
           confirmTitle: confirmTitle,
           cancelTitle: cancelTitle,
+          label: label,
+          contentType: contentType == null
+              ? null
+              : ContentTypeMessage.values.byName(contentType.name),
           theme: _themeOrNull(theme),
         ),
+        requestId,
       ),
     );
   }
@@ -127,13 +144,16 @@ class PigeonNativeUI implements NativeUIPlatform {
     required List<NativeMenuItem> items,
     required Rect anchor,
     NativeUITheme? theme,
-  }) => _guard(
-    () => _api.showContextMenu(
+    NativeUICancelToken? cancelToken,
+  }) => _modal(
+    cancelToken,
+    (requestId) => _api.showContextMenu(
       ContextMenuMessage(
         items: items.map(_item).toList(),
         anchor: _rect(anchor),
         theme: _themeOrNull(theme),
       ),
+      requestId,
     ),
   );
 
@@ -144,9 +164,11 @@ class PigeonNativeUI implements NativeUIPlatform {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) async {
-    final result = await _guard(
-      () => _api.showDatePicker(
+    final result = await _modal(
+      cancelToken,
+      (requestId) => _api.showDatePicker(
         DatePickerMessage(
           title: title,
           initial: _date(initialDate),
@@ -154,6 +176,7 @@ class PigeonNativeUI implements NativeUIPlatform {
           maximum: _date(lastDate),
           theme: _themeOrNull(theme),
         ),
+        requestId,
       ),
     );
     return result == null ? null : _day(result);
@@ -165,9 +188,11 @@ class PigeonNativeUI implements NativeUIPlatform {
     TimeOfDay? initialTime,
     bool? use24HourFormat,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) async {
-    final result = await _guard(
-      () => _api.showTimePicker(
+    final result = await _modal(
+      cancelToken,
+      (requestId) => _api.showTimePicker(
         TimePickerMessage(
           title: title,
           initial: initialTime == null
@@ -176,6 +201,7 @@ class PigeonNativeUI implements NativeUIPlatform {
           use24Hour: use24HourFormat,
           theme: _themeOrNull(theme),
         ),
+        requestId,
       ),
     );
     return result == null
@@ -190,6 +216,7 @@ class PigeonNativeUI implements NativeUIPlatform {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) async {
     final initial = initialRange == null
         ? null
@@ -197,8 +224,9 @@ class PigeonNativeUI implements NativeUIPlatform {
             start: _date(initialRange.start)!,
             end: _date(initialRange.end)!,
           );
-    final result = await _guard(
-      () => _api.showDateRangePicker(
+    final result = await _modal(
+      cancelToken,
+      (requestId) => _api.showDateRangePicker(
         DateRangePickerMessage(
           title: title,
           initial: initial,
@@ -206,6 +234,7 @@ class PigeonNativeUI implements NativeUIPlatform {
           maximum: _date(lastDate),
           theme: _themeOrNull(theme),
         ),
+        requestId,
       ),
     );
     return result == null
@@ -222,8 +251,10 @@ class PigeonNativeUI implements NativeUIPlatform {
     String? subject,
     Rect? anchor,
     NativeUITheme? theme,
-  }) => _guard(
-    () => _api.share(
+    NativeUICancelToken? cancelToken,
+  }) => _modal(
+    cancelToken,
+    (requestId) => _api.share(
       ShareMessage(
         text: text,
         url: url?.toString(),
@@ -233,6 +264,7 @@ class PigeonNativeUI implements NativeUIPlatform {
         anchor: anchor == null ? null : _rect(anchor),
         theme: _themeOrNull(theme),
       ),
+      requestId,
     ),
   );
 
@@ -242,6 +274,9 @@ class PigeonNativeUI implements NativeUIPlatform {
     NativeToastStyle style = NativeToastStyle.info,
     bool long = false,
     String? actionTitle,
+    NativeToastPosition? position,
+    double offset = 0,
+    bool queue = false,
     NativeUITheme? theme,
   }) => _guard(
     () => _api.showToast(
@@ -250,17 +285,88 @@ class PigeonNativeUI implements NativeUIPlatform {
         style: ToastStyleMessage.values[style.index],
         long: long,
         actionTitle: actionTitle,
+        position: position == null
+            ? null
+            : ToastPositionMessage.values.byName(position.name),
+        offset: offset,
+        queues: queue,
         theme: _themeOrNull(theme),
       ),
     ),
   );
 
   @override
-  Future<void> showLoading({String? message, NativeUITheme? theme}) =>
-      _guard(() => _api.showLoading(message, _themeOrNull(theme)));
+  Future<void> showLoading({
+    String? message,
+    Duration? timeout = defaultLoadingTimeout,
+    bool cancellable = false,
+    void Function(NativeLoadingEnd reason)? onEnd,
+    NativeUITheme? theme,
+  }) {
+    if (timeout != null && timeout <= Duration.zero) {
+      return Future.error(
+        const NativeUIException(
+          NativeUIErrorCode.invalidArgument,
+          'timeout must be positive.',
+        ),
+      );
+    }
+    _onLoadingEnd = onEnd;
+    if (onEnd != null) _listenForEvents();
+    return _guard(
+      () => _api.showLoading(
+        message,
+        _themeOrNull(theme),
+        LoadingOptionsMessage(
+          timeoutMs: timeout?.inMilliseconds,
+          cancellable: cancellable,
+        ),
+      ),
+    );
+  }
 
   @override
-  Future<void> hideLoading() => _guard(_api.hideLoading);
+  Future<void> hideLoading() {
+    _onLoadingEnd = null;
+    return _guard(_api.hideLoading);
+  }
+
+  void Function(NativeLoadingEnd reason)? _onLoadingEnd;
+
+  /// Delivers the native "loading closed" event to the current `onEnd`.
+  @visibleForTesting
+  void handleLoadingEnd(NativeLoadingEnd reason) {
+    final callback = _onLoadingEnd;
+    _onLoadingEnd = null;
+    callback?.call(reason);
+  }
+
+  bool _listening = false;
+  int _nextRequest = 0;
+
+  void _listenForEvents() {
+    if (_listening) return;
+    _listening = true;
+    NativeUIFlutterApi.setUp(_Events(this));
+  }
+
+  /// Runs a modal call; [token] can close it alone (it then returns `null`).
+  Future<T?> _modal<T>(
+    NativeUICancelToken? token,
+    Future<T?> Function(String? requestId) call,
+  ) async {
+    if (token == null) return await _guard(() => call(null));
+    if (token.isCancelled) return null;
+    final id = 'r${_nextRequest++}';
+    final remove = token.addListener(
+      () => _api.cancelRequest(id).catchError((Object _) {}),
+    );
+    try {
+      return await _guard(() => call(id));
+    } finally {
+      remove();
+    }
+  }
 
   @override
   Future<void> haptic(NativeHaptic type) =>
@@ -314,4 +420,14 @@ class PigeonNativeUI implements NativeUIPlatform {
     tintArgb: theme.tintColor?.toARGB32(),
     appearance: AppearanceMessage.values.byName(theme.appearance.name),
   );
+}
+
+class _Events implements NativeUIFlutterApi {
+  new(this._owner);
+
+  final PigeonNativeUI _owner;
+
+  @override
+  void onLoadingEnd(LoadingEndMessage reason) =>
+      _owner.handleLoadingEnd(NativeLoadingEnd.values.byName(reason.name));
 }

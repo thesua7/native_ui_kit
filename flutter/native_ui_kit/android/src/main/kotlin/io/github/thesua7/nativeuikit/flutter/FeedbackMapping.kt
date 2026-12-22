@@ -2,6 +2,9 @@ package io.github.thesua7.nativeuikit.flutter
 
 import io.github.thesua7.nativeuikit.model.Haptic
 import io.github.thesua7.nativeuikit.model.ShareRequest
+import io.github.thesua7.nativeuikit.model.LoadingEnd
+import io.github.thesua7.nativeuikit.model.LoadingOptions
+import io.github.thesua7.nativeuikit.model.ToastPosition
 import io.github.thesua7.nativeuikit.model.ToastRequest
 import io.github.thesua7.nativeuikit.model.ToastStyle
 
@@ -28,7 +31,18 @@ internal object FeedbackMapping {
                 },
             long = message.long,
             actionTitle = message.actionTitle,
+            position = message.position?.let { ToastPosition.entries[it.ordinal] },
+            offset = message.offset.toFloat(),
+            queues = message.queues,
         )
+
+    fun loading(message: LoadingOptionsMessage): LoadingOptions = LoadingOptions(message.timeoutMs, message.cancellable)
+
+    fun loadingEnd(end: LoadingEnd): LoadingEndMessage =
+        when (end) {
+            LoadingEnd.TIMED_OUT -> LoadingEndMessage.TIMED_OUT
+            LoadingEnd.CANCELLED -> LoadingEndMessage.CANCELLED
+        }
 
     fun haptic(message: HapticMessage): Haptic =
         when (message) {

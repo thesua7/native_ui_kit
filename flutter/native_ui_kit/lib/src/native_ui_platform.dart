@@ -7,6 +7,11 @@ import 'package:native_ui_kit/src/models/feedback.dart';
 import 'package:native_ui_kit/src/models/native_menu_item.dart';
 import 'package:native_ui_kit/src/models/native_ui_theme.dart';
 import 'package:native_ui_kit/src/models/presentation_policy.dart';
+import 'package:native_ui_kit/src/native_ui_cancel_token.dart';
+
+/// The loading HUD's default timeout: long enough for slow networks, short
+/// enough that a missed `hideLoading` never locks the app.
+const Duration defaultLoadingTimeout = Duration(seconds: 30);
 
 /// Everything native UI can do. `NativeUI` forwards to an implementation of
 /// this interface: the platform one by default, or a fake installed with
@@ -30,6 +35,7 @@ abstract interface class NativeUIPlatform {
     String? message,
     List<DialogAction> actions = const [],
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows an action sheet and returns the index of the chosen item.
@@ -40,6 +46,7 @@ abstract interface class NativeUIPlatform {
     String? cancelTitle,
     Rect? anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows a dialog with one text field and returns the entered text.
@@ -59,7 +66,10 @@ abstract interface class NativeUIPlatform {
     String? patternError,
     String? confirmTitle,
     String? cancelTitle,
+    String? label,
+    NativeContentType? contentType,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows a menu anchored to [anchor] and returns the index of the chosen
@@ -68,6 +78,7 @@ abstract interface class NativeUIPlatform {
     required List<NativeMenuItem> items,
     required Rect anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows the system date picker and returns the chosen day (at local
@@ -78,6 +89,7 @@ abstract interface class NativeUIPlatform {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows the system time picker and returns the chosen time.
@@ -86,6 +98,7 @@ abstract interface class NativeUIPlatform {
     TimeOfDay? initialTime,
     bool? use24HourFormat,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows the system date range picker and returns the chosen range.
@@ -95,6 +108,7 @@ abstract interface class NativeUIPlatform {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows the system share sheet and returns the chosen target.
@@ -106,6 +120,7 @@ abstract interface class NativeUIPlatform {
     String? subject,
     Rect? anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   });
 
   /// Shows a short message and returns whether its action was tapped.
@@ -114,11 +129,21 @@ abstract interface class NativeUIPlatform {
     NativeToastStyle style = NativeToastStyle.info,
     bool long = false,
     String? actionTitle,
+    NativeToastPosition? position,
+    double offset = 0,
+    bool queue = false,
     NativeUITheme? theme,
   });
 
-  /// Shows a blocking progress overlay until [hideLoading].
-  Future<void> showLoading({String? message, NativeUITheme? theme});
+  /// Shows a blocking progress overlay until [hideLoading], or until
+  /// [timeout] passes. [onEnd] reports a timeout or a cancel by the user.
+  Future<void> showLoading({
+    String? message,
+    Duration? timeout = defaultLoadingTimeout,
+    bool cancellable = false,
+    void Function(NativeLoadingEnd reason)? onEnd,
+    NativeUITheme? theme,
+  });
 
   /// Hides the progress overlay.
   Future<void> hideLoading();

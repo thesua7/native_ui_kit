@@ -326,8 +326,12 @@ void main() {
       await NativeUI.haptic(NativeHaptic.warning);
       await NativeUI.hideLoading();
       expect(await NativeUI.requestReview(), isFalse);
-      expect(api.messages, [
-        ['showLoading', 'Saving'],
+      final loading = api.messages.first as List<Object?>;
+      expect(loading.take(2), ['showLoading', 'Saving']);
+      final options = loading[2]! as LoadingOptionsMessage;
+      expect(options.timeoutMs, 30000);
+      expect(options.cancellable, isFalse);
+      expect(api.messages.skip(1), [
         HapticMessage.warning,
         'hideLoading',
         'requestReview',
@@ -401,6 +405,96 @@ void main() {
     test('instance falls back to the platform implementation', () {
       NativeUI.debugOverride(null);
       expect(NativeUI.instance, isA<PigeonNativeUI>());
+    });
+  });
+
+  group('prod-ready options', () {
+    test('textInput sends label and content type', () async {
+      api.nextResult = 'a@b.c';
+      await NativeUI.textInput(
+        title: 'Email',
+        label: 'Email',
+        contentType: NativeContentType.email,
+      );
+      final message = api.messages.single as TextInputMessage;
+      expect(message.label, 'Email');
+      expect(message.contentType, ContentTypeMessage.email);
+    });
+
+    test('toast sends position, offset and queue', () async {
+      api.nextResult = false;
+      await NativeUI.toast(
+        'Hi',
+        position: NativeToastPosition.bottom,
+        offset: 56,
+        queue: true,
+      );
+      final message = api.messages.single as ToastMessage;
+      expect(message.position, ToastPositionMessage.bottom);
+      expect(message.offset, 56);
+      expect(message.queues, isTrue);
+    });
+
+    test('loading options, validation and onEnd', () async {
+      final ends = <NativeLoadingEnd>[];
+      await NativeUI.showLoading(
+        timeout: null,
+        cancellable: true,
+        onEnd: ends.add,
+      );
+      final options =
+          (api.messages.single as List<Object?>)[2]! as LoadingOptionsMessage;
+      expect(options.timeoutMs, isNull);
+      expect(options.cancellable, isTrue);
+      (NativeUI.instance as PigeonNativeUI)
+        ..handleLoadingEnd(NativeLoadingEnd.cancelled)
+        ..handleLoadingEnd(NativeLoadingEnd.timedOut);
+      expect(ends, [NativeLoadingEnd.cancelled], reason: 'Delivered once');
+      await expectLater(
+        NativeUI.showLoading(timeout: Duration.zero),
+        throwsA(
+          isA<NativeUIException>().having(
+            (e) => e.code,
+            'code',
+            NativeUIErrorCode.invalidArgument,
+          ),
+        ),
+      );
+    });
+
+    test('cancel token closes only its own request', () async {
+      api.holdModals = true;
+      final token = NativeUICancelToken();
+      final pending = NativeUI.alert(title: 'A', cancelToken: token);
+      api.nextResult = 1;
+      expect(await NativeUI.alert(title: 'B'), 1);
+      expect(api.requestIds, [isNotNull, isNull]);
+      token.cancel();
+      expect(await pending, isNull);
+      expect(api.cancelled, [api.requestIds.first]);
+      expect(
+        await NativeUI.alert(title: 'C', cancelToken: token),
+        isNull,
+        reason: 'An already cancelled token shows nothing',
+      );
+      expect(api.messages.length, 2);
+    });
+
+    test('unsupported platforms throw unsupported or do nothing', () async {
+      NativeUI.debugOverride(const UnsupportedNativeUI());
+      await NativeUI.dismissAll();
+      await NativeUI.hideLoading();
+      await NativeUI.haptic(NativeHaptic.light);
+      await expectLater(
+        NativeUI.alert(title: 'Hi'),
+        throwsA(
+          isA<NativeUIException>().having(
+            (e) => e.code,
+            'code',
+            NativeUIErrorCode.unsupported,
+          ),
+        ),
+      );
     });
   });
 }

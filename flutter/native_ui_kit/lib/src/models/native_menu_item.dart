@@ -68,3 +68,40 @@ enum NativeKeyboardType {
   /// URL keyboard.
   url,
 }
+
+/// What a text field holds, so AutoFill / autofill, password managers and the
+/// keyboard can help (for example, suggest a saved email or an SMS code).
+enum NativeContentType {
+  /// An account name.
+  username,
+
+  /// An existing password.
+  password,
+
+  /// A new password (managers may suggest a strong one).
+  newPassword,
+
+  /// A one-time code, e.g. from SMS.
+  oneTimeCode,
+
+  /// An email address.
+  email,
+
+  /// A phone number.
+  phone,
+
+  /// A full name.
+  name,
+
+  /// A given (first) name.
+  givenName,
+
+  /// A family (last) name.
+  familyName,
+
+  /// A web address.
+  url,
+
+  /// A postal code.
+  postalCode,
+}

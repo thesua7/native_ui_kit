@@ -33,3 +33,21 @@ enum NativeHaptic {
   /// A task failed.
   error,
 }
+
+/// The screen edge a toast shows at.
+enum NativeToastPosition {
+  /// Below the status bar (iOS default).
+  top,
+
+  /// Above the navigation bar and keyboard (Android default).
+  bottom,
+}
+
+/// Why the loading HUD closed without `NativeUI.hideLoading`.
+enum NativeLoadingEnd {
+  /// Its timeout passed.
+  timedOut,
+
+  /// The user tapped Cancel (or used back on Android).
+  cancelled,
+}

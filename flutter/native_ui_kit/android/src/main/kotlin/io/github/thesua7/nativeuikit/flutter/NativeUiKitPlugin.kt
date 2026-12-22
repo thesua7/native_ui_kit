@@ -1,10 +1,15 @@
 package io.github.thesua7.nativeuikit.flutter
 
-import androidx.fragment.app.FragmentActivity
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.github.thesua7.nativeuikit.NativeUI
+import io.github.thesua7.nativeuikit.core.Cancellable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.launch
 import io.github.thesua7.nativeuikit.ui.WeakActivityProvider
 
 /**
@@ -17,9 +22,13 @@ class NativeUiKitPlugin :
     NativeUIHostApi {
     private val activities = WeakActivityProvider()
     private var ui: NativeUI? = null
+    private var events: NativeUIFlutterApi? = null
+    private val requests = mutableMapOf<String, Cancellable>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         ui = NativeUI(activities)
+        events = NativeUIFlutterApi(binding.binaryMessenger)
         NativeUIHostApi.setUp(binding.binaryMessenger, this)
     }
 
@@ -27,6 +36,9 @@ class NativeUiKitPlugin :
         NativeUIHostApi.setUp(binding.binaryMessenger, null)
         ui?.cancelAll()
         ui = null
+        events = null
+        requests.clear()
+        scope.coroutineContext.cancelChildren()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
@@ -35,7 +47,7 @@ class NativeUiKitPlugin :
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
         activities.attach(binding.activity)
-        (binding.activity as? FragmentActivity)?.let { ui?.onActivityRecreated(it) }
+        ui?.onActivityRecreated(binding.activity)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
@@ -60,43 +72,71 @@ class NativeUiKitPlugin :
         requireUI().cancelAll()
     }
 
-    override suspend fun showAlert(request: AlertMessage): Long? =
-        awaitResult<Int> { done ->
+    override fun cancelRequest(requestId: String) {
+        requests.remove(requestId)?.cancel()
+    }
+
+    override suspend fun showAlert(
+        request: AlertMessage,
+        requestId: String?,
+    ): Long? =
+        awaitModal<Int> (requestId, requests) { done ->
             requireUI().alert(Mapping.alert(request), Mapping.theme(request.theme)) { done(it) }
         }?.toLong()
 
-    override suspend fun showActionSheet(request: ActionSheetMessage): Long? =
-        awaitResult<Int> { done ->
+    override suspend fun showActionSheet(
+        request: ActionSheetMessage,
+        requestId: String?,
+    ): Long? =
+        awaitModal<Int> (requestId, requests) { done ->
             requireUI().actionSheet(Mapping.actionSheet(request), Mapping.theme(request.theme)) { done(it) }
         }?.toLong()
 
-    override suspend fun showTextInput(request: TextInputMessage): String? =
-        awaitResult { done ->
+    override suspend fun showTextInput(
+        request: TextInputMessage,
+        requestId: String?,
+    ): String? =
+        awaitModal (requestId, requests) { done ->
             requireUI().textInput(Mapping.textInput(request), Mapping.theme(request.theme)) { done(it) }
         }
 
-    override suspend fun showContextMenu(request: ContextMenuMessage): Long? =
-        awaitResult<Int> { done ->
+    override suspend fun showContextMenu(
+        request: ContextMenuMessage,
+        requestId: String?,
+    ): Long? =
+        awaitModal<Int> (requestId, requests) { done ->
             requireUI().contextMenu(Mapping.contextMenu(request), Mapping.theme(request.theme)) { done(it) }
         }?.toLong()
 
-    override suspend fun showDatePicker(request: DatePickerMessage): DateMessage? =
-        awaitResult { done ->
+    override suspend fun showDatePicker(
+        request: DatePickerMessage,
+        requestId: String?,
+    ): DateMessage? =
+        awaitModal (requestId, requests) { done ->
             requireUI().datePicker(PickerMapping.datePicker(request), Mapping.theme(request.theme)) { done(it) }
         }?.let(PickerMapping::message)
 
-    override suspend fun showTimePicker(request: TimePickerMessage): TimeMessage? =
-        awaitResult { done ->
+    override suspend fun showTimePicker(
+        request: TimePickerMessage,
+        requestId: String?,
+    ): TimeMessage? =
+        awaitModal (requestId, requests) { done ->
             requireUI().timePicker(PickerMapping.timePicker(request), Mapping.theme(request.theme)) { done(it) }
         }?.let(PickerMapping::message)
 
-    override suspend fun showDateRangePicker(request: DateRangePickerMessage): DateRangeMessage? =
-        awaitResult { done ->
+    override suspend fun showDateRangePicker(
+        request: DateRangePickerMessage,
+        requestId: String?,
+    ): DateRangeMessage? =
+        awaitModal (requestId, requests) { done ->
             requireUI().dateRangePicker(PickerMapping.dateRangePicker(request), Mapping.theme(request.theme)) { done(it) }
         }?.let(PickerMapping::message)
 
-    override suspend fun share(request: ShareMessage): String? =
-        awaitResult { done -> requireUI().share(FeedbackMapping.share(request), Mapping.theme(request.theme)) { done(it) } }
+    override suspend fun share(
+        request: ShareMessage,
+        requestId: String?,
+    ): String? =
+        awaitModal (requestId, requests) { done -> requireUI().share(FeedbackMapping.share(request), Mapping.theme(request.theme)) { done(it) } }
 
     override suspend fun showToast(request: ToastMessage): Boolean =
         awaitResult { done -> requireUI().toast(FeedbackMapping.toast(request), Mapping.theme(request.theme)) { done(it) } } ?: false
@@ -104,8 +144,16 @@ class NativeUiKitPlugin :
     override suspend fun showLoading(
         message: String?,
         theme: ThemeMessage?,
+        options: LoadingOptionsMessage,
     ) {
-        awaitResult<Unit> { done -> requireUI().showLoading(message, Mapping.theme(theme)) { done(it) } }
+        awaitResult<Unit> { done ->
+            requireUI().showLoading(
+                message,
+                Mapping.theme(theme),
+                FeedbackMapping.loading(options),
+                onEnd = { end -> events?.let { api -> scope.launch { api.onLoadingEnd(FeedbackMapping.loadingEnd(end)) } } },
+            ) { done(it) }
+        }
     }
 
     override fun hideLoading() {

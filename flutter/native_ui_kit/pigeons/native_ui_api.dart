@@ -19,6 +19,24 @@ enum PolicyMessage { queue, replace, reject }
 
 enum KeyboardMessage { text, email, number, decimal, phone, url }
 
+enum ContentTypeMessage {
+  username,
+  password,
+  newPassword,
+  oneTimeCode,
+  email,
+  phone,
+  name,
+  givenName,
+  familyName,
+  url,
+  postalCode,
+}
+
+enum ToastPositionMessage { top, bottom }
+
+enum LoadingEndMessage { timedOut, cancelled }
+
 class ThemeMessage {
   ThemeMessage({required this.appearance, this.tintArgb});
 
@@ -106,6 +124,8 @@ class TextInputMessage {
     this.minLengthError,
     this.pattern,
     this.patternError,
+    this.label,
+    this.contentType,
   });
 
   String? title;
@@ -124,6 +144,8 @@ class TextInputMessage {
   String? minLengthError;
   String? pattern;
   String? patternError;
+  String? label;
+  ContentTypeMessage? contentType;
 }
 
 class ContextMenuMessage {
@@ -216,6 +238,9 @@ class ToastMessage {
     required this.long,
     this.actionTitle,
     this.theme,
+    this.position,
+    this.offset = 0,
+    this.queues = false,
   });
 
   String message;
@@ -223,6 +248,17 @@ class ToastMessage {
   bool long;
   String? actionTitle;
   ThemeMessage? theme;
+  ToastPositionMessage? position;
+  double offset;
+  bool queues;
+}
+
+class LoadingOptionsMessage {
+  LoadingOptionsMessage({this.timeoutMs, this.cancellable = false});
+
+  /// `null` waits for hideLoading.
+  int? timeoutMs;
+  bool cancellable;
 }
 
 @HostApi()
@@ -231,35 +267,38 @@ abstract class NativeUIHostApi {
 
   void dismissAll();
 
-  @async
-  int? showAlert(AlertMessage request);
+  /// Closes one request started with `requestId`; it returns `null`.
+  void cancelRequest(String requestId);
 
   @async
-  int? showActionSheet(ActionSheetMessage request);
+  int? showAlert(AlertMessage request, String? requestId);
 
   @async
-  String? showTextInput(TextInputMessage request);
+  int? showActionSheet(ActionSheetMessage request, String? requestId);
 
   @async
-  int? showContextMenu(ContextMenuMessage request);
+  String? showTextInput(TextInputMessage request, String? requestId);
 
   @async
-  DateMessage? showDatePicker(DatePickerMessage request);
+  int? showContextMenu(ContextMenuMessage request, String? requestId);
 
   @async
-  TimeMessage? showTimePicker(TimePickerMessage request);
+  DateMessage? showDatePicker(DatePickerMessage request, String? requestId);
 
   @async
-  DateRangeMessage? showDateRangePicker(DateRangePickerMessage request);
+  TimeMessage? showTimePicker(TimePickerMessage request, String? requestId);
 
   @async
-  String? share(ShareMessage request);
+  DateRangeMessage? showDateRangePicker(DateRangePickerMessage request, String? requestId);
+
+  @async
+  String? share(ShareMessage request, String? requestId);
 
   @async
   bool showToast(ToastMessage request);
 
   @async
-  void showLoading(String? message, ThemeMessage? theme);
+  void showLoading(String? message, ThemeMessage? theme, LoadingOptionsMessage options);
 
   void hideLoading();
 
@@ -267,4 +306,11 @@ abstract class NativeUIHostApi {
 
   @async
   bool requestReview();
+}
+
+/// Events from the native side.
+@FlutterApi()
+abstract class NativeUIFlutterApi {
+  /// The loading HUD closed on its own (timeout) or by the user (cancel).
+  void onLoadingEnd(LoadingEndMessage reason);
 }

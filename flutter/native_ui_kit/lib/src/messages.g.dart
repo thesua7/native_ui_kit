@@ -34,6 +34,20 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
+List<Object?> wrapResponse({
+  Object? result,
+  PlatformException? error,
+  bool empty = false,
+}) {
+  if (empty) {
+    return <Object?>[];
+  }
+  if (error == null) {
+    return <Object?>[result];
+  }
+  return <Object?>[error.code, error.message, error.details];
+}
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -104,6 +118,24 @@ enum AppearanceMessage { system, light, dark }
 enum PolicyMessage { queue, replace, reject }
 
 enum KeyboardMessage { text, email, number, decimal, phone, url }
+
+enum ContentTypeMessage {
+  username,
+  password,
+  newPassword,
+  oneTimeCode,
+  email,
+  phone,
+  name,
+  givenName,
+  familyName,
+  url,
+  postalCode,
+}
+
+enum ToastPositionMessage { top, bottom }
+
+enum LoadingEndMessage { timedOut, cancelled }
 
 enum ToastStyleMessage { info, success, error }
 
@@ -459,6 +491,8 @@ class TextInputMessage {
     this.minLengthError,
     this.pattern,
     this.patternError,
+    this.label,
+    this.contentType,
   });
 
   String? title;
@@ -493,6 +527,10 @@ class TextInputMessage {
 
   String? patternError;
 
+  String? label;
+
+  ContentTypeMessage? contentType;
+
   List<Object?> _toList() {
     return <Object?>[
       title,
@@ -511,6 +549,8 @@ class TextInputMessage {
       minLengthError,
       pattern,
       patternError,
+      label,
+      contentType,
     ];
   }
 
@@ -537,6 +577,8 @@ class TextInputMessage {
       minLengthError: result[13] as String?,
       pattern: result[14] as String?,
       patternError: result[15] as String?,
+      label: result[16] as String?,
+      contentType: result[17] as ContentTypeMessage?,
     );
   }
 
@@ -564,7 +606,9 @@ class TextInputMessage {
         _deepEquals(minLength, other.minLength) &&
         _deepEquals(minLengthError, other.minLengthError) &&
         _deepEquals(pattern, other.pattern) &&
-        _deepEquals(patternError, other.patternError);
+        _deepEquals(patternError, other.patternError) &&
+        _deepEquals(label, other.label) &&
+        _deepEquals(contentType, other.contentType);
   }
 
   @override
@@ -573,7 +617,7 @@ class TextInputMessage {
 
   @override
   String toString() {
-    return 'TextInputMessage(title: $title, message: $message, placeholder: $placeholder, initialText: $initialText, keyboard: $keyboard, secure: $secure, maxLength: $maxLength, confirmTitle: $confirmTitle, cancelTitle: $cancelTitle, theme: $theme, required: $required, requiredError: $requiredError, minLength: $minLength, minLengthError: $minLengthError, pattern: $pattern, patternError: $patternError)';
+    return 'TextInputMessage(title: $title, message: $message, placeholder: $placeholder, initialText: $initialText, keyboard: $keyboard, secure: $secure, maxLength: $maxLength, confirmTitle: $confirmTitle, cancelTitle: $cancelTitle, theme: $theme, required: $required, requiredError: $requiredError, minLength: $minLength, minLengthError: $minLengthError, pattern: $pattern, patternError: $patternError, label: $label, contentType: $contentType)';
   }
 }
 
@@ -1027,6 +1071,9 @@ class ToastMessage {
     required this.long,
     this.actionTitle,
     this.theme,
+    this.position,
+    this.offset = 0,
+    this.queues = false,
   });
 
   String message;
@@ -1039,8 +1086,23 @@ class ToastMessage {
 
   ThemeMessage? theme;
 
+  ToastPositionMessage? position;
+
+  double offset;
+
+  bool queues;
+
   List<Object?> _toList() {
-    return <Object?>[message, style, long, actionTitle, theme];
+    return <Object?>[
+      message,
+      style,
+      long,
+      actionTitle,
+      theme,
+      position,
+      offset,
+      queues,
+    ];
   }
 
   Object encode() {
@@ -1055,6 +1117,9 @@ class ToastMessage {
       long: result[2]! as bool,
       actionTitle: result[3] as String?,
       theme: result[4] as ThemeMessage?,
+      position: result[5] as ToastPositionMessage?,
+      offset: result[6]! as double,
+      queues: result[7]! as bool,
     );
   }
 
@@ -1071,7 +1136,10 @@ class ToastMessage {
         _deepEquals(style, other.style) &&
         _deepEquals(long, other.long) &&
         _deepEquals(actionTitle, other.actionTitle) &&
-        _deepEquals(theme, other.theme);
+        _deepEquals(theme, other.theme) &&
+        _deepEquals(position, other.position) &&
+        _deepEquals(offset, other.offset) &&
+        _deepEquals(queues, other.queues);
   }
 
   @override
@@ -1080,7 +1148,54 @@ class ToastMessage {
 
   @override
   String toString() {
-    return 'ToastMessage(message: $message, style: $style, long: $long, actionTitle: $actionTitle, theme: $theme)';
+    return 'ToastMessage(message: $message, style: $style, long: $long, actionTitle: $actionTitle, theme: $theme, position: $position, offset: $offset, queues: $queues)';
+  }
+}
+
+class LoadingOptionsMessage {
+  LoadingOptionsMessage({this.timeoutMs, this.cancellable = false});
+
+  /// `null` waits for hideLoading.
+  int? timeoutMs;
+
+  bool cancellable;
+
+  List<Object?> _toList() {
+    return <Object?>[timeoutMs, cancellable];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static LoadingOptionsMessage decode(Object result) {
+    result as List<Object?>;
+    return LoadingOptionsMessage(
+      timeoutMs: result[0] as int?,
+      cancellable: result[1]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! LoadingOptionsMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(timeoutMs, other.timeoutMs) &&
+        _deepEquals(cancellable, other.cancellable);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'LoadingOptionsMessage(timeoutMs: $timeoutMs, cancellable: $cancellable)';
   }
 }
 
@@ -1103,59 +1218,71 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is KeyboardMessage) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is ToastStyleMessage) {
+    } else if (value is ContentTypeMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is HapticMessage) {
+    } else if (value is ToastPositionMessage) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    } else if (value is ThemeMessage) {
+    } else if (value is LoadingEndMessage) {
       buffer.putUint8(135);
-      writeValue(buffer, value.encode());
-    } else if (value is DialogActionMessage) {
+      writeValue(buffer, value.index);
+    } else if (value is ToastStyleMessage) {
       buffer.putUint8(136);
-      writeValue(buffer, value.encode());
-    } else if (value is AlertMessage) {
+      writeValue(buffer, value.index);
+    } else if (value is HapticMessage) {
       buffer.putUint8(137);
-      writeValue(buffer, value.encode());
-    } else if (value is RectMessage) {
+      writeValue(buffer, value.index);
+    } else if (value is ThemeMessage) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is MenuItemMessage) {
+    } else if (value is DialogActionMessage) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is ActionSheetMessage) {
+    } else if (value is AlertMessage) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is TextInputMessage) {
+    } else if (value is RectMessage) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is ContextMenuMessage) {
+    } else if (value is MenuItemMessage) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is DateMessage) {
+    } else if (value is ActionSheetMessage) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is TimeMessage) {
+    } else if (value is TextInputMessage) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is DateRangeMessage) {
+    } else if (value is ContextMenuMessage) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is DatePickerMessage) {
+    } else if (value is DateMessage) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is TimePickerMessage) {
+    } else if (value is TimeMessage) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is DateRangePickerMessage) {
+    } else if (value is DateRangeMessage) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is ShareMessage) {
+    } else if (value is DatePickerMessage) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is ToastMessage) {
+    } else if (value is TimePickerMessage) {
       buffer.putUint8(150);
+      writeValue(buffer, value.encode());
+    } else if (value is DateRangePickerMessage) {
+      buffer.putUint8(151);
+      writeValue(buffer, value.encode());
+    } else if (value is ShareMessage) {
+      buffer.putUint8(152);
+      writeValue(buffer, value.encode());
+    } else if (value is ToastMessage) {
+      buffer.putUint8(153);
+      writeValue(buffer, value.encode());
+    } else if (value is LoadingOptionsMessage) {
+      buffer.putUint8(154);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1179,42 +1306,53 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : KeyboardMessage.values[value];
       case 133:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ToastStyleMessage.values[value];
+        return value == null ? null : ContentTypeMessage.values[value];
       case 134:
         final value = readValue(buffer) as int?;
-        return value == null ? null : HapticMessage.values[value];
+        return value == null ? null : ToastPositionMessage.values[value];
       case 135:
-        return ThemeMessage.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : LoadingEndMessage.values[value];
       case 136:
-        return DialogActionMessage.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : ToastStyleMessage.values[value];
       case 137:
-        return AlertMessage.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : HapticMessage.values[value];
       case 138:
-        return RectMessage.decode(readValue(buffer)!);
+        return ThemeMessage.decode(readValue(buffer)!);
       case 139:
-        return MenuItemMessage.decode(readValue(buffer)!);
+        return DialogActionMessage.decode(readValue(buffer)!);
       case 140:
-        return ActionSheetMessage.decode(readValue(buffer)!);
+        return AlertMessage.decode(readValue(buffer)!);
       case 141:
-        return TextInputMessage.decode(readValue(buffer)!);
+        return RectMessage.decode(readValue(buffer)!);
       case 142:
-        return ContextMenuMessage.decode(readValue(buffer)!);
+        return MenuItemMessage.decode(readValue(buffer)!);
       case 143:
-        return DateMessage.decode(readValue(buffer)!);
+        return ActionSheetMessage.decode(readValue(buffer)!);
       case 144:
-        return TimeMessage.decode(readValue(buffer)!);
+        return TextInputMessage.decode(readValue(buffer)!);
       case 145:
-        return DateRangeMessage.decode(readValue(buffer)!);
+        return ContextMenuMessage.decode(readValue(buffer)!);
       case 146:
-        return DatePickerMessage.decode(readValue(buffer)!);
+        return DateMessage.decode(readValue(buffer)!);
       case 147:
-        return TimePickerMessage.decode(readValue(buffer)!);
+        return TimeMessage.decode(readValue(buffer)!);
       case 148:
-        return DateRangePickerMessage.decode(readValue(buffer)!);
+        return DateRangeMessage.decode(readValue(buffer)!);
       case 149:
-        return ShareMessage.decode(readValue(buffer)!);
+        return DatePickerMessage.decode(readValue(buffer)!);
       case 150:
+        return TimePickerMessage.decode(readValue(buffer)!);
+      case 151:
+        return DateRangePickerMessage.decode(readValue(buffer)!);
+      case 152:
+        return ShareMessage.decode(readValue(buffer)!);
+      case 153:
         return ToastMessage.decode(readValue(buffer)!);
+      case 154:
+        return LoadingOptionsMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1274,7 +1412,27 @@ class NativeUIHostApi {
     );
   }
 
-  Future<int?> showAlert(AlertMessage request) async {
+  /// Closes one request started with `requestId`; it returns `null`.
+  Future<void> cancelRequest(String requestId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.cancelRequest$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[requestId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<int?> showAlert(AlertMessage request, String? requestId) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showAlert$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1283,7 +1441,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1294,7 +1452,10 @@ class NativeUIHostApi {
     return pigeonVar_replyValue as int?;
   }
 
-  Future<int?> showActionSheet(ActionSheetMessage request) async {
+  Future<int?> showActionSheet(
+    ActionSheetMessage request,
+    String? requestId,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showActionSheet$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1303,7 +1464,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1314,7 +1475,10 @@ class NativeUIHostApi {
     return pigeonVar_replyValue as int?;
   }
 
-  Future<String?> showTextInput(TextInputMessage request) async {
+  Future<String?> showTextInput(
+    TextInputMessage request,
+    String? requestId,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTextInput$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1323,7 +1487,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1334,7 +1498,10 @@ class NativeUIHostApi {
     return pigeonVar_replyValue as String?;
   }
 
-  Future<int?> showContextMenu(ContextMenuMessage request) async {
+  Future<int?> showContextMenu(
+    ContextMenuMessage request,
+    String? requestId,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showContextMenu$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1343,7 +1510,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1354,7 +1521,10 @@ class NativeUIHostApi {
     return pigeonVar_replyValue as int?;
   }
 
-  Future<DateMessage?> showDatePicker(DatePickerMessage request) async {
+  Future<DateMessage?> showDatePicker(
+    DatePickerMessage request,
+    String? requestId,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDatePicker$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1363,7 +1533,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1374,7 +1544,10 @@ class NativeUIHostApi {
     return pigeonVar_replyValue as DateMessage?;
   }
 
-  Future<TimeMessage?> showTimePicker(TimePickerMessage request) async {
+  Future<TimeMessage?> showTimePicker(
+    TimePickerMessage request,
+    String? requestId,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showTimePicker$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1383,7 +1556,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1396,6 +1569,7 @@ class NativeUIHostApi {
 
   Future<DateRangeMessage?> showDateRangePicker(
     DateRangePickerMessage request,
+    String? requestId,
   ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showDateRangePicker$pigeonVar_messageChannelSuffix';
@@ -1405,7 +1579,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1416,7 +1590,7 @@ class NativeUIHostApi {
     return pigeonVar_replyValue as DateRangeMessage?;
   }
 
-  Future<String?> share(ShareMessage request) async {
+  Future<String?> share(ShareMessage request, String? requestId) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.share$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1425,7 +1599,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[request],
+      <Object?>[request, requestId],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1456,7 +1630,11 @@ class NativeUIHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  Future<void> showLoading(String? message, ThemeMessage? theme) async {
+  Future<void> showLoading(
+    String? message,
+    ThemeMessage? theme,
+    LoadingOptionsMessage options,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showLoading$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1465,7 +1643,7 @@ class NativeUIHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[message, theme],
+      <Object?>[message, theme, options],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -1527,5 +1705,48 @@ class NativeUIHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as bool;
+  }
+}
+
+/// Events from the native side.
+abstract class NativeUIFlutterApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  /// The loading HUD closed on its own (timeout) or by the user (cancel).
+  void onLoadingEnd(LoadingEndMessage reason);
+
+  static void setUp(
+    NativeUIFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.native_ui_kit.NativeUIFlutterApi.onLoadingEnd$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final LoadingEndMessage arg_reason = args[0]! as LoadingEndMessage;
+          try {
+            api.onLoadingEnd(arg_reason);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
   }
 }

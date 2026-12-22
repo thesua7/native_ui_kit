@@ -21,6 +21,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 private object MessagesPigeonUtils {
 
+  fun createConnectionError(channelName: String): FlutterError {
+    return FlutterError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
+
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
   }
@@ -252,6 +255,54 @@ enum class KeyboardMessage(val raw: Int) {
     private val pigeonValues = values()
 
     fun ofRaw(raw: Int): KeyboardMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class ContentTypeMessage(val raw: Int) {
+  USERNAME(0),
+  PASSWORD(1),
+  NEW_PASSWORD(2),
+  ONE_TIME_CODE(3),
+  EMAIL(4),
+  PHONE(5),
+  NAME(6),
+  GIVEN_NAME(7),
+  FAMILY_NAME(8),
+  URL(9),
+  POSTAL_CODE(10);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ContentTypeMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class ToastPositionMessage(val raw: Int) {
+  TOP(0),
+  BOTTOM(1);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ToastPositionMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class LoadingEndMessage(val raw: Int) {
+  TIMED_OUT(0),
+  CANCELLED(1);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): LoadingEndMessage? {
       return pigeonValues.getOrNull(raw)
     }
   }
@@ -592,7 +643,9 @@ data class TextInputMessage (
   val minLength: Long? = null,
   val minLengthError: String? = null,
   val pattern: String? = null,
-  val patternError: String? = null
+  val patternError: String? = null,
+  val label: String? = null,
+  val contentType: ContentTypeMessage? = null
 )
  {
   companion object {
@@ -613,7 +666,9 @@ data class TextInputMessage (
       val minLengthError = pigeonVar_list[13] as String?
       val pattern = pigeonVar_list[14] as String?
       val patternError = pigeonVar_list[15] as String?
-      return TextInputMessage(title, message, placeholder, initialText, keyboard, secure, maxLength, confirmTitle, cancelTitle, theme, required, requiredError, minLength, minLengthError, pattern, patternError)
+      val label = pigeonVar_list[16] as String?
+      val contentType = pigeonVar_list[17] as ContentTypeMessage?
+      return TextInputMessage(title, message, placeholder, initialText, keyboard, secure, maxLength, confirmTitle, cancelTitle, theme, required, requiredError, minLength, minLengthError, pattern, patternError, label, contentType)
     }
   }
   fun toList(): List<Any?> {
@@ -634,6 +689,8 @@ data class TextInputMessage (
       minLengthError,
       pattern,
       patternError,
+      label,
+      contentType,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -644,7 +701,7 @@ data class TextInputMessage (
       return true
     }
     val other = other as TextInputMessage
-    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.placeholder, other.placeholder) && MessagesPigeonUtils.deepEquals(this.initialText, other.initialText) && MessagesPigeonUtils.deepEquals(this.keyboard, other.keyboard) && MessagesPigeonUtils.deepEquals(this.secure, other.secure) && MessagesPigeonUtils.deepEquals(this.maxLength, other.maxLength) && MessagesPigeonUtils.deepEquals(this.confirmTitle, other.confirmTitle) && MessagesPigeonUtils.deepEquals(this.cancelTitle, other.cancelTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme) && MessagesPigeonUtils.deepEquals(this.required, other.required) && MessagesPigeonUtils.deepEquals(this.requiredError, other.requiredError) && MessagesPigeonUtils.deepEquals(this.minLength, other.minLength) && MessagesPigeonUtils.deepEquals(this.minLengthError, other.minLengthError) && MessagesPigeonUtils.deepEquals(this.pattern, other.pattern) && MessagesPigeonUtils.deepEquals(this.patternError, other.patternError)
+    return MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.placeholder, other.placeholder) && MessagesPigeonUtils.deepEquals(this.initialText, other.initialText) && MessagesPigeonUtils.deepEquals(this.keyboard, other.keyboard) && MessagesPigeonUtils.deepEquals(this.secure, other.secure) && MessagesPigeonUtils.deepEquals(this.maxLength, other.maxLength) && MessagesPigeonUtils.deepEquals(this.confirmTitle, other.confirmTitle) && MessagesPigeonUtils.deepEquals(this.cancelTitle, other.cancelTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme) && MessagesPigeonUtils.deepEquals(this.required, other.required) && MessagesPigeonUtils.deepEquals(this.requiredError, other.requiredError) && MessagesPigeonUtils.deepEquals(this.minLength, other.minLength) && MessagesPigeonUtils.deepEquals(this.minLengthError, other.minLengthError) && MessagesPigeonUtils.deepEquals(this.pattern, other.pattern) && MessagesPigeonUtils.deepEquals(this.patternError, other.patternError) && MessagesPigeonUtils.deepEquals(this.label, other.label) && MessagesPigeonUtils.deepEquals(this.contentType, other.contentType)
   }
 
   override fun hashCode(): Int {
@@ -665,10 +722,12 @@ data class TextInputMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.minLengthError)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.pattern)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.patternError)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.label)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.contentType)
     return result
   }
   override fun toString(): String {
-    return "TextInputMessage(title=$title, message=$message, placeholder=$placeholder, initialText=$initialText, keyboard=$keyboard, secure=$secure, maxLength=$maxLength, confirmTitle=$confirmTitle, cancelTitle=$cancelTitle, theme=$theme, required=$required, requiredError=$requiredError, minLength=$minLength, minLengthError=$minLengthError, pattern=$pattern, patternError=$patternError)"
+    return "TextInputMessage(title=$title, message=$message, placeholder=$placeholder, initialText=$initialText, keyboard=$keyboard, secure=$secure, maxLength=$maxLength, confirmTitle=$confirmTitle, cancelTitle=$cancelTitle, theme=$theme, required=$required, requiredError=$requiredError, minLength=$minLength, minLengthError=$minLengthError, pattern=$pattern, patternError=$patternError, label=$label, contentType=$contentType)"
   }
 }
 
@@ -1066,7 +1125,10 @@ data class ToastMessage (
   val style: ToastStyleMessage,
   val long: Boolean,
   val actionTitle: String? = null,
-  val theme: ThemeMessage? = null
+  val theme: ThemeMessage? = null,
+  val position: ToastPositionMessage? = null,
+  val offset: Double,
+  val queues: Boolean
 )
  {
   companion object {
@@ -1076,7 +1138,10 @@ data class ToastMessage (
       val long = pigeonVar_list[2] as Boolean
       val actionTitle = pigeonVar_list[3] as String?
       val theme = pigeonVar_list[4] as ThemeMessage?
-      return ToastMessage(message, style, long, actionTitle, theme)
+      val position = pigeonVar_list[5] as ToastPositionMessage?
+      val offset = pigeonVar_list[6] as Double
+      val queues = pigeonVar_list[7] as Boolean
+      return ToastMessage(message, style, long, actionTitle, theme, position, offset, queues)
     }
   }
   fun toList(): List<Any?> {
@@ -1086,6 +1151,9 @@ data class ToastMessage (
       long,
       actionTitle,
       theme,
+      position,
+      offset,
+      queues,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1096,7 +1164,7 @@ data class ToastMessage (
       return true
     }
     val other = other as ToastMessage
-    return MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.style, other.style) && MessagesPigeonUtils.deepEquals(this.long, other.long) && MessagesPigeonUtils.deepEquals(this.actionTitle, other.actionTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme)
+    return MessagesPigeonUtils.deepEquals(this.message, other.message) && MessagesPigeonUtils.deepEquals(this.style, other.style) && MessagesPigeonUtils.deepEquals(this.long, other.long) && MessagesPigeonUtils.deepEquals(this.actionTitle, other.actionTitle) && MessagesPigeonUtils.deepEquals(this.theme, other.theme) && MessagesPigeonUtils.deepEquals(this.position, other.position) && MessagesPigeonUtils.deepEquals(this.offset, other.offset) && MessagesPigeonUtils.deepEquals(this.queues, other.queues)
   }
 
   override fun hashCode(): Int {
@@ -1106,10 +1174,55 @@ data class ToastMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.long)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.actionTitle)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.theme)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.position)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.offset)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.queues)
     return result
   }
   override fun toString(): String {
-    return "ToastMessage(message=$message, style=$style, long=$long, actionTitle=$actionTitle, theme=$theme)"
+    return "ToastMessage(message=$message, style=$style, long=$long, actionTitle=$actionTitle, theme=$theme, position=$position, offset=$offset, queues=$queues)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class LoadingOptionsMessage (
+  /** `null` waits for hideLoading. */
+  val timeoutMs: Long? = null,
+  val cancellable: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): LoadingOptionsMessage {
+      val timeoutMs = pigeonVar_list[0] as Long?
+      val cancellable = pigeonVar_list[1] as Boolean
+      return LoadingOptionsMessage(timeoutMs, cancellable)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      timeoutMs,
+      cancellable,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as LoadingOptionsMessage
+    return MessagesPigeonUtils.deepEquals(this.timeoutMs, other.timeoutMs) && MessagesPigeonUtils.deepEquals(this.cancellable, other.cancellable)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.timeoutMs)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.cancellable)
+    return result
+  }
+  override fun toString(): String {
+    return "LoadingOptionsMessage(timeoutMs=$timeoutMs, cancellable=$cancellable)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -1137,92 +1250,112 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       133.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          ToastStyleMessage.ofRaw(it.toInt())
+          ContentTypeMessage.ofRaw(it.toInt())
         }
       }
       134.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          HapticMessage.ofRaw(it.toInt())
+          ToastPositionMessage.ofRaw(it.toInt())
         }
       }
       135.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ThemeMessage.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          LoadingEndMessage.ofRaw(it.toInt())
         }
       }
       136.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          DialogActionMessage.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          ToastStyleMessage.ofRaw(it.toInt())
         }
       }
       137.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          AlertMessage.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          HapticMessage.ofRaw(it.toInt())
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          RectMessage.fromList(it)
+          ThemeMessage.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MenuItemMessage.fromList(it)
+          DialogActionMessage.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ActionSheetMessage.fromList(it)
+          AlertMessage.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TextInputMessage.fromList(it)
+          RectMessage.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ContextMenuMessage.fromList(it)
+          MenuItemMessage.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DateMessage.fromList(it)
+          ActionSheetMessage.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TimeMessage.fromList(it)
+          TextInputMessage.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DateRangeMessage.fromList(it)
+          ContextMenuMessage.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DatePickerMessage.fromList(it)
+          DateMessage.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TimePickerMessage.fromList(it)
+          TimeMessage.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DateRangePickerMessage.fromList(it)
+          DateRangeMessage.fromList(it)
         }
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ShareMessage.fromList(it)
+          DatePickerMessage.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          TimePickerMessage.fromList(it)
+        }
+      }
+      151.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DateRangePickerMessage.fromList(it)
+        }
+      }
+      152.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ShareMessage.fromList(it)
+        }
+      }
+      153.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           ToastMessage.fromList(it)
+        }
+      }
+      154.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          LoadingOptionsMessage.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -1246,76 +1379,92 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(132)
         writeValue(stream, value.raw.toLong())
       }
-      is ToastStyleMessage -> {
+      is ContentTypeMessage -> {
         stream.write(133)
         writeValue(stream, value.raw.toLong())
       }
-      is HapticMessage -> {
+      is ToastPositionMessage -> {
         stream.write(134)
         writeValue(stream, value.raw.toLong())
       }
-      is ThemeMessage -> {
+      is LoadingEndMessage -> {
         stream.write(135)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is DialogActionMessage -> {
+      is ToastStyleMessage -> {
         stream.write(136)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is AlertMessage -> {
+      is HapticMessage -> {
         stream.write(137)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is RectMessage -> {
+      is ThemeMessage -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is MenuItemMessage -> {
+      is DialogActionMessage -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is ActionSheetMessage -> {
+      is AlertMessage -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is TextInputMessage -> {
+      is RectMessage -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is ContextMenuMessage -> {
+      is MenuItemMessage -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is DateMessage -> {
+      is ActionSheetMessage -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is TimeMessage -> {
+      is TextInputMessage -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is DateRangeMessage -> {
+      is ContextMenuMessage -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is DatePickerMessage -> {
+      is DateMessage -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is TimePickerMessage -> {
+      is TimeMessage -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is DateRangePickerMessage -> {
+      is DateRangeMessage -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is ShareMessage -> {
+      is DatePickerMessage -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is ToastMessage -> {
+      is TimePickerMessage -> {
         stream.write(150)
+        writeValue(stream, value.toList())
+      }
+      is DateRangePickerMessage -> {
+        stream.write(151)
+        writeValue(stream, value.toList())
+      }
+      is ShareMessage -> {
+        stream.write(152)
+        writeValue(stream, value.toList())
+      }
+      is ToastMessage -> {
+        stream.write(153)
+        writeValue(stream, value.toList())
+      }
+      is LoadingOptionsMessage -> {
+        stream.write(154)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1328,16 +1477,18 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
 interface NativeUIHostApi {
   fun configure(theme: ThemeMessage, policy: PolicyMessage)
   fun dismissAll()
-  suspend fun showAlert(request: AlertMessage): Long?
-  suspend fun showActionSheet(request: ActionSheetMessage): Long?
-  suspend fun showTextInput(request: TextInputMessage): String?
-  suspend fun showContextMenu(request: ContextMenuMessage): Long?
-  suspend fun showDatePicker(request: DatePickerMessage): DateMessage?
-  suspend fun showTimePicker(request: TimePickerMessage): TimeMessage?
-  suspend fun showDateRangePicker(request: DateRangePickerMessage): DateRangeMessage?
-  suspend fun share(request: ShareMessage): String?
+  /** Closes one request started with `requestId`; it returns `null`. */
+  fun cancelRequest(requestId: String)
+  suspend fun showAlert(request: AlertMessage, requestId: String?): Long?
+  suspend fun showActionSheet(request: ActionSheetMessage, requestId: String?): Long?
+  suspend fun showTextInput(request: TextInputMessage, requestId: String?): String?
+  suspend fun showContextMenu(request: ContextMenuMessage, requestId: String?): Long?
+  suspend fun showDatePicker(request: DatePickerMessage, requestId: String?): DateMessage?
+  suspend fun showTimePicker(request: TimePickerMessage, requestId: String?): TimeMessage?
+  suspend fun showDateRangePicker(request: DateRangePickerMessage, requestId: String?): DateRangeMessage?
+  suspend fun share(request: ShareMessage, requestId: String?): String?
   suspend fun showToast(request: ToastMessage): Boolean
-  suspend fun showLoading(message: String?, theme: ThemeMessage?)
+  suspend fun showLoading(message: String?, theme: ThemeMessage?, options: LoadingOptionsMessage)
   fun hideLoading()
   fun haptic(type: HapticMessage)
   suspend fun requestReview(): Boolean
@@ -1387,14 +1538,33 @@ interface NativeUIHostApi {
         }
       }
       run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.cancelRequest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.cancelRequest(requestIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_ui_kit.NativeUIHostApi.showAlert$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as AlertMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showAlert(requestArg))
+                listOf(api.showAlert(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1411,9 +1581,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as ActionSheetMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showActionSheet(requestArg))
+                listOf(api.showActionSheet(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1430,9 +1601,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as TextInputMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showTextInput(requestArg))
+                listOf(api.showTextInput(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1449,9 +1621,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as ContextMenuMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showContextMenu(requestArg))
+                listOf(api.showContextMenu(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1468,9 +1641,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as DatePickerMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showDatePicker(requestArg))
+                listOf(api.showDatePicker(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1487,9 +1661,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as TimePickerMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showTimePicker(requestArg))
+                listOf(api.showTimePicker(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1506,9 +1681,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as DateRangePickerMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.showDateRangePicker(requestArg))
+                listOf(api.showDateRangePicker(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1525,9 +1701,10 @@ interface NativeUIHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as ShareMessage
+            val requestIdArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.share(requestArg))
+                listOf(api.share(requestArg, requestIdArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -1564,9 +1741,10 @@ interface NativeUIHostApi {
             val args = message as List<Any?>
             val messageArg = args[0] as String?
             val themeArg = args[1] as ThemeMessage?
+            val optionsArg = args[2] as LoadingOptionsMessage
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.showLoading(messageArg, themeArg)
+                api.showLoading(messageArg, themeArg, optionsArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
@@ -1628,6 +1806,39 @@ interface NativeUIHostApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+    }
+  }
+}
+/**
+ * Events from the native side.
+ *
+ * Generated class from Pigeon that represents Flutter messages that can be called from Kotlin.
+ */
+class NativeUIFlutterApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by NativeUIFlutterApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+  }
+  /** The loading HUD closed on its own (timeout) or by the user (cancel). */
+  suspend fun onLoadingEnd(reasonArg: LoadingEndMessage)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.native_ui_kit.NativeUIFlutterApi.onLoadingEnd$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(reasonArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

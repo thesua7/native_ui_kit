@@ -7,9 +7,12 @@ import UIKit
 @MainActor
 public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @preconcurrency NativeUIHostApi {
     private let ui: NativeUI
+    private let events: NativeUIFlutterApi
+    private var requests: [String: Cancellable] = [:]
 
     private init(registrar: FlutterPluginRegistrar) {
         ui = NativeUI(context: RegistrarPresentationContext(registrar: registrar))
+        events = NativeUIFlutterApi(binaryMessenger: registrar.messenger())
     }
 
     public static func register(with registrar: FlutterPluginRegistrar) {
@@ -21,6 +24,7 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
     public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
         NativeUIHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: nil)
         ui.cancelAll()
+        requests.removeAll()
     }
 
     func configure(theme: ThemeMessage, policy: PolicyMessage) throws {
@@ -32,43 +36,55 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
         ui.cancelAll()
     }
 
-    func showAlert(request: AlertMessage) async throws -> Int64? {
-        try await run { try await $0.alert(Mapping.alert(request), theme: Mapping.theme(request.theme)) }
+    func cancelRequest(requestId: String) throws {
+        requests.removeValue(forKey: requestId)?.cancel()
+    }
+
+    func showAlert(request: AlertMessage, requestId: String?) async throws -> Int64? {
+        try await modal(requestId) { ui.alert(Mapping.alert(request), theme: Mapping.theme(request.theme), completion: $0) }
             .map(Int64.init)
     }
 
-    func showActionSheet(request: ActionSheetMessage) async throws -> Int64? {
-        try await run { try await $0.actionSheet(Mapping.actionSheet(request), theme: Mapping.theme(request.theme)) }
-            .map(Int64.init)
+    func showActionSheet(request: ActionSheetMessage, requestId: String?) async throws -> Int64? {
+        try await modal(requestId) {
+            ui.actionSheet(Mapping.actionSheet(request), theme: Mapping.theme(request.theme), completion: $0)
+        }.map(Int64.init)
     }
 
-    func showTextInput(request: TextInputMessage) async throws -> String? {
-        try await run { try await $0.textInput(Mapping.textInput(request), theme: Mapping.theme(request.theme)) }
+    func showTextInput(request: TextInputMessage, requestId: String?) async throws -> String? {
+        try await modal(requestId) {
+            ui.textInput(Mapping.textInput(request), theme: Mapping.theme(request.theme), completion: $0)
+        }
     }
 
-    func showContextMenu(request: ContextMenuMessage) async throws -> Int64? {
-        try await run { try await $0.contextMenu(Mapping.contextMenu(request), theme: Mapping.theme(request.theme)) }
-            .map(Int64.init)
+    func showContextMenu(request: ContextMenuMessage, requestId: String?) async throws -> Int64? {
+        try await modal(requestId) {
+            ui.contextMenu(Mapping.contextMenu(request), theme: Mapping.theme(request.theme), completion: $0)
+        }.map(Int64.init)
     }
 
-    func showDatePicker(request: DatePickerMessage) async throws -> DateMessage? {
-        try await run { try await $0.datePicker(PickerMapping.datePicker(request), theme: Mapping.theme(request.theme)) }
-            .map(PickerMapping.message)
+    func showDatePicker(request: DatePickerMessage, requestId: String?) async throws -> DateMessage? {
+        try await modal(requestId) {
+            ui.datePicker(PickerMapping.datePicker(request), theme: Mapping.theme(request.theme), completion: $0)
+        }.map(PickerMapping.message)
     }
 
-    func showTimePicker(request: TimePickerMessage) async throws -> TimeMessage? {
-        try await run { try await $0.timePicker(PickerMapping.timePicker(request), theme: Mapping.theme(request.theme)) }
-            .map(PickerMapping.message)
+    func showTimePicker(request: TimePickerMessage, requestId: String?) async throws -> TimeMessage? {
+        try await modal(requestId) {
+            ui.timePicker(PickerMapping.timePicker(request), theme: Mapping.theme(request.theme), completion: $0)
+        }.map(PickerMapping.message)
     }
 
-    func showDateRangePicker(request: DateRangePickerMessage) async throws -> DateRangeMessage? {
+    func showDateRangePicker(request: DateRangePickerMessage, requestId: String?) async throws -> DateRangeMessage? {
         let mapped = PickerMapping.dateRangePicker(request)
-        return try await run { try await $0.dateRangePicker(mapped, theme: Mapping.theme(request.theme)) }
+        return try await modal(requestId) { ui.dateRangePicker(mapped, theme: Mapping.theme(request.theme), completion: $0) }
             .map(PickerMapping.message)
     }
 
-    func share(request: ShareMessage) async throws -> String? {
-        try await run { try await $0.share(FeedbackMapping.share(request), theme: Mapping.theme(request.theme)) }
+    func share(request: ShareMessage, requestId: String?) async throws -> String? {
+        try await modal(requestId) {
+            ui.share(FeedbackMapping.share(request), theme: Mapping.theme(request.theme), completion: $0)
+        }
     }
 
     func showToast(request: ToastMessage) async throws -> Bool {
@@ -79,8 +95,17 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
         }
     }
 
-    func showLoading(message: String?, theme: ThemeMessage?) async throws {
-        try await run { try $0.showLoading(message: message, theme: Mapping.theme(theme)) }
+    func showLoading(message: String?, theme: ThemeMessage?, options: LoadingOptionsMessage) async throws {
+        let events = self.events
+        let onEnd: (LoadingEnd) -> Void = { end in
+            // Fire and forget: nothing to do if the Dart side is gone.
+            Task { @MainActor in try? await events.onLoadingEnd(reason: FeedbackMapping.loadingEnd(end)) }
+        }
+        try await run {
+            try $0.showLoading(
+                message: message, theme: Mapping.theme(theme), options: FeedbackMapping.loading(options), onEnd: onEnd
+            )
+        }
     }
 
     func hideLoading() throws {
@@ -93,6 +118,22 @@ public final class NativeUiKitPlugin: NSObject, @preconcurrency FlutterPlugin, @
 
     func requestReview() async throws -> Bool {
         try await run { try $0.requestReview() }
+    }
+
+    /// Runs a modal and registers it under `requestId`, so Dart can close it alone.
+    private func modal<Value>(
+        _ requestId: String?,
+        _ start: (@escaping (Result<Value?, NativeUIError>) -> Void) -> Cancellable
+    ) async throws -> Value? {
+        try await withCheckedThrowingContinuation { continuation in
+            var completed = false
+            let handle = start { [weak self] result in
+                completed = true
+                if let requestId { self?.requests[requestId] = nil }
+                continuation.resume(with: result.mapError { Mapping.flutterError($0) })
+            }
+            if let requestId, !completed { requests[requestId] = handle }
+        }
     }
 
     private func run<Value>(_ body: (NativeUI) async throws -> Value) async throws -> Value {

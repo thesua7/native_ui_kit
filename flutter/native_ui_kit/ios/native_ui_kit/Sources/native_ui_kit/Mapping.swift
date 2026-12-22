@@ -33,6 +33,16 @@ enum Mapping {
         )
     }
 
+    /// In `ContentTypeMessage` order.
+    private static let contentTypes: [TextContentType] = [
+        .username, .password, .newPassword, .oneTimeCode, .email, .phone,
+        .name, .givenName, .familyName, .url, .postalCode,
+    ]
+
+    static func contentType(_ message: ContentTypeMessage) -> TextContentType {
+        contentTypes[message.rawValue]
+    }
+
     static func textInput(_ message: TextInputMessage) -> TextInputRequest {
         TextInputRequest(
             title: message.title,
@@ -51,7 +61,9 @@ enum Mapping {
                 minLengthError: message.minLengthError,
                 pattern: message.pattern,
                 patternError: message.patternError
-            )
+            ),
+            label: message.label,
+            contentType: message.contentType.map(contentType)
         )
     }
 

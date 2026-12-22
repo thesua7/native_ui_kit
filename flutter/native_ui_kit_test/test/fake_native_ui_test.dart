@@ -173,4 +173,26 @@ void main() {
     );
     expect(fake.callsOf<TextInputCall>(), hasLength(1));
   });
+
+  test('records new options, honours cancel tokens and ends loading', () async {
+    fake.whenAlert((_) => 0);
+    final token = NativeUICancelToken()..cancel();
+    expect(await NativeUI.alert(title: 'Gone', cancelToken: token), isNull);
+    fake.verifyNotShown<AlertCall>();
+
+    await NativeUI.toast(
+      'Hi',
+      position: NativeToastPosition.bottom,
+      queue: true,
+    );
+    final toast = fake.verifyShown<ToastCall>();
+    expect([toast.position, toast.queue], [NativeToastPosition.bottom, true]);
+
+    final ends = <NativeLoadingEnd>[];
+    await NativeUI.showLoading(cancellable: true, onEnd: ends.add);
+    expect(fake.isLoading, isTrue);
+    fake.endLoading(NativeLoadingEnd.cancelled);
+    expect(ends, [NativeLoadingEnd.cancelled]);
+    expect(fake.isLoading, isFalse);
+  });
 }

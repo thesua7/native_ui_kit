@@ -132,7 +132,10 @@ class FakeNativeUI implements NativeUIPlatform {
     C call, {
     required bool modal,
     required R fallback,
+    NativeUICancelToken? token,
   }) async {
+    // Like the platform: a cancelled token shows nothing and returns null.
+    if (token?.isCancelled ?? false) return fallback;
     _calls.add(call);
     final answer = _answers[C];
     if (answer != null) return await answer(call) as R;
@@ -159,9 +162,11 @@ class FakeNativeUI implements NativeUIPlatform {
     String? message,
     List<DialogAction> actions = const [],
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     AlertCall(title: title, message: message, actions: actions, theme: theme),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -173,6 +178,7 @@ class FakeNativeUI implements NativeUIPlatform {
     String? cancelTitle,
     Rect? anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     ActionSheetCall(
       items: items,
@@ -183,6 +189,7 @@ class FakeNativeUI implements NativeUIPlatform {
       theme: theme,
     ),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -203,7 +210,10 @@ class FakeNativeUI implements NativeUIPlatform {
     String? patternError,
     String? confirmTitle,
     String? cancelTitle,
+    String? label,
+    NativeContentType? contentType,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) {
     final invalid = checkTextInputRules(
       required: required,
@@ -233,9 +243,12 @@ class FakeNativeUI implements NativeUIPlatform {
         minLengthError: minLengthError,
         pattern: pattern,
         patternError: patternError,
+        label: label,
+        contentType: contentType,
         theme: theme,
       ),
       modal: true,
+      token: cancelToken,
       fallback: null,
     );
   }
@@ -245,9 +258,11 @@ class FakeNativeUI implements NativeUIPlatform {
     required List<NativeMenuItem> items,
     required Rect anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     ContextMenuCall(items: items, anchor: anchor, theme: theme),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -258,6 +273,7 @@ class FakeNativeUI implements NativeUIPlatform {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     DatePickerCall(
       title: title,
@@ -267,6 +283,7 @@ class FakeNativeUI implements NativeUIPlatform {
       theme: theme,
     ),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -276,6 +293,7 @@ class FakeNativeUI implements NativeUIPlatform {
     TimeOfDay? initialTime,
     bool? use24HourFormat,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     TimePickerCall(
       title: title,
@@ -284,6 +302,7 @@ class FakeNativeUI implements NativeUIPlatform {
       theme: theme,
     ),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -294,6 +313,7 @@ class FakeNativeUI implements NativeUIPlatform {
     DateTime? firstDate,
     DateTime? lastDate,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     DateRangePickerCall(
       title: title,
@@ -303,6 +323,7 @@ class FakeNativeUI implements NativeUIPlatform {
       theme: theme,
     ),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -315,6 +336,7 @@ class FakeNativeUI implements NativeUIPlatform {
     String? subject,
     Rect? anchor,
     NativeUITheme? theme,
+    NativeUICancelToken? cancelToken,
   }) => _record(
     ShareCall(
       text: text,
@@ -326,6 +348,7 @@ class FakeNativeUI implements NativeUIPlatform {
       theme: theme,
     ),
     modal: true,
+    token: cancelToken,
     fallback: null,
   );
 
@@ -335,6 +358,9 @@ class FakeNativeUI implements NativeUIPlatform {
     NativeToastStyle style = NativeToastStyle.info,
     bool long = false,
     String? actionTitle,
+    NativeToastPosition? position,
+    double offset = 0,
+    bool queue = false,
     NativeUITheme? theme,
   }) => _record(
     ToastCall(
@@ -342,6 +368,9 @@ class FakeNativeUI implements NativeUIPlatform {
       style: style,
       long: long,
       actionTitle: actionTitle,
+      position: position,
+      offset: offset,
+      queue: queue,
       theme: theme,
     ),
     modal: false,
@@ -349,11 +378,42 @@ class FakeNativeUI implements NativeUIPlatform {
   );
 
   @override
-  Future<void> showLoading({String? message, NativeUITheme? theme}) => _record(
-    ShowLoadingCall(message: message, theme: theme),
-    modal: false,
-    fallback: null,
-  );
+  Future<void> showLoading({
+    String? message,
+    Duration? timeout = defaultLoadingTimeout,
+    bool cancellable = false,
+    void Function(NativeLoadingEnd reason)? onEnd,
+    NativeUITheme? theme,
+  }) {
+    if (timeout != null && timeout <= Duration.zero) {
+      return Future.error(
+        const NativeUIException(
+          NativeUIErrorCode.invalidArgument,
+          'timeout must be positive.',
+        ),
+      );
+    }
+    return _record(
+      ShowLoadingCall(
+        message: message,
+        timeout: timeout,
+        cancellable: cancellable,
+        onEnd: onEnd,
+        theme: theme,
+      ),
+      modal: false,
+      fallback: null,
+    );
+  }
+
+  /// Ends the visible loading HUD as the platform would on a timeout or a
+  /// user cancel: calls its `onEnd` and marks it hidden.
+  void endLoading(NativeLoadingEnd reason) {
+    final call = callsOf<ShowLoadingCall>().lastOrNull;
+    if (call == null || !isLoading) return;
+    _calls.add(const HideLoadingCall());
+    call.onEnd?.call(reason);
+  }
 
   @override
   Future<void> hideLoading() =>

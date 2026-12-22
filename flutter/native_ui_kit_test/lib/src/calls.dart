@@ -97,8 +97,16 @@ final class TextInputCall extends NativeUICall {
     this.minLengthError,
     this.pattern,
     this.patternError,
+    this.label,
+    this.contentType,
     this.theme,
   });
+
+  /// The field label.
+  final String? label;
+
+  /// What the field holds.
+  final NativeContentType? contentType;
 
   /// Whether empty text is rejected.
   final bool required;
@@ -279,8 +287,20 @@ final class ToastCall extends NativeUICall {
     required this.style,
     required this.long,
     this.actionTitle,
+    this.position,
+    this.offset = 0,
+    this.queue = false,
     this.theme,
   });
+
+  /// The requested edge, or `null` for the platform default.
+  final NativeToastPosition? position;
+
+  /// The distance from that edge in logical pixels.
+  final double offset;
+
+  /// Whether it waits for the visible toast.
+  final bool queue;
 
   /// The message.
   final String message;
@@ -301,10 +321,25 @@ final class ToastCall extends NativeUICall {
 /// `NativeUI.showLoading`.
 final class ShowLoadingCall extends NativeUICall {
   /// Creates the call.
-  const new({this.message, this.theme});
+  const new({
+    this.message,
+    this.timeout = defaultLoadingTimeout,
+    this.cancellable = false,
+    this.onEnd,
+    this.theme,
+  });
 
   /// The message.
   final String? message;
+
+  /// The timeout, or `null` for none.
+  final Duration? timeout;
+
+  /// Whether Cancel is offered.
+  final bool cancellable;
+
+  /// The callback for a timeout or cancel.
+  final void Function(NativeLoadingEnd reason)? onEnd;
 
   @override
   final NativeUITheme? theme;

@@ -1,6 +1,7 @@
 package io.github.thesua7.nativeuikit.flutter
 
 import io.github.thesua7.nativeuikit.core.NativeUIException
+import io.github.thesua7.nativeuikit.core.Cancellable
 import io.github.thesua7.nativeuikit.core.NativeUIResult
 import io.github.thesua7.nativeuikit.core.PresentationPolicy
 import io.github.thesua7.nativeuikit.model.ActionSheetRequest
@@ -14,6 +15,7 @@ import io.github.thesua7.nativeuikit.model.KeyboardType
 import io.github.thesua7.nativeuikit.model.MenuItem
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import io.github.thesua7.nativeuikit.model.TextInputRequest
+import io.github.thesua7.nativeuikit.model.TextContentType
 import io.github.thesua7.nativeuikit.model.TextInputRules
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -62,6 +64,8 @@ internal object Mapping {
                     pattern = message.pattern,
                     patternError = message.patternError,
                 ),
+            label = message.label,
+            contentType = message.contentType?.let { TextContentType.entries[it.ordinal] },
         )
 
     fun contextMenu(message: ContextMenuMessage): ContextMenuRequest = ContextMenuRequest(message.items.map(::item), rect(message.anchor))
@@ -87,6 +91,29 @@ internal object Mapping {
             AppearanceMessage.DARK -> Appearance.DARK
         }
 }
+
+/**
+ * Like [awaitResult] for a modal: the call is registered under [requestId] in [requests] so Dart
+ * can close it alone, and a cancelled coroutine closes it too.
+ */
+internal suspend fun <T> awaitModal(
+    requestId: String?,
+    requests: MutableMap<String, Cancellable>,
+    start: ((NativeUIResult<T>) -> Unit) -> Cancellable,
+): T? =
+    suspendCancellableCoroutine { continuation ->
+        val handle =
+            start { result ->
+                requestId?.let(requests::remove)
+                if (!continuation.isActive) return@start
+                when (result) {
+                    is NativeUIResult.Success -> continuation.resume(result.value)
+                    is NativeUIResult.Failure -> continuation.resumeWithException(result.error.toFlutterError())
+                }
+            }
+        if (requestId != null && continuation.isActive) requests[requestId] = handle
+        continuation.invokeOnCancellation { handle.cancel() }
+    }
 
 /** Suspends until a core callback completes; failures become [FlutterError] with the core's code. */
 internal suspend fun <T> awaitResult(start: ((NativeUIResult<T>) -> Unit) -> Unit): T? =
