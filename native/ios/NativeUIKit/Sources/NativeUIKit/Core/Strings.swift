@@ -22,8 +22,12 @@ enum Strings {
         #if SWIFT_PACKAGE
         return Bundle.module
         #else
+        // CocoaPods: the resource bundle the podspecs declare, next to the compiled code.
         let host = Bundle(for: Token.self)
-        return host.url(forResource: "NativeUIKit", withExtension: "bundle").flatMap(Bundle.init(url:)) ?? host
+        return ["NativeUIKit_NativeUIKit", "NativeUIKit"].lazy
+            .compactMap { host.url(forResource: $0, withExtension: "bundle") }
+            .compactMap(Bundle.init(url:))
+            .first ?? host
         #endif
     }
 }

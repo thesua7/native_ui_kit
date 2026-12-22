@@ -1,5 +1,5 @@
 group = "io.github.thesua7.nativeuikit.flutter"
-version = "0.1.0"
+version = "0.2.0"
 
 buildscript {
     repositories {
@@ -62,6 +62,6 @@ kotlin {
 if (useLocalCore) apply(from = nativeCore.resolve("dependencies.gradle.kts"))
 
 dependencies {
-    if (!useLocalCore) implementation("io.github.thesua7:nativeuikit:0.1.0")
+    if (!useLocalCore) implementation("io.github.thesua7:nativeuikit:0.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }

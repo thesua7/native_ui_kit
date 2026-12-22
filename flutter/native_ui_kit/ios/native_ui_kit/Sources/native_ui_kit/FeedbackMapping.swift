@@ -1,4 +1,6 @@
-import NativeUIKit
+#if canImport(NativeUIKit)
+import NativeUIKit // Swift Package Manager; CocoaPods compiles the core into this module.
+#endif
 
 /// Converts share / toast / haptic messages to the native core's models.
 enum FeedbackMapping {

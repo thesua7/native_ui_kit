@@ -2,7 +2,7 @@ name: native_ui_kit
 description: >-
   Truly native dialogs, sheets, pickers, toasts, haptics and more for Flutter, built on a
   standalone Swift and Kotlin core that plain native apps can use too.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/thesua7/native_ui_kit
 issue_tracker: https://github.com/thesua7/native_ui_kit/issues
 topics: [ui, dialog, native, cupertino, material]

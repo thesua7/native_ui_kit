@@ -14,7 +14,7 @@ let coreDependency: Package.Dependency = FileManager.default.fileExists(
     atPath: localCore.appendingPathComponent("Package.swift").path
 )
     ? .package(name: "NativeUIKit", path: localCore.path)
-    : .package(url: "https://github.com/thesua7/native_ui_kit.git", from: "0.1.0")
+    : .package(url: "https://github.com/thesua7/native_ui_kit.git", from: "0.2.0")
 
 let package = Package(
     name: "native_ui_kit",

@@ -59,10 +59,10 @@ For all of them, `null` means the user cancelled.
 
 ```yaml
 dependencies:
-  native_ui_kit: ^0.1.0
+  native_ui_kit: ^0.2.0
 
 dev_dependencies:
-  native_ui_kit_test: ^0.1.0
+  native_ui_kit_test: ^0.2.0
 ```
 
 Requirements: iOS 15+ and Android API 24+. The iOS side supports Swift Package Manager (the
@@ -71,7 +71,7 @@ default in current Flutter) and CocoaPods.
 ### Swift Package Manager (native iOS apps)
 
 ```swift
-.package(url: "https://github.com/thesua7/native_ui_kit.git", from: "0.1.0")
+.package(url: "https://github.com/thesua7/native_ui_kit.git", from: "0.2.0")
 // target dependency: .product(name: "NativeUIKit", package: "native_ui_kit")
 ```
 
@@ -79,7 +79,7 @@ default in current Flutter) and CocoaPods.
 
 ```kotlin
 dependencies {
-    implementation("io.github.thesua7:nativeuikit:0.1.0")
+    implementation("io.github.thesua7:nativeuikit:0.2.0")
 }
 ```
 
@@ -164,10 +164,18 @@ final code = await NativeUI.textInput(
   text counts as empty. If `required` is `false`, empty text is valid.
 - **Pattern.** `pattern` must match the whole text. It uses ICU regex syntax on iOS and Java on
   Android. It is compiled once when the dialog opens.
-- **Feedback.** The confirm button stays disabled while the text is invalid. After the first edit,
-  the first failing rule's error text appears: on Android in the `TextInputLayout` error, on iOS
-  in the alert's message.
-- **Result.** Cancel always works. The text is returned exactly as typed.
+- **Timing.** The first error appears after an 800 ms typing pause or a submit attempt, never on
+  the first keystroke, then updates live. On Android it shows in the `TextInputLayout` error; on
+  iOS under the alert's message, in a reserved line so the alert does not jump.
+- **Submit.** On Android OK stays enabled: an invalid submit shows the error and keeps the dialog
+  open. iOS alerts close on any button tap, so there OK is disabled while the text is invalid.
+- **Length.** `maxLength` and `minLength` count what users see: an emoji or a Bengali conjunct is
+  one. The count follows the OS's Unicode version, so a brand-new emoji can count as two on an
+  older OS. Text being composed by an IME is never cut, and a counter appears near the limit.
+- **Keyboards.** `number` and `decimal` filter pasted text; the result uses ASCII digits and `.` as
+  the decimal separator whatever the locale. `contentType` turns on AutoFill / autofill.
+- **Result.** Cancel always works. The text is returned as typed, apart from that digit
+  normalisation.
 - **Invalid rules.** These throw `invalid_argument` before anything is shown:
   - a bad regex
   - a negative `minLength`
@@ -209,6 +217,42 @@ Invalid input and unusable states throw `NativeUIException` with a `code`:
 | `unsupported` | The host cannot show this, such as a plain `Activity` on Android. |
 
 Cancelling is never an error.
+
+## Closing from Dart
+
+Pass a `NativeUICancelToken` to close a dialog, sheet or picker when its screen goes away; the
+call then returns `null`. One token can cover many calls.
+
+```dart
+final token = NativeUICancelToken();
+// in dispose(): token.cancel();
+final index = await NativeUI.alert(title: 'Retry?', cancelToken: token);
+```
+
+## Platform support and notes
+
+| | iOS 15+ | Android 7+ (API 24) | Web, desktop |
+|---|---|---|---|
+| Dialogs, sheets, pickers, share | ✓ | ✓ | throws `unsupported` |
+| Toast, loading HUD | ✓ | ✓ | toast throws; `hideLoading` no-op |
+| Haptics, review | ✓ | ✓ | haptic no-op; review throws |
+
+- **Host activity.** Use `FlutterFragmentActivity` on Android. With a plain `FlutterActivity`,
+  dialogs work but do not survive rotation; pickers need a `FragmentActivity`.
+- **Process death.** A dialog cannot outlive its process. If Android kills the app in the
+  background, the pending call is gone with the Dart isolate; nothing is restored.
+- **Predictive back.** Set `android:enableOnBackInvokedCallback="true"` in the manifest for the
+  Android 14+ back animation; back cancels dialogs and sheets either way.
+- **Secure text.** `secure: true` hides the text on both platforms. iOS has no equivalent of
+  Android's `FLAG_SECURE`, so the alert can appear in screenshots and the app switcher.
+- **Languages.** Default button titles ship in English, Bengali, Arabic, Spanish, French, German,
+  Hindi, Japanese and Chinese (Simplified). On iOS the app must list its languages
+  (`CFBundleLocalizations` in `Info.plist`) for them to be used. RTL layouts are mirrored by the
+  system.
+- **Accessibility.** Toast and loading changes are announced. With VoiceOver or TalkBack on, a
+  toast with an action stays until it is used or dismissed. Reduce Motion is respected.
+- **Loading timeout.** The HUD closes on its own after 30 s by default so a missed `hideLoading`
+  never locks the app; pass `timeout: null` to turn this off.
 
 ## Testing
 

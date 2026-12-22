@@ -66,6 +66,8 @@ jobs:
         run: |
           command -v swiftlint || brew install swiftlint
           swiftlint --strict
+      - name: Vendored core for CocoaPods is up to date
+        run: tool/vendor_ios_core.sh --check
       - name: Build and test (iOS simulator)
         working-directory: native/ios/NativeUIKit
         run: |
@@ -91,3 +93,11 @@ jobs:
           flutter config --enable-swift-package-manager
           flutter build ios --simulator --no-codesign
           flutter build apk --debug
+      - name: Release build (R8 shrinking)
+        working-directory: flutter/native_ui_kit/example
+        run: flutter build apk --release
+      - name: CocoaPods build (vendored core)
+        working-directory: flutter/native_ui_kit/example
+        run: |
+          flutter config --no-enable-swift-package-manager
+          flutter build ios --simulator --no-codesign

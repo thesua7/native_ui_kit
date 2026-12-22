@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'NativeUIKit'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'Truly native alerts, sheets, pickers, toasts and haptics for UIKit and SwiftUI apps.'
   s.description      = 'The standalone iOS core of native_ui_kit: system UIAlertController, action sheets, ' \
                        'menus, UIDatePicker sheets, share, toasts, loading HUD, haptics and review prompts ' \

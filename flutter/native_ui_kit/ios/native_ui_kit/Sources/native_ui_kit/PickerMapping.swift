@@ -1,4 +1,6 @@
-import NativeUIKit
+#if canImport(NativeUIKit)
+import NativeUIKit // Swift Package Manager; CocoaPods compiles the core into this module.
+#endif
 
 /// Converts picker messages to and from the native core's models.
 enum PickerMapping {

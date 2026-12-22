@@ -1,0 +1,9 @@
+"nativeui.ok" = "OK";
+"nativeui.cancel" = "Annuler";
+"nativeui.done" = "Terminé";
+"nativeui.start" = "Début";
+"nativeui.end" = "Fin";
+"nativeui.loading" = "Chargement";
+"nativeui.invalid" = "Vérifiez ce champ";
+"nativeui.discardChanges" = "Supprimer les modifications";
+"nativeui.keepEditing" = "Continuer à modifier";

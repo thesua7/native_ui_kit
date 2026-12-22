@@ -1,5 +1,6 @@
 plugins {
     id("com.android.library")
+    `maven-publish`
     id("org.jlleitschuh.gradle.ktlint")
     id("dev.detekt")
 }
@@ -20,6 +21,38 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+}
+
+group = "io.github.thesua7"
+version = providers.gradleProperty("nativeuikit.version").get()
+
+// `./gradlew :nativeuikit:publishToMavenLocal` for local checks; Maven Central signing and
+// upload are added in the release workflow, never from a developer machine.
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            artifactId = "nativeuikit"
+            afterEvaluate { from(components["release"]) }
+            pom {
+                name.set("NativeUIKit")
+                description.set("Native dialogs, sheets, pickers, toasts and haptics for Android.")
+                url.set("https://github.com/thesua7/native_ui_kit")
+                licenses {
+                    license {
+                        name.set("MIT")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+                scm { url.set("https://github.com/thesua7/native_ui_kit") }
+            }
+        }
     }
 }
 

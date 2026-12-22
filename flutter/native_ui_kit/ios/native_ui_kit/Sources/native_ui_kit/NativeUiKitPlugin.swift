@@ -1,5 +1,7 @@
 import Flutter
-import NativeUIKit
+#if canImport(NativeUIKit)
+import NativeUIKit // Swift Package Manager; CocoaPods compiles the core into this module.
+#endif
 import UIKit
 
 /// Thin Flutter bridge over the native core. One instance per FlutterEngine, so engines never

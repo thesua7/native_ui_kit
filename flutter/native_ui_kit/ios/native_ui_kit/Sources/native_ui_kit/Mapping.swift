@@ -1,5 +1,7 @@
 import Flutter
-import NativeUIKit
+#if canImport(NativeUIKit)
+import NativeUIKit // Swift Package Manager; CocoaPods compiles the core into this module.
+#endif
 
 /// Type mapping between Pigeon messages and the native core. No UI logic lives here.
 enum Mapping {

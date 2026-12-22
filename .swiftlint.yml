@@ -3,6 +3,7 @@ included:
   - native/ios/NativeUIKit/Tests
   - flutter/native_ui_kit/ios/native_ui_kit/Sources
 excluded:
+  - flutter/native_ui_kit/ios/Vendor
   - flutter/native_ui_kit/ios/native_ui_kit/Sources/native_ui_kit/Messages.g.swift
 disabled_rules:
   - trailing_comma
