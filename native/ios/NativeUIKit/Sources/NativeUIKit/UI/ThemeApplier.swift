@@ -54,13 +54,29 @@ func finish(_ controller: UIViewController?, _ body: @escaping () -> Void) {
     controller.afterDismissal(body)
 }
 
+/// A handle that reports when its UI is gone for good, even if no result callback ran
+/// (for example when the host was dismissed by the app, or UIKit refused the presentation).
+@MainActor
+protocol ReleaseObservable {
+    /// Runs `body` on the main queue once the UI was released.
+    func onRelease(_ body: @escaping @MainActor () -> Void)
+}
+
 /// A presented controller that can be closed by the library.
 @MainActor
-final class PresentedController: Dismissible {
+final class PresentedController: Dismissible, ReleaseObservable {
     private weak var controller: UIViewController?
 
     init(_ controller: UIViewController) {
         self.controller = controller
+    }
+
+    func onRelease(_ body: @escaping @MainActor () -> Void) {
+        guard let controller else {
+            DispatchQueue.main.async(execute: body)
+            return
+        }
+        ReleaseSentinel.attach(to: controller, body)
     }
 
     func dismiss() {
@@ -69,4 +85,24 @@ final class PresentedController: Dismissible {
     }
 }
 
+/// Lives as an associated object of a controller and runs its body when the controller is freed.
+final class ReleaseSentinel: @unchecked Sendable {
+    private let body: @MainActor () -> Void
+    nonisolated(unsafe) private static var key: UInt8 = 0
+
+    private init(_ body: @escaping @MainActor () -> Void) {
+        self.body = body
+    }
+
+    @MainActor
+    static func attach(to object: AnyObject, _ body: @escaping @MainActor () -> Void) {
+        objc_setAssociatedObject(object, &key, ReleaseSentinel(body), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
+    deinit {
+        let body = self.body
+        // Async, so a result delivered during the dismissal always wins over the release.
+        DispatchQueue.main.async { MainActor.assumeIsolated { body() } }
+    }
+}
 #endif

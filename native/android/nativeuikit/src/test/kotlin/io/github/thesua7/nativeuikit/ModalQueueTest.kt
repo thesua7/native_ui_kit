@@ -98,4 +98,28 @@ class ModalQueueTest {
         firstFinish?.invoke()
         assertTrue(queue.isBusy)
     }
+
+    @Test
+    fun ticketCancelsQueuedAndActiveRequestsAlone() {
+        val queue = ModalQueue()
+        val started = mutableListOf<Int>()
+        val cancelled = mutableListOf<Int>()
+        val dismissed = mutableListOf<Int>()
+        val tickets =
+            (0..2).map { id ->
+                queue.submit(PresentationPolicy.QUEUE, start = {
+                    started += id
+                    Dismissible { dismissed += id }
+                }, cancel = { cancelled += id })
+            }
+        tickets[1].cancel()
+        assertEquals(listOf(1), cancelled)
+        assertEquals(1, queue.pendingCount)
+        tickets[0].cancel()
+        assertEquals(listOf(0), dismissed)
+        assertEquals(listOf(1, 0), cancelled)
+        assertEquals(listOf(0, 2), started)
+        tickets[0].cancel()
+        assertEquals(listOf(1, 0), cancelled)
+    }
 }

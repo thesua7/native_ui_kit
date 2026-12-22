@@ -4,11 +4,12 @@ import UIKit
 
 extension NativeUI {
     /// Shows the share sheet. Completes with the chosen activity type, or `nil` when dismissed.
+    @discardableResult
     public func share(
         _ request: ShareRequest,
         theme: NativeUITheme? = nil,
         completion: @escaping (Result<String?, NativeUIError>) -> Void
-    ) {
+    ) -> Cancellable {
         presentModal(theme: theme, validate: request.validate, completion: completion) { host, theme, done in
             self.presenters.share.present(request, theme: theme, from: host, completion: done)
         }
@@ -16,7 +17,7 @@ extension NativeUI {
 
     /// Shows the share sheet and returns the chosen activity type, or `nil` when dismissed.
     public func share(_ request: ShareRequest, theme: NativeUITheme? = nil) async throws -> String? {
-        try await awaiting { share(request, theme: theme, completion: $0) }
+        try await awaitingModal { share(request, theme: theme, completion: $0) }
     }
 
     /// Shows a banner at the top. Completes with `true` if its action was tapped.

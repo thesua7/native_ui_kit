@@ -61,6 +61,37 @@ class LifecycleTest {
         idle()
         assertEquals(NativeUIException.Code.NO_PRESENTER, (result as NativeUIResult.Failure).error.code)
     }
+
+    @Test
+    fun plainActivityDestroyedCompletesTheVisibleDialogWithNull() {
+        val controller = Robolectric.buildActivity(android.app.Activity::class.java).setup()
+        controller.get().setTheme(com.google.android.material.R.style.Theme_Material3_DayNight)
+        val ui = NativeUI(WeakActivityProvider().apply { attach(controller.get()) })
+        val results = mutableListOf<NativeUIResult<Int>>()
+        ui.alert(AlertRequest("Rotate me")) { results += it }
+        idle()
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+
+        controller.pause().stop().destroy()
+        idle()
+
+        assertEquals(listOf(NativeUIResult.Success<Int>(null)), results)
+    }
+
+    @Test
+    fun finishedFragmentActivityCompletesPendingDialogsWithNull() {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        val ui = NativeUI(WeakActivityProvider().apply { attach(controller.get()) })
+        val results = mutableListOf<NativeUIResult<Int>>()
+        ui.alert(AlertRequest("Bye")) { results += it }
+        idle()
+
+        controller.get().finish()
+        controller.pause().stop().destroy()
+        idle()
+
+        assertEquals(listOf(NativeUIResult.Success<Int>(null)), results)
+    }
 }
 
 private fun idle() = shadowOf(Looper.getMainLooper()).idle()

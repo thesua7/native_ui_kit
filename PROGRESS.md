@@ -73,35 +73,18 @@ Resume from here after a restart: read only this file.
   - All logic stays in the native cores.
   - Requested 2026-12-20.
 
-- [ ] Prod-ready pass (requested 2026-12-20). All items are in scope; agree on the defaults before coding.
-  - UI behaviour:
-    - Android toast insets (system bars, cutout, keyboard) with the M3 floating style.
-    - Toast `position` (top|bottom, default per platform) and `bottomOffset`.
-    - Toast queue option (default replace).
-    - Reduce Motion for toast and HUD.
-    - Loading HUD `timeout` / auto-hide.
-    - iOS text input counter.
-    - Android: do not re-show the validation error after rotation.
-    - Edge-to-edge (Android 15/16), landscape, foldables and tablets for every component.
-    - Android predictive back returns cancel.
-  - Localization and accessibility:
-    - Localize OK/Cancel/Done/Loading (en, bn, ar, es, fr, de, hi, ja, zh); keep per-call overrides.
-    - RTL screenshots and mirrored icons.
-    - Longer toast duration for screen-reader users on Android.
-    - WCAG AA contrast for every toast style.
-  - Robustness:
-    - Unsupported platforms (web, desktop, macOS) fail with `unsupported`, not MissingPluginException.
-    - Android process death: no orphan dialogs; document pending calls.
-    - Verify the R8/minified release build; add consumer ProGuard rules if needed.
-  - Distribution:
-    - Plugin podspec works without an unpublished pod (vendor the core sources).
-    - Git tags and release process so the SwiftPM URL and Gradle coordinates resolve. Publishing only with the user's OK.
-    - Semver 0.2.0 with a CHANGELOG entry.
-  - Quality gates:
-    - Integration tests in CI (iOS simulator and Android emulator jobs).
-    - Unit tests for every new option, and the matching `FakeNativeUI` options.
-    - Device matrix: gesture/3-button nav, keyboard, landscape, large font, RTL, dark mode, iPad.
-    - README, platform support table and refreshed screenshots.
+- [ ] Prod-ready pass v2 (merged plan, agreed 2026-12-22). Every item is in scope.
+  Defaults: UI gone → result `null`; lengths in graphemes; HUD timeout 30 s, grace 300 ms, min 500 ms;
+  modal arriving under a HUD → HUD drops below; action toast 10 s (until interaction with a screen reader);
+  first error on submit then live; toast position iOS top / Android bottom.
+  - Phase 0 lifecycle: [ ] 1 iOS watchdog for externally dismissed / never-presented modals · [ ] 2 plain Activity config change completes `null` · [ ] 3 process-death docs · [ ] 4 unsupported platforms → `unsupported` · [ ] 5 per-call cancel token
+  - Phase 1 text input: [ ] 6 grapheme lengths · [ ] 7 IME-safe truncation · [ ] 8 validate on submit then live · [ ] 9 iOS error line (keep message) · [ ] 10 Android IME Done submits · [ ] 11 locale decimal normalised to `.` · [ ] 12 iOS digit filter · [ ] 13 `contentType` autofill · [ ] 14 iOS secure masking docs · [ ] 15 iOS counter · [ ] 16 Android no error after rotation · [ ] 17 iOS regex full match · [ ] 18 `label` param
+  - Phase 2 toast: [ ] 19 Android insets · [ ] 20 position / bottomOffset · [ ] 21 queue option · [ ] 22 action toast 10 s / a11y persistent · [ ] 23 Android style colours + AA · [ ] 24 Reduce Motion
+  - Phase 3 HUD: [ ] 25 timeout · [ ] 26 grace + min time · [ ] 27 in-place update · [ ] 28 HUD below modals · [ ] 29 back / cancellable · [ ] 30 rebind leak
+  - Phase 4 modals: [ ] 31 predictive back · [ ] 32 picker dirty swipe-down · [ ] 33 picker height · [ ] 34 skip overlay windows · [ ] 35 locale suffix + DST · [ ] 36 audit action sheet / menu / share
+  - Phase 5: [ ] 37 edge-to-edge / landscape / tablets · [ ] 38 localization (9 languages) · [ ] 39 RTL screenshots + icons
+  - Phase 6: [ ] 40 R8 · [ ] 41 vendored podspec · [ ] 42 tags + 0.2.0 + CHANGELOG (publish only with OK)
+  - Phase 7: [ ] 43 unit tests + FakeNativeUI · [ ] 44 CI integration + hang regressions · [ ] 45 device matrix · [ ] 46 README / table / screenshots
 
 ## Open issues
 - none

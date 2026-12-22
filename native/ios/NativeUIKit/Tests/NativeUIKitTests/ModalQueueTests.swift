@@ -73,4 +73,27 @@ final class ModalQueueTests: XCTestCase {
         firstFinish?()
         XCTAssertTrue(queue.isBusy)
     }
+
+    func testTicketCancelsQueuedAndActiveRequestsAlone() throws {
+        let queue = ModalQueue()
+        var started: [Int] = []
+        var cancelled: [Int] = []
+        let handles = (0..<3).map { _ in Handle() }
+        var tickets: [Cancellable] = []
+        for id in 0..<3 {
+            tickets.append(try queue.submit(policy: .queue, start: { _ in
+                started.append(id)
+                return handles[id]
+            }, cancel: { cancelled.append(id) }))
+        }
+        tickets[1].cancel()
+        XCTAssertEqual(cancelled, [1])
+        XCTAssertEqual(queue.pendingCount, 1)
+        tickets[0].cancel()
+        XCTAssertTrue(handles[0].dismissed)
+        XCTAssertEqual(cancelled, [1, 0])
+        XCTAssertEqual(started, [0, 2])
+        tickets[0].cancel()
+        XCTAssertEqual(cancelled, [1, 0])
+    }
 }

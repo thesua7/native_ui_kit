@@ -1,10 +1,13 @@
 package io.github.thesua7.nativeuikit.ui
 
 import android.app.Activity
+import android.app.Application
 import android.os.Bundle
 import androidx.core.os.BundleCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import io.github.thesua7.nativeuikit.core.Dismissible
 import io.github.thesua7.nativeuikit.model.NativeUITheme
 import java.lang.ref.WeakReference
@@ -38,6 +41,7 @@ public class DialogHost internal constructor(
         val key = newKey()
         pending[key] = Pending(onResult, ::listen, WeakReference(activity))
         listen(activity, key)
+        watchFinish(activity)
         NativeDialogFragment.newInstance(kind, request, theme).show(activity.supportFragmentManager, key)
         return Dismissible { close(key) }
     }
@@ -51,6 +55,7 @@ public class DialogHost internal constructor(
         val key = newKey()
         pending[key] = Pending(onResult, attach, WeakReference(activity))
         attach(activity, key)
+        watchFinish(activity)
         return key
     }
 
@@ -82,6 +87,30 @@ public class DialogHost internal constructor(
             .forEach { (it as? DialogFragment)?.dismissAllowingStateLoss() }
     }
 
+    private val watched = java.util.WeakHashMap<FragmentActivity, Unit>()
+
+    /**
+     * When [activity] is destroyed for good (not a configuration change), its dialogs are gone and
+     * no recreated activity will rebind them: complete them with `null` so callers and the queue
+     * never wait forever.
+     */
+    private fun watchFinish(activity: FragmentActivity) {
+        if (watched.put(activity, Unit) != null) return
+        activity.lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onDestroy(owner: LifecycleOwner) {
+                    watched.remove(activity)
+                    if (activity.isChangingConfigurations) return
+                    pending
+                        .filterValues { it.host.get() === activity }
+                        .keys
+                        .toList()
+                        .forEach { complete(it, null) }
+                }
+            },
+        )
+    }
+
     private fun listen(
         activity: FragmentActivity,
         key: String,
@@ -99,9 +128,12 @@ public class DialogHost internal constructor(
         onResult: (Bundle?) -> Unit,
     ): Dismissible {
         var done = false
+        val application = activity.application
+        var watcher: Application.ActivityLifecycleCallbacks? = null
         val deliver = { result: Bundle? ->
             if (!done) {
                 done = true
+                watcher?.let(application::unregisterActivityLifecycleCallbacks)
                 onResult(result)
             }
         }
@@ -115,9 +147,23 @@ public class DialogHost internal constructor(
             }
         shown = dialog
         dialog.setOnCancelListener { deliver(null) }
+        dialog.setOnDismissListener { deliver(null) }
+        // A plain dialog does not survive its activity (rotation included): when the activity is
+        // destroyed the window goes away without any dialog callback, so complete with null here.
+        val onDestroyed =
+            object : Application.ActivityLifecycleCallbacks by NoLifecycleCallbacks {
+                override fun onActivityDestroyed(destroyed: Activity) {
+                    if (destroyed !== activity) return
+                    deliver(null)
+                    dialog.dismiss()
+                }
+            }
+        watcher = onDestroyed
+        application.registerActivityLifecycleCallbacks(onDestroyed)
         dialog.show()
         return Dismissible {
             done = true
+            application.unregisterActivityLifecycleCallbacks(onDestroyed)
             dialog.dismiss()
         }
     }
@@ -127,4 +173,27 @@ public class DialogHost internal constructor(
     private companion object {
         const val KEY_PREFIX = "nativeuikit:"
     }
+}
+
+/** Empty lifecycle callbacks to delegate to, so a watcher overrides only what it needs. */
+internal object NoLifecycleCallbacks : Application.ActivityLifecycleCallbacks {
+    override fun onActivityCreated(
+        activity: Activity,
+        savedInstanceState: Bundle?,
+    ): Unit = Unit
+
+    override fun onActivityStarted(activity: Activity): Unit = Unit
+
+    override fun onActivityResumed(activity: Activity): Unit = Unit
+
+    override fun onActivityPaused(activity: Activity): Unit = Unit
+
+    override fun onActivityStopped(activity: Activity): Unit = Unit
+
+    override fun onActivitySaveInstanceState(
+        activity: Activity,
+        outState: Bundle,
+    ): Unit = Unit
+
+    override fun onActivityDestroyed(activity: Activity): Unit = Unit
 }

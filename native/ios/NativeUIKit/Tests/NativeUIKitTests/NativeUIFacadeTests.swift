@@ -125,5 +125,39 @@ final class NativeUIFacadeTests: XCTestCase {
         let alert = AlertPresenter().makeController(AlertRequest(title: "T"), completion: { _ in })
         XCTAssertEqual(alert.actions.count, 1)
     }
+
+    /// Returns a controller that UIKit never retains, like a refused or externally dismissed modal.
+    final class VanishingAlert: AlertPresenting {
+        var presented = 0
+        func present(
+            _ request: AlertRequest, theme: NativeUITheme, from host: UIViewController,
+            completion: @escaping (Int?) -> Void
+        ) -> Dismissible {
+            presented += 1
+            return PresentedController(UIViewController())
+        }
+    }
+
+    func testReleasedModalCompletesWithNilAndFreesTheQueue() async {
+        let vanishing = VanishingAlert()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 600))
+        window.rootViewController = UIViewController()
+        let ui = NativeUI(
+            context: FixedContext(window: window), theme: NativeUITheme(), policy: .queue,
+            presenters: Presenters(alert: vanishing), appState: { .active }
+        )
+        let first = expectation(description: "first")
+        let second = expectation(description: "second")
+        ui.alert(AlertRequest(title: "A")) { result in
+            XCTAssertEqual(result, .success(nil))
+            first.fulfill()
+        }
+        ui.alert(AlertRequest(title: "B")) { result in
+            XCTAssertEqual(result, .success(nil))
+            second.fulfill()
+        }
+        await fulfillment(of: [first, second], timeout: 2)
+        XCTAssertEqual(vanishing.presented, 2)
+    }
 }
 #endif

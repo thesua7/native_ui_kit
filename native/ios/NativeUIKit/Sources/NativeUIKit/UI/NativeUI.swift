@@ -63,17 +63,18 @@ public final class NativeUI {
     }
 
     /// Runs `show` through the modal queue with validation, background check and an exactly-once completion.
+    @discardableResult
     func presentModal<Value>(
         theme override: NativeUITheme?,
         validate: () throws -> Void,
         completion: @escaping (Result<Value?, NativeUIError>) -> Void,
         show: @escaping (UIViewController, NativeUITheme, @escaping (Value?) -> Void) -> Dismissible
-    ) {
+    ) -> Cancellable {
         let done = OnceCallback(completion)
         let resolved = theme.merged(with: override)
         do {
             try validate()
-            try queue.submit(policy: policy, start: { [weak self] finish in
+            return try queue.submit(policy: policy, start: { [weak self] finish in
                 guard let self else {
                     done(.success(nil))
                     return nil
@@ -86,9 +87,16 @@ public final class NativeUI {
                         done(.failure(error))
                         finish()
                     case .success(let host):
-                        handle.inner = show(host, resolved) { value in
+                        let shown = show(host, resolved) { value in
                             done(.success(value))
                             DispatchQueue.main.async { finish() }
+                        }
+                        handle.inner = shown
+                        // Watchdog: the UI went away without a result (host dismissed by the app,
+                        // presentation refused by UIKit) → complete with nil and free the queue.
+                        (shown as? ReleaseObservable)?.onRelease {
+                            done(.success(nil))
+                            finish()
                         }
                     }
                 }
@@ -96,6 +104,7 @@ public final class NativeUI {
             }, cancel: { done(.success(nil)) })
         } catch {
             done(.failure(error as? NativeUIError ?? NativeUIError(.unsupported, "\(error)")))
+            return BlockCancellable.none
         }
     }
 

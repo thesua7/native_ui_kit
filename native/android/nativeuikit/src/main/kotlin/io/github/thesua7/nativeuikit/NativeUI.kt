@@ -5,6 +5,7 @@ import android.os.Looper
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import io.github.thesua7.nativeuikit.core.Cancellable
 import io.github.thesua7.nativeuikit.core.Dismissible
 import io.github.thesua7.nativeuikit.core.ModalQueue
 import io.github.thesua7.nativeuikit.core.NativeUIException
@@ -68,49 +69,49 @@ public class NativeUI(
         request: AlertRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<Int>,
-    ): Unit = presentModal(presenters.alert, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.alert, request, request::validate, theme, callback)
 
     /** Shows an action sheet. The result is the chosen item's index, or `null` for cancel. */
     public fun actionSheet(
         request: ActionSheetRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<Int>,
-    ): Unit = presentModal(presenters.actionSheet, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.actionSheet, request, request::validate, theme, callback)
 
     /** Shows a text input dialog. The result is the entered text, or `null` for cancel. */
     public fun textInput(
         request: TextInputRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<String>,
-    ): Unit = presentModal(presenters.textInput, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.textInput, request, request::validate, theme, callback)
 
     /** Shows a menu anchored to a rectangle. The result is the chosen index, or `null`. */
     public fun contextMenu(
         request: ContextMenuRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<Int>,
-    ): Unit = presentModal(presenters.contextMenu, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.contextMenu, request, request::validate, theme, callback)
 
     /** Shows a Material date picker. The result is the chosen day, or `null` for cancel. */
     public fun datePicker(
         request: DatePickerRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<CalendarDate>,
-    ): Unit = presentModal(presenters.datePicker, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.datePicker, request, request::validate, theme, callback)
 
     /** Shows a Material time picker. The result is the chosen time, or `null` for cancel. */
     public fun timePicker(
         request: TimePickerRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<TimeOfDay>,
-    ): Unit = presentModal(presenters.timePicker, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.timePicker, request, request::validate, theme, callback)
 
     /** Shows a Material date range picker. The result is the chosen range, or `null` for cancel. */
     public fun dateRangePicker(
         request: DateRangePickerRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<DateRange>,
-    ): Unit = presentModal(presenters.dateRangePicker, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.dateRangePicker, request, request::validate, theme, callback)
 
     /** Reconnects pending dialogs after the host activity was recreated (e.g. rotation). */
     public fun onActivityRecreated(activity: FragmentActivity): Unit =
@@ -124,7 +125,7 @@ public class NativeUI(
         request: ShareRequest,
         theme: NativeUITheme? = null,
         callback: ResultCallback<String>,
-    ): Unit = presentModal(presenters.share, request, request::validate, theme, callback)
+    ): Cancellable = presentModal(presenters.share, request, request::validate, theme, callback)
 
     /** Shows a Snackbar. The result is `true` if its action was tapped. A new toast replaces the visible one. */
     public fun toast(
@@ -193,17 +194,40 @@ public class NativeUI(
         validate: () -> Unit,
         themeOverride: NativeUITheme?,
         callback: ResultCallback<Result>,
-    ) = onMain {
-        val done = OnceCallback<NativeUIResult<Result>> { callback.onResult(it) }
-        val resolved = theme.merged(themeOverride)
-        try {
-            validate()
-            queue.submit(policy, start = { finish ->
-                startModal(presenter, request, resolved, done, finish)
-            }, cancel = { done(NativeUIResult.Success(null)) })
-        } catch (error: NativeUIException) {
-            done(NativeUIResult.Failure(error))
+    ): Cancellable {
+        val ticket = CancelTicket()
+        onMain {
+            val done = OnceCallback<NativeUIResult<Result>> { callback.onResult(it) }
+            val resolved = theme.merged(themeOverride)
+            try {
+                validate()
+                ticket.attach(
+                    queue.submit(policy, start = { finish ->
+                        startModal(presenter, request, resolved, done, finish)
+                    }, cancel = { done(NativeUIResult.Success(null)) }),
+                )
+            } catch (error: NativeUIException) {
+                done(NativeUIResult.Failure(error))
+            }
         }
+        return ticket
+    }
+
+    /** A handle returned before the request reached the main thread; [cancel] may come first. */
+    private inner class CancelTicket : Cancellable {
+        private var inner: Cancellable? = null
+        private var cancelled = false
+
+        fun attach(handle: Cancellable) {
+            inner = handle
+            if (cancelled) handle.cancel()
+        }
+
+        override fun cancel() =
+            onMain {
+                cancelled = true
+                inner?.cancel()
+            }
     }
 
     private fun <Request, Result> startModal(

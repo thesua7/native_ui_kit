@@ -6,6 +6,17 @@ public fun interface Dismissible {
     public fun dismiss()
 }
 
+/** A submitted request that can be closed on its own. */
+public fun interface Cancellable {
+    /** Closes the UI (or drops the queued request); the caller completes with `null`. Safe to repeat. */
+    public fun cancel()
+
+    public companion object {
+        /** A handle with nothing to cancel. */
+        public val NONE: Cancellable = Cancellable { }
+    }
+}
+
 /**
  * Shows one modal at a time and applies a [PresentationPolicy] to new requests.
  * Not thread-safe: use it from the main thread only.
@@ -31,18 +42,20 @@ public class ModalQueue {
      * Submits a modal. [start] shows it and calls `finish` once it closed; it returns `null` if
      * nothing was shown. [cancel] completes the caller with `null` if the modal is dropped.
      *
+     * @return a handle that closes this request alone.
      * @throws NativeUIException with code `BUSY` when [policy] is `REJECT` and a modal is visible.
      */
     public fun submit(
         policy: PresentationPolicy,
         start: (finish: () -> Unit) -> Dismissible?,
         cancel: () -> Unit,
-    ) {
+    ): Cancellable {
         val entry = Entry(start, cancel)
+        val ticket = Cancellable { cancel(entry) }
         val current = active
         if (current == null) {
             run(entry)
-            return
+            return ticket
         }
         when (policy) {
             PresentationPolicy.QUEUE -> pending.addLast(entry)
@@ -54,6 +67,20 @@ public class ModalQueue {
                 run(entry)
             }
         }
+        return ticket
+    }
+
+    /** Closes one request: drops it if waiting, or dismisses it and starts the next one. */
+    private fun cancel(entry: Entry) {
+        if (pending.remove(entry)) {
+            entry.cancel()
+            return
+        }
+        if (active !== entry) return
+        active = null
+        entry.handle?.dismiss()
+        entry.cancel()
+        pending.removeFirstOrNull()?.let(::run)
     }
 
     /** Dismisses the visible modal and drops waiting ones; all complete with `null`. */
