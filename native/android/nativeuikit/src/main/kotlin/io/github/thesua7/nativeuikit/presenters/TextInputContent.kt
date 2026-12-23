@@ -15,6 +15,8 @@ import android.view.WindowManager
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import androidx.core.os.bundleOf
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -113,7 +115,7 @@ internal object TextInputContent : DialogContent {
         val validator = if (rules.isEmpty) null else runCatching { TextInputValidator(rules, maxLength.takeIf { it > 0 }) }.getOrNull()
         val normalize = { text: String -> TextFormat.normalize(text, keyboard) }
         dialog.setOnShowListener {
-            field.requestFocus()
+            showKeyboard(dialog, field)
             val confirm = dialog.getButton(Dialog.BUTTON_POSITIVE) ?: return@setOnShowListener
             tint?.let(confirm::setTextColor)
             val watcher = validator?.let { ValidationWatcher.attach(it, layout, normalize) }
@@ -259,5 +261,20 @@ internal class GraphemeLengthFilter(
             room <= 0 -> ""
             else -> TextFormat.prefixGraphemes(inserted, room)
         }
+    }
+}
+
+/**
+ * Focuses [field] and opens the keyboard once the dialog window has focus. Asking earlier is
+ * ignored by the IME ("view is not served"), so the soft-input mode alone is not enough.
+ */
+internal fun showKeyboard(
+    dialog: Dialog,
+    field: View,
+) {
+    field.requestFocus()
+    val window = dialog.window ?: return
+    field.post {
+        WindowCompat.getInsetsController(window, field).show(WindowInsetsCompat.Type.ime())
     }
 }
